@@ -1,0 +1,406 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/patch-panel-24",
+  "version": "1.0.0",
+  "name": "Patch panel 24",
+  "category": "patch-panel",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "19in"
+  },
+  "tags": ["patch panel", "passive"],
+  "ports": [
+    {
+      "id": "f1",
+      "name": "1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f2",
+      "name": "2",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f3",
+      "name": "3",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f4",
+      "name": "4",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f5",
+      "name": "5",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f6",
+      "name": "6",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f7",
+      "name": "7",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f8",
+      "name": "8",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f9",
+      "name": "9",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f10",
+      "name": "10",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f11",
+      "name": "11",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f12",
+      "name": "12",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f13",
+      "name": "13",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f14",
+      "name": "14",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f15",
+      "name": "15",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f16",
+      "name": "16",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f17",
+      "name": "17",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f18",
+      "name": "18",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f19",
+      "name": "19",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f20",
+      "name": "20",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f21",
+      "name": "21",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f22",
+      "name": "22",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f23",
+      "name": "23",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "f24",
+      "name": "24",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+    },
+    {
+      "id": "r1",
+      "name": "R1",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r2",
+      "name": "R2",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r3",
+      "name": "R3",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r4",
+      "name": "R4",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r5",
+      "name": "R5",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r6",
+      "name": "R6",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r7",
+      "name": "R7",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r8",
+      "name": "R8",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r9",
+      "name": "R9",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r10",
+      "name": "R10",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r11",
+      "name": "R11",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r12",
+      "name": "R12",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r13",
+      "name": "R13",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r14",
+      "name": "R14",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r15",
+      "name": "R15",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r16",
+      "name": "R16",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r17",
+      "name": "R17",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r18",
+      "name": "R18",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r19",
+      "name": "R19",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r20",
+      "name": "R20",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r21",
+      "name": "R21",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r22",
+      "name": "R22",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r23",
+      "name": "R23",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    },
+    {
+      "id": "r24",
+      "name": "R24",
+      "connector": "x-punchdown",
+      "medium": "copper"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-front",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "gapEvery": 6,
+      "shape": "rj45",
+      "label": "Front",
+      "portIds": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6",
+        "f7",
+        "f8",
+        "f9",
+        "f10",
+        "f11",
+        "f12",
+        "f13",
+        "f14",
+        "f15",
+        "f16",
+        "f17",
+        "f18",
+        "f19",
+        "f20",
+        "f21",
+        "f22",
+        "f23",
+        "f24"
+      ]
+    },
+    {
+      "id": "g-rear",
+      "face": "rear",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "gapEvery": 6,
+      "shape": "generic",
+      "label": "Rear",
+      "portIds": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11",
+        "r12",
+        "r13",
+        "r14",
+        "r15",
+        "r16",
+        "r17",
+        "r18",
+        "r19",
+        "r20",
+        "r21",
+        "r22",
+        "r23",
+        "r24"
+      ]
+    }
+  ]
+}

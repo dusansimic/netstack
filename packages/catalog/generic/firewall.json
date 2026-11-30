@@ -1,0 +1,94 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/firewall",
+  "version": "1.0.0",
+  "name": "Firewall 4×RJ45 + 2×SFP+",
+  "category": "firewall",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "19in"
+  },
+  "capabilities": {
+    "layer3": true,
+    "managed": true
+  },
+  "tags": ["firewall"],
+  "ports": [
+    {
+      "id": "e1",
+      "name": "eth1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "wan"
+    },
+    {
+      "id": "e2",
+      "name": "eth2",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "e3",
+      "name": "eth3",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "e4",
+      "name": "eth4",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "s1",
+      "name": "SFP+1",
+      "connector": "sfp+",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "lan"
+    },
+    {
+      "id": "s2",
+      "name": "SFP+2",
+      "connector": "sfp+",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "lan"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["e1", "e2", "e3", "e4"]
+    },
+    {
+      "id": "g-sfp",
+      "face": "front",
+      "origin": {
+        "col": 5,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": ["s1", "s2"]
+    }
+  ]
+}

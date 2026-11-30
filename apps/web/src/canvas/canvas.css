@@ -1,0 +1,173 @@
+/* Canvas visuals. Unlayered on purpose: wins over React Flow's `@layer xyflow` defaults. */
+
+.ns-flow {
+  --xy-background-color: #000;
+  --xy-background-pattern-dots-color: #2a2a2a;
+  --xy-minimap-background-color: #0a0a0a;
+  --xy-minimap-node-background-color: #3f3f46;
+  --xy-minimap-mask-background-color: rgb(0 0 0 / 0.65);
+  --xy-controls-button-background-color: #0a0a0a;
+  --xy-controls-button-background-color-hover: #1c1c1f;
+  --xy-controls-button-color: #e4e4e7;
+  --xy-controls-button-border-color: #27272a;
+}
+
+.ns-node {
+  box-sizing: border-box;
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  background: #0f0f11;
+  color: #e4e4e7;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.ns-node[data-selected="true"] {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px #38bdf8;
+}
+.ns-node-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border-bottom: 1px solid #27272a;
+  white-space: nowrap;
+}
+.ns-node-header .ns-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ns-node-header .ns-cat {
+  flex: 0 100 auto;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #71717a;
+  font-size: 10px;
+}
+
+/* React Flow styles the built-in "group" type; we draw our own. */
+.react-flow__node-group,
+.react-flow__node-device {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ns-node[data-simple="true"] .ns-node-header {
+  border-bottom: 0;
+  height: 100%;
+  min-height: 30px;
+  font-size: 13px;
+}
+.ns-band-label {
+  position: absolute;
+  left: 8px;
+  color: #52525b;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+.ns-port {
+  position: absolute;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #71717a;
+  border-radius: 2px;
+  background: #27272a;
+  cursor: crosshair;
+}
+.ns-port[data-shape="round"] {
+  border-radius: 50%;
+}
+.ns-port[data-shape="sfp"],
+.ns-port[data-shape="qsfp"] {
+  border-radius: 1px;
+  border-width: 2px;
+}
+.ns-port[data-shape="generic"] {
+  border-radius: 3px;
+}
+.ns-port[data-linked="true"] {
+  background: #10b981;
+  border-color: #34d399;
+}
+.ns-port[data-poe="pse"] {
+  box-shadow: 0 0 0 1.5px #f59e0b;
+}
+.ns-port[data-poe="pd"] {
+  box-shadow: 0 0 0 1.5px #a78bfa;
+}
+.ns-port:hover,
+.ns-port.connectingfrom,
+.ns-port.valid {
+  border-color: #fff;
+  background: #38bdf8;
+}
+.ns-port.connectingto:not(.valid) {
+  border-color: #ef4444;
+}
+/* LOD: handles stay (edges need them) but are invisible. */
+.ns-port[data-lod="true"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.ns-group {
+  box-sizing: border-box;
+  border: 1px dashed #52525b;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.02);
+  color: #a1a1aa;
+}
+.ns-group-label {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ns-group-kind {
+  margin-left: 6px;
+  color: #52525b;
+  font-weight: 400;
+  font-size: 10px;
+}
+
+/* Cable labels above the device nodes (which are above the cables). */
+.ns-flow .react-flow__edgelabel-renderer {
+  z-index: 5;
+}
+.ns-edge-label {
+  position: absolute;
+  padding: 2px 6px;
+  border: 1px solid #3f3f46;
+  border-radius: 4px;
+  background: #0a0a0a;
+  color: #e4e4e7;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ns-port-tooltip {
+  position: fixed;
+  z-index: 60;
+  max-width: 280px;
+  padding: 6px 8px;
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  background: #0a0a0a;
+  color: #e4e4e7;
+  font-size: 11px;
+  line-height: 1.4;
+  pointer-events: none;
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/pc",
+  "version": "1.0.0",
+  "name": "PC",
+  "category": "pc",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "tags": ["pc", "workstation"],
+  "ports": [
+    {
+      "id": "eth0",
+      "name": "eth0",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500]
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-eth",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "portIds": ["eth0"]
+    }
+  ]
+}

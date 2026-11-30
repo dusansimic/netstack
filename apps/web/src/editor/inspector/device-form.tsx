@@ -1,0 +1,217 @@
+import type { Device, ViewNodeDisplay } from "@netstack/format";
+import { useForm } from "@tanstack/react-form";
+import { Copy, Trash2 } from "lucide-react";
+import { categoryIcon, categoryLabel } from "@/canvas/category-icon";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { editorStore, indexDocument, useEditorStore } from "@/store";
+import { type Option, Section, SelectRow, TextRow } from "./field-rows";
+import {
+  DEVICE_CATEGORIES,
+  type DeviceField,
+  type DeviceTextField,
+  DISPLAY_MODES,
+  deviceFieldPatch,
+  deviceFormValues,
+  validateDeviceField,
+} from "./fields";
+import { selectDevice } from "./navigation";
+
+const DISPLAY_OPTIONS: Option[] = DISPLAY_MODES.map((m) => ({ value: m, label: m }));
+
+const shortSpeed = (mbps: number) => (mbps >= 1000 ? `${mbps / 1000}G` : `${mbps}M`);
+
+function categoryOptions(current: string): Option[] {
+  const known: string[] = [...DEVICE_CATEGORIES];
+  if (!known.includes(current)) known.unshift(current);
+  return known.map((c) => ({ value: c, label: categoryLabel(c as Device["category"]) }));
+}
+
+/** Writes one field of the device to the document (one history entry), if it changed and is valid. */
+function commitDevice(deviceId: string, field: DeviceTextField | "category", raw: string) {
+  const state = editorStore.getState();
+  const device = state.doc.devices.find((d) => d.id === deviceId);
+  if (!device) return;
+  const patch = deviceFieldPatch(device, field, raw);
+  if (patch) state.updateDevice(deviceId, patch);
+}
+
+function PortsTable({ device }: { device: Device }) {
+  const doc = useEditorStore((s) => s.doc);
+  const linked = indexDocument(doc).linked.get(device.id) ?? {};
+  if (device.ports.length === 0) {
+    return <p className="text-xs text-muted-foreground">This device has no ports.</p>;
+  }
+  return (
+    <Table data-testid="ports-table" className="text-xs">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="h-7 px-1">Port</TableHead>
+          <TableHead className="h-7 px-1">Type</TableHead>
+          <TableHead className="h-7 px-1">Speed</TableHead>
+          <TableHead className="h-7 px-1">PoE</TableHead>
+          <TableHead className="h-7 px-1">Peer</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {device.ports.map((p) => {
+          const peer = linked[p.id];
+          return (
+            <TableRow key={p.id} data-testid={`port-row-${p.id}`}>
+              <TableCell className="px-1 py-1 font-medium">{p.name}</TableCell>
+              <TableCell className="px-1 py-1 text-muted-foreground">{p.connector}</TableCell>
+              <TableCell className="px-1 py-1 text-muted-foreground">
+                {p.speedsMbps?.length ? p.speedsMbps.map(shortSpeed).join("/") : "–"}
+              </TableCell>
+              <TableCell className="px-1 py-1 text-muted-foreground">
+                {p.poe?.role ?? "–"}
+              </TableCell>
+              <TableCell className="px-1 py-1 whitespace-normal">
+                {peer ? (
+                  <button
+                    type="button"
+                    data-testid={`port-peer-${p.id}`}
+                    className="text-left text-sky-400 hover:underline"
+                    onClick={() => selectDevice(peer.peerDeviceId)}
+                  >
+                    {peer.peerLabel}
+                  </button>
+                ) : (
+                  <span className="text-muted-foreground">— free —</span>
+                )}
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+}
+
+export function DeviceForm({ device, display }: { device: Device; display: ViewNodeDisplay }) {
+  const values = deviceFormValues(device, display);
+  const form = useForm({ defaultValues: values });
+  const hostName = useEditorStore((s) =>
+    device.hostId ? s.doc.devices.find((d) => d.id === device.hostId)?.name : undefined,
+  );
+  const Icon = categoryIcon(device.category);
+
+  const text = (
+    name: DeviceTextField,
+    label: string,
+    opts: { placeholder?: string; mono?: boolean; multiline?: boolean } = {},
+  ) => (
+    <form.Field
+      name={name}
+      validators={{ onChange: ({ value }) => validateDeviceField(name as DeviceField, value) }}
+    >
+      {(field) => (
+        <TextRow
+          field={field}
+          label={label}
+          docValue={values[name]}
+          onCommit={(v) => commitDevice(device.id, name, v)}
+          testId={`inspector-${name}`}
+          {...opts}
+        />
+      )}
+    </form.Field>
+  );
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()} data-testid="inspector-device" noValidate>
+      <div className="flex items-center gap-2 border-b px-3 py-2.5">
+        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-medium">{device.name}</div>
+          <div className="text-xs text-muted-foreground">
+            {categoryLabel(device.category)}
+            {hostName && ` · hosted on ${hostName}`}
+          </div>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          title="Duplicate (Ctrl+D)"
+          aria-label="Duplicate device"
+          data-testid="inspector-duplicate"
+          onClick={() => editorStore.getState().duplicateDevices([device.id])}
+        >
+          <Copy aria-hidden />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          title="Delete (Del)"
+          aria-label="Delete device"
+          data-testid="inspector-delete"
+          onClick={() => editorStore.getState().deleteSelection()}
+        >
+          <Trash2 aria-hidden />
+        </Button>
+      </div>
+
+      <Section title="General">
+        {text("name", "Name")}
+        {text("hostname", "Hostname", { mono: true })}
+        <form.Field name="category">
+          {(field) => (
+            <SelectRow
+              field={field}
+              label="Category"
+              docValue={values.category}
+              options={categoryOptions(device.category)}
+              onCommit={(v) => commitDevice(device.id, "category", v)}
+              testId="inspector-category"
+            />
+          )}
+        </form.Field>
+        <form.Field name="display">
+          {(field) => (
+            <SelectRow
+              field={field}
+              label="Display mode"
+              docValue={values.display}
+              options={DISPLAY_OPTIONS}
+              onCommit={(v) =>
+                editorStore.getState().setDeviceDisplay(device.id, v as ViewNodeDisplay)
+              }
+              testId="inspector-display"
+            />
+          )}
+        </form.Field>
+      </Section>
+
+      <Section title="Hardware">
+        {text("vendor", "Vendor")}
+        {text("model", "Model")}
+        {text("serial", "Serial", { mono: true })}
+        {text("assetTag", "Asset tag", { mono: true })}
+      </Section>
+
+      <Section title="Management">
+        {text("mgmtIpv4", "IPv4", { placeholder: "10.0.0.2", mono: true })}
+        {text("mgmtIpv6", "IPv6", { placeholder: "fd00::2", mono: true })}
+        {text("mgmtUrl", "URL", { placeholder: "https://10.0.0.2", mono: true })}
+      </Section>
+
+      <Section title="Notes">
+        {text("tags", "Tags (comma separated)", { placeholder: "core, rack-a" })}
+        {text("notes", "Notes", { multiline: true })}
+      </Section>
+
+      <Section title={`Ports (${device.ports.length})`}>
+        <PortsTable device={device} />
+      </Section>
+    </form>
+  );
+}

@@ -1,0 +1,106 @@
+import { genericTemplateGroups } from "@netstack/catalog";
+import type { DeviceType } from "@netstack/format";
+import { Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { categoryIcon } from "@/canvas/category-icon";
+import { Input } from "@/components/ui/input";
+
+/** Drag-and-drop payload: the template's catalogId. */
+export const TEMPLATE_MIME = "application/x-netstack-template";
+
+const matches = (t: DeviceType, q: string) =>
+  [t.name, t.category, t.catalogId, ...(t.tags ?? [])].some((s) => s.toLowerCase().includes(q));
+
+function PaletteItem({
+  template,
+  onAdd,
+}: {
+  template: DeviceType;
+  onAdd: (t: DeviceType) => void;
+}) {
+  const Icon = categoryIcon(template.category);
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: draggable <button> does not drag in Firefox
+    <div
+      role="button"
+      tabIndex={0}
+      draggable
+      title="Drag onto the canvas, or double-click / press Enter to add"
+      data-testid={`palette-item-${template.catalogId}`}
+      className="flex cursor-grab items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+      onDragStart={(e) => {
+        e.dataTransfer.setData(TEMPLATE_MIME, template.catalogId);
+        e.dataTransfer.setData("text/plain", template.name);
+        e.dataTransfer.effectAllowed = "copy";
+      }}
+      onDoubleClick={() => onAdd(template)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onAdd(template);
+        }
+      }}
+    >
+      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <span className="truncate">{template.name}</span>
+      <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+        {template.ports.length > 0 ? template.ports.length : ""}
+      </span>
+    </div>
+  );
+}
+
+export function Palette({ onAdd }: { onAdd: (t: DeviceType) => void }) {
+  const [filter, setFilter] = useState("");
+  const q = filter.trim().toLowerCase();
+  const groups = useMemo(
+    () =>
+      genericTemplateGroups
+        .map((g) => ({
+          ...g,
+          templates: q ? g.templates.filter((t) => matches(t, q)) : g.templates,
+        }))
+        .filter((g) => g.templates.length > 0),
+    [q],
+  );
+  return (
+    <aside
+      aria-label="Device palette"
+      data-testid="palette"
+      className="flex w-64 shrink-0 flex-col border-r"
+    >
+      <div className="relative border-b p-2">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-4 size-3.5 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <Input
+          type="search"
+          placeholder="Filter devices…"
+          aria-label="Filter devices"
+          data-testid="palette-filter"
+          className="h-8 pl-7"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto p-2">
+        {groups.length === 0 && (
+          <p className="p-2 text-sm text-muted-foreground">No devices match “{filter}”.</p>
+        )}
+        {groups.map((g) => (
+          <details key={g.id} open data-testid={`palette-group-${g.id}`} className="mb-1">
+            <summary className="cursor-pointer select-none rounded px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground hover:bg-accent/50">
+              {g.label}
+            </summary>
+            <div className="mt-0.5">
+              {g.templates.map((t) => (
+                <PaletteItem key={t.catalogId} template={t} onAdd={onAdd} />
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/internet",
+  "version": "1.0.0",
+  "name": "Internet",
+  "category": "internet",
+  "tags": ["internet", "wan", "cloud"],
+  "ports": [
+    {
+      "id": "isp",
+      "name": "ISP",
+      "connector": "virtual",
+      "medium": "virtual"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-isp",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "round",
+      "portIds": ["isp"]
+    }
+  ]
+}

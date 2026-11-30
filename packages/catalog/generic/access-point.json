@@ -1,0 +1,39 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/access-point",
+  "version": "1.0.0",
+  "name": "Access point (PoE)",
+  "category": "access-point",
+  "formFactor": {
+    "width": "wall"
+  },
+  "tags": ["ap", "wifi", "poe"],
+  "ports": [
+    {
+      "id": "eth0",
+      "name": "eth0",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "poe": {
+        "role": "pd",
+        "standard": "802.3at"
+      },
+      "role": "uplink"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-eth",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "portIds": ["eth0"]
+    }
+  ]
+}

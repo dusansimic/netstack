@@ -1,0 +1,66 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/server",
+  "version": "1.0.0",
+  "name": "Server 2×NIC + IPMI",
+  "category": "server",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "19in"
+  },
+  "tags": ["server"],
+  "ports": [
+    {
+      "id": "nic1",
+      "name": "eth0",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "nic2",
+      "name": "eth1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ipmi",
+      "name": "IPMI",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "mgmt"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-nic",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "rj45",
+      "label": "NIC",
+      "portIds": ["nic1", "nic2"]
+    },
+    {
+      "id": "g-ipmi",
+      "face": "front",
+      "origin": {
+        "col": 3,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "IPMI",
+      "portIds": ["ipmi"]
+    }
+  ]
+}
