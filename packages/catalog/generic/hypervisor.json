@@ -1,0 +1,95 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/hypervisor",
+  "version": "1.0.0",
+  "name": "Hypervisor 2×SFP+ + 2×RJ45 + IPMI",
+  "category": "hypervisor",
+  "formFactor": {
+    "rackUnits": 2,
+    "width": "19in"
+  },
+  "tags": ["hypervisor", "proxmox", "esxi"],
+  "ports": [
+    {
+      "id": "s1",
+      "name": "SFP+1",
+      "connector": "sfp+",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "lan"
+    },
+    {
+      "id": "s2",
+      "name": "SFP+2",
+      "connector": "sfp+",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "lan"
+    },
+    {
+      "id": "e1",
+      "name": "eth0",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "e2",
+      "name": "eth1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "ipmi",
+      "name": "IPMI",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "mgmt"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-sfp",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": ["s1", "s2"]
+    },
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 3,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["e1", "e2"]
+    },
+    {
+      "id": "g-ipmi",
+      "face": "front",
+      "origin": {
+        "col": 6,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "IPMI",
+      "portIds": ["ipmi"]
+    }
+  ]
+}

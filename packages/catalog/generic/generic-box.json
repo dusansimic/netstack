@@ -1,0 +1,10 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/generic-box",
+  "version": "1.0.0",
+  "name": "Generic box",
+  "category": "generic",
+  "tags": ["generic", "custom"],
+  "ports": [],
+  "portGroups": []
+}

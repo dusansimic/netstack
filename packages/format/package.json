@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema/netstack.schema.json": "./schema/netstack.schema.json",
-    "./schema/device-type.schema.json": "./schema/device-type.schema.json"
+    "./schema/device-type.schema.json": "./schema/device-type.schema.json",
+    "./examples/*.netstack.json": "./examples/*.netstack.json"
   },
   "scripts": {
     "gen": "node scripts/gen-types.mjs && node scripts/gen-validator.mjs && pnpm run gen:examples",

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/nas",
+  "version": "1.0.0",
+  "name": "NAS 2×RJ45",
+  "category": "nas",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "tags": ["nas", "storage"],
+  "ports": [
+    {
+      "id": "e1",
+      "name": "eth0",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500]
+    },
+    {
+      "id": "e2",
+      "name": "eth1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500]
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-eth",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "rj45",
+      "portIds": ["e1", "e2"]
+    }
+  ]
+}

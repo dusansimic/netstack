@@ -1,0 +1,97 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/switch-8-rj45",
+  "version": "1.0.0",
+  "name": "Switch 8×RJ45",
+  "category": "switch-l2",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": false,
+    "layer3": false
+  },
+  "tags": ["switch", "8-port"],
+  "ports": [
+    {
+      "id": "p1",
+      "name": "1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p2",
+      "name": "2",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p3",
+      "name": "3",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p4",
+      "name": "4",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p5",
+      "name": "5",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p6",
+      "name": "6",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p7",
+      "name": "7",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p8",
+      "name": "8",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]
+    }
+  ]
+}

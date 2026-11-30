@@ -1,0 +1,50 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/laptop",
+  "version": "1.0.0",
+  "name": "Laptop",
+  "category": "laptop",
+  "tags": ["laptop", "wifi"],
+  "ports": [
+    {
+      "id": "eth0",
+      "name": "eth0",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000]
+    },
+    {
+      "id": "wifi",
+      "name": "Wi-Fi",
+      "connector": "wireless",
+      "medium": "wireless"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-eth",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "portIds": ["eth0"]
+    },
+    {
+      "id": "g-wifi",
+      "face": "front",
+      "origin": {
+        "col": 1,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "round",
+      "label": "Wi-Fi",
+      "portIds": ["wifi"]
+    }
+  ]
+}

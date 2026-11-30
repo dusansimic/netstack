@@ -1,0 +1,512 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/switch-48-rj45-4-sfp",
+  "version": "1.0.0",
+  "name": "Switch 48×RJ45 + 4×SFP+",
+  "category": "switch-l2",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "19in"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": false
+  },
+  "tags": ["switch", "48-port", "sfp+"],
+  "ports": [
+    {
+      "id": "p1",
+      "name": "1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p2",
+      "name": "2",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p3",
+      "name": "3",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p4",
+      "name": "4",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p5",
+      "name": "5",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p6",
+      "name": "6",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p7",
+      "name": "7",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p8",
+      "name": "8",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p9",
+      "name": "9",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p10",
+      "name": "10",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p11",
+      "name": "11",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p12",
+      "name": "12",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p13",
+      "name": "13",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p14",
+      "name": "14",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p15",
+      "name": "15",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p16",
+      "name": "16",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p17",
+      "name": "17",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p18",
+      "name": "18",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p19",
+      "name": "19",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p20",
+      "name": "20",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p21",
+      "name": "21",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p22",
+      "name": "22",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p23",
+      "name": "23",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p24",
+      "name": "24",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p25",
+      "name": "25",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p26",
+      "name": "26",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p27",
+      "name": "27",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p28",
+      "name": "28",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p29",
+      "name": "29",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p30",
+      "name": "30",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p31",
+      "name": "31",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p32",
+      "name": "32",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p33",
+      "name": "33",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p34",
+      "name": "34",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p35",
+      "name": "35",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p36",
+      "name": "36",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p37",
+      "name": "37",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p38",
+      "name": "38",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p39",
+      "name": "39",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p40",
+      "name": "40",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p41",
+      "name": "41",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p42",
+      "name": "42",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p43",
+      "name": "43",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p44",
+      "name": "44",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p45",
+      "name": "45",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p46",
+      "name": "46",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p47",
+      "name": "47",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "p48",
+      "name": "48",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "s1",
+      "name": "SFP+1",
+      "connector": "sfp+",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "s2",
+      "name": "SFP+2",
+      "connector": "sfp+",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "s3",
+      "name": "SFP+3",
+      "connector": "sfp+",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "s4",
+      "name": "SFP+4",
+      "connector": "sfp+",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 2,
+      "numbering": "column-major",
+      "gapEvery": 6,
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p14",
+        "p15",
+        "p16",
+        "p17",
+        "p18",
+        "p19",
+        "p20",
+        "p21",
+        "p22",
+        "p23",
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34",
+        "p35",
+        "p36",
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42",
+        "p43",
+        "p44",
+        "p45",
+        "p46",
+        "p47",
+        "p48"
+      ]
+    },
+    {
+      "id": "g-sfp",
+      "face": "front",
+      "origin": {
+        "col": 27,
+        "row": 0
+      },
+      "rows": 2,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": ["s1", "s2", "s3", "s4"]
+    }
+  ]
+}

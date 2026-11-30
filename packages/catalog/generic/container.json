@@ -1,0 +1,31 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/container",
+  "version": "1.0.0",
+  "name": "Container",
+  "category": "container",
+  "tags": ["container", "docker", "lxc", "virtual"],
+  "ports": [
+    {
+      "id": "eth0",
+      "name": "eth0",
+      "connector": "virtual",
+      "medium": "virtual",
+      "speedsMbps": [10000]
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-eth",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "round",
+      "portIds": ["eth0"]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/ont",
+  "version": "1.0.0",
+  "name": "ONT (fiber)",
+  "category": "ont",
+  "formFactor": {
+    "width": "wall"
+  },
+  "tags": ["ont", "fiber", "gpon"],
+  "ports": [
+    {
+      "id": "pon",
+      "name": "PON",
+      "connector": "sc",
+      "medium": "fiber",
+      "role": "wan"
+    },
+    {
+      "id": "lan1",
+      "name": "LAN",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-pon",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "generic",
+      "label": "PON",
+      "portIds": ["pon"]
+    },
+    {
+      "id": "g-lan",
+      "face": "front",
+      "origin": {
+        "col": 1,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "LAN",
+      "portIds": ["lan1"]
+    }
+  ]
+}
