@@ -54,12 +54,14 @@ export const ruleFor = (code: string): SemanticRule | undefined => RULES.get(cod
 
 /** The devices and links (physical and logical) a problem refers to; other ids (ports...) are ignored. */
 export function selectionForProblem(
-  doc: Pick<NetstackDocument, "devices" | "links" | "logicalLinks">,
+  doc: Pick<NetstackDocument, "devices" | "links" | "logicalLinks" | "groups">,
   problem: Pick<Problem, "entityIds">,
 ): Selection {
   const devices = new Set(doc.devices.map((d) => d.id));
   const links = new Set(doc.links.map((l) => l.id));
   const logical = new Set(doc.logicalLinks.map((l) => l.id));
+  const groups = new Set(doc.groups.map((g) => g.id));
+  const groupIds: string[] = [];
   const deviceIds: string[] = [];
   const linkIds: string[] = [];
   const logicalLinkIds: string[] = [];
@@ -67,8 +69,9 @@ export function selectionForProblem(
     if (devices.has(id)) deviceIds.push(id);
     else if (links.has(id)) linkIds.push(id);
     else if (logical.has(id)) logicalLinkIds.push(id);
+    else if (groups.has(id)) groupIds.push(id);
   }
-  return { deviceIds, linkIds, logicalLinkIds };
+  return { deviceIds, linkIds, logicalLinkIds, groupIds };
 }
 
 /** Did anything change that semantic validation looks at (not just viewport / timestamps)? */

@@ -80,6 +80,23 @@ export const layerVisible = (view: Pick<View, "layers">, layer: Layer): boolean 
  * cables that run behind them, so a cable never intercepts clicks on a device header.
  */
 export const DEVICE_Z = 2;
+/**
+ * Groups sit far below cables and devices; nested groups are one step above their parent so a
+ * nested group stays clickable. (React Flow adds 1000 to a selected node: it then lands at its
+ * depth, still not above devices, which are children or sit at DEVICE_Z.)
+ */
+export const GROUP_Z_BASE = -1000;
+
+/** Number of group view nodes above `ref` (0 for a top-level group). */
+function groupDepth(parents: ReadonlyMap<string, string | undefined>, ref: string): number {
+  let depth = 0;
+  const seen = new Set([ref]);
+  for (let p = parents.get(ref); p && !seen.has(p); p = parents.get(p)) {
+    seen.add(p);
+    depth++;
+  }
+  return depth;
+}
 
 export interface DocToNodesOptions {
   /** Render group view nodes (default true). */
@@ -158,6 +175,7 @@ export function docToNodes(
       .map((n) => n.ref),
   );
 
+  const parentOf = new Map(view.nodes.map((n) => [n.ref, n.parentRef]));
   const nodes: FlowNode[] = [];
   for (const vn of view.nodes) {
     const parentId = vn.parentRef && present.has(vn.parentRef) ? vn.parentRef : undefined;
@@ -176,7 +194,6 @@ export function docToNodes(
         zIndex: DEVICE_Z,
         position: { x: vn.x, y: vn.y },
         ...(parentId ? { parentId } : {}),
-        ...(parentId && device.hostId === parentId ? { extent: "parent" as const } : {}),
         // Hosting layer off: guests (hosted, and drawn inside their host) disappear.
         ...(hideHosted && parentId && device.hostId === parentId ? { hidden: true } : {}),
         ...size,
@@ -200,6 +217,7 @@ export function docToNodes(
       nodes.push({
         id: group.id,
         type: "group",
+        zIndex: GROUP_Z_BASE + groupDepth(parentOf, group.id),
         position: { x: vn.x, y: vn.y },
         ...(parentId ? { parentId } : {}),
         ...size,
@@ -364,6 +382,7 @@ function sameNode(prev: FlowNode, next: FlowNode): boolean {
     prev.type !== next.type ||
     prev.parentId !== next.parentId ||
     prev.extent !== next.extent ||
+    prev.zIndex !== next.zIndex ||
     !!prev.hidden !== !!next.hidden ||
     prev.position.x !== next.position.x ||
     prev.position.y !== next.position.y ||

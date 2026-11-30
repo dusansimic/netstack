@@ -23,6 +23,7 @@ import {
   validateDeviceField,
 } from "./fields";
 import { selectDevice, selectLogicalLink } from "./navigation";
+import { PlacementSection } from "./placement-section";
 import { PortCountControls } from "./port-count-controls";
 
 const DISPLAY_OPTIONS: Option[] = DISPLAY_MODES.map((m) => ({ value: m, label: m }));
@@ -221,6 +222,8 @@ export function DeviceForm({ device, display }: { device: Device; display: ViewN
           )}
         </form.Field>
       </Section>
+
+      <PlacementSection device={device} />
 
       <Section title="Hardware">
         {text("vendor", "Vendor")}

@@ -91,3 +91,9 @@ export const SHORTCUT_DOCS: readonly ShortcutDoc[] = [
   { keys: "Mod+click", description: "Add to selection" },
   { keys: "?", description: "Show this help" },
 ];
+
+/** While a dialog waits for an answer (drag out of a host, logical link) no editor shortcut runs. */
+export const shortcutsBlocked = (ui: {
+  pendingDetach: unknown;
+  pendingLogical: unknown;
+}): boolean => ui.pendingDetach !== null || ui.pendingLogical !== null;

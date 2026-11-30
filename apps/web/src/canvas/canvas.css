@@ -124,22 +124,98 @@
 }
 
 .ns-group {
+  --ns-group-color: #52525b;
+  position: relative;
   box-sizing: border-box;
-  border: 1px dashed #52525b;
+  border: 1px dashed var(--ns-group-color);
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.02);
+  background: color-mix(in srgb, var(--ns-group-color) 6%, transparent);
   color: #a1a1aa;
 }
+.ns-group[data-kind="site"] {
+  --ns-group-color: #38bdf8;
+}
+.ns-group[data-kind="building"] {
+  --ns-group-color: #a78bfa;
+}
+.ns-group[data-kind="floor"] {
+  --ns-group-color: #2dd4bf;
+}
+.ns-group[data-kind="room"] {
+  --ns-group-color: #fbbf24;
+}
+.ns-group[data-kind="rack"] {
+  --ns-group-color: #a1a1aa;
+  border-style: solid;
+}
+.ns-group[data-kind="zone"] {
+  --ns-group-color: #fb7185;
+}
+.ns-group[data-selected="true"] {
+  border-color: #38bdf8;
+}
 .ns-group-label {
-  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+}
+.ns-group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ns-group-kind {
-  margin-left: 6px;
-  color: #52525b;
+  height: 16px;
+  padding: 0 5px;
+  border-color: color-mix(in srgb, var(--ns-group-color) 55%, transparent);
+  color: var(--ns-group-color);
   font-weight: 400;
   font-size: 10px;
+}
+.ns-resize-line {
+  border-color: #38bdf8;
+}
+.ns-resize-handle {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #38bdf8;
+  border-radius: 2px;
+  background: #0a0a0a;
+}
+
+/* Rack ruler: U1 at the bottom, the slots share the height below the label. */
+.ns-rack-ruler {
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  width: 22px;
+  border-top: 1px solid #3f3f46;
+  border-right: 1px solid #3f3f46;
+  border-bottom-left-radius: 8px;
+  overflow: hidden;
+}
+.ns-rack-slot {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid #27272a;
+  color: #52525b;
+  font-size: 7px;
+  line-height: 1;
+}
+.ns-rack-slot[data-occupied="true"] {
+  background: rgb(56 189 248 / 0.28);
+  color: #bae6fd;
 }
 
 /* Cable labels above the device nodes (which are above the cables). */

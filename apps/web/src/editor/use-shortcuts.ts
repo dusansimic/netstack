@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { editorStore } from "@/store";
-import { isTypingTarget, type ShortcutAction, shortcutFor } from "./shortcuts";
+import { isTypingTarget, type ShortcutAction, shortcutFor, shortcutsBlocked } from "./shortcuts";
 
 export interface ShortcutHandlers {
   focusSearch: () => void;
@@ -47,6 +47,7 @@ export function useShortcuts(handlers: ShortcutHandlers) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing) return;
+      if (shortcutsBlocked(editorStore.getState().ui)) return;
       const action = shortcutFor({
         key: e.key,
         ctrlKey: e.ctrlKey,

@@ -3,7 +3,7 @@ import type { DeviceType } from "@netstack/format";
 import { dropNodesFrom, planDrop } from "@/canvas/drop";
 import { faceplateFor } from "@/canvas/faceplate";
 import { findFreePosition } from "@/canvas/placement";
-import { editorStore, type PendingPlacement } from "@/store";
+import { editorStore, type PendingPlacement, type Selection } from "@/store";
 import type { AddDeviceOptions } from "@/store/doc-ops";
 import type { FlowNode } from "@/store/mapping";
 
@@ -19,7 +19,7 @@ export interface PlaceDeps {
     opts: AddDeviceOptions | undefined,
     portCounts: PortCounts | undefined,
   ) => string;
-  select: (selection: { deviceIds: string[]; linkIds: string[]; logicalLinkIds: string[] }) => void;
+  select: (selection: Partial<Selection>) => void;
   /** Middle of the visible canvas in flow coordinates; only called for `{ kind: "center" }`. */
   viewportCenter: () => Point;
 }
@@ -70,7 +70,7 @@ export function placeTemplate(
     position = findFreePosition(occupied, deps.viewportCenter(), size);
   }
   const id = deps.addDevice(template, position, opts, portCounts);
-  deps.select({ deviceIds: [id], linkIds: [], logicalLinkIds: [] });
+  deps.select({ deviceIds: [id], linkIds: [], logicalLinkIds: [], groupIds: [] });
   return id;
 }
 

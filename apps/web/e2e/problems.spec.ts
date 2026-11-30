@@ -102,6 +102,7 @@ test.describe("problems panel", () => {
         deviceIds: expect.arrayContaining([sw.id, rt.id]),
         linkIds: [link.id],
         logicalLinkIds: [],
+        groupIds: [],
       });
     await expect(page.getByTestId("inspector-multi")).toBeVisible();
     const swNode = page.getByTestId(`device-node-${sw.id}`);

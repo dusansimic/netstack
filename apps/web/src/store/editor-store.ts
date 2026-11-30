@@ -4,6 +4,8 @@ import type {
   Cable,
   Device,
   DeviceType,
+  Group,
+  GroupKind,
   Link,
   LogicalLink,
   NetstackDocument,
@@ -16,7 +18,15 @@ import type { EdgeChangeset, NodeChangeset } from "@xyflow/react";
 import { produce } from "immer";
 import { temporal } from "zundo";
 import { createStore, type StoreApi } from "zustand/vanilla";
-import type { AddDeviceOptions, ConnectResult, NewLogicalLink, ResizePortsResult } from "./doc-ops";
+import type { DragMove } from "@/canvas/drop";
+import type {
+  AddDeviceOptions,
+  AddGroupOptions,
+  ConnectResult,
+  NewLogicalLink,
+  NodeSizes,
+  ResizePortsResult,
+} from "./doc-ops";
 import * as ops from "./doc-ops";
 import {
   docToFlowEdges,
@@ -37,6 +47,8 @@ export interface Selection {
   /** Physical links (cables). */
   linkIds: string[];
   logicalLinkIds: string[];
+  /** Groups (sites, rooms, racks...). */
+  groupIds: string[];
 }
 export interface HoverPort {
   deviceId: string;
@@ -60,6 +72,11 @@ export interface PendingLogical {
   a: string;
   b: string;
 }
+/** A drag that takes hosted devices out of their host, waiting for the user to confirm. */
+export interface PendingDetach {
+  moves: DragMove[];
+  sizes: NodeSizes;
+}
 export interface UiState {
   selection: Selection;
   /** Semantic validation result for the current document. */
@@ -77,6 +94,8 @@ export interface UiState {
   lastPortCounts: Record<string, Record<string, number>>;
   /** Logical connection waiting for the user to choose kind and details (null: none). */
   pendingLogical: PendingLogical | null;
+  /** Drag out of a host waiting for confirmation (null: none). */
+  pendingDetach: PendingDetach | null;
 }
 export interface FlowState {
   nodes: FlowNode[];
@@ -111,7 +130,33 @@ export interface EditorActions {
     deviceIds?: readonly string[];
     linkIds?: readonly string[];
     logicalLinkIds?: readonly string[];
+    groupIds?: readonly string[];
   }) => void;
+  /**
+   * Adds a group of `kind` with a unique "room-1" style name and a view node of the given size;
+   * returns its id. A rack gets 42 U by default.
+   */
+  addGroup: (
+    kind: GroupKind,
+    position: { x: number; y: number },
+    opts: AddGroupOptions & { name?: string },
+  ) => string;
+  updateGroup: (id: string, patch: Partial<Omit<Group, "id">>) => void;
+  /** Changes a group's kind and converts its members between rack placements and groupId. */
+  changeGroupKind: (id: string, kind: GroupKind) => void;
+  /** Puts a device into a non-rack group (null: none); moves its node. Not for hosted devices. */
+  setDeviceGroup: (deviceId: string, groupId: string | null) => void;
+  /** Mounts / edits the rack placement of a device (see `setDeviceRack`). */
+  setDeviceRack: (deviceId: string, edit: ops.RackEdit) => void;
+  /** Removes groups but keeps their contents (see `removeEntities`). */
+  removeGroups: (ids: readonly string[]) => void;
+  /** Resizes a view node (one history entry); `x` / `y` move it when resized from the top / left. */
+  resizeNode: (
+    ref: string,
+    rect: { width: number; height: number; x?: number; y?: number },
+  ) => void;
+  /** Takes a hosted device out of its host (one history entry). */
+  detachFromHost: (deviceId: string, sizes?: NodeSizes) => void;
   /** Adds a logical link (one history entry); returns its id, or null when the spec is invalid. */
   addLogicalLink: (spec: NewLogicalLink) => string | null;
   updateLogicalLink: (id: string, patch: Partial<Omit<LogicalLink, "id">>) => void;
@@ -150,6 +195,16 @@ export interface EditorActions {
   beginDrag: () => void;
   /** Resumes history and writes the final positions to the document (one entry). */
   endDrag: (positions: readonly { id: string; x: number; y: number }[]) => void;
+  /**
+   * Resumes history and writes a finished drag as ONE entry: positions, container changes
+   * (groupId / rack / hostId / parentId, see `reparentNode`) and hosts grown to fit their guests.
+   */
+  commitDrag: (moves: readonly DragMove[], sizes: NodeSizes) => void;
+  /** Resumes history and asks the user to confirm moves that detach guests from their host. */
+  requestDetach: (moves: readonly DragMove[], sizes: NodeSizes) => void;
+  confirmDetach: () => void;
+  /** Drops the pending detach and puts the nodes back where the document has them. */
+  cancelDetach: () => void;
   // --- ui slice ---
   select: (selection: Partial<Selection>) => void;
   selectAll: () => void;
@@ -180,15 +235,19 @@ export interface EditorState extends EditorActions {
   ui: UiState;
 }
 
-const EMPTY_SELECTION: Selection = { deviceIds: [], linkIds: [], logicalLinkIds: [] };
+const EMPTY_SELECTION: Selection = { deviceIds: [], linkIds: [], logicalLinkIds: [], groupIds: [] };
 
 const isEmptySelection = (s: Selection) =>
-  s.deviceIds.length === 0 && s.linkIds.length === 0 && s.logicalLinkIds.length === 0;
+  s.deviceIds.length === 0 &&
+  s.linkIds.length === 0 &&
+  s.logicalLinkIds.length === 0 &&
+  s.groupIds.length === 0;
 
 const sameSelection = (a: Selection, b: Selection) =>
   sameIds(a.deviceIds, b.deviceIds) &&
   sameIds(a.linkIds, b.linkIds) &&
-  sameIds(a.logicalLinkIds, b.logicalLinkIds);
+  sameIds(a.logicalLinkIds, b.logicalLinkIds) &&
+  sameIds(a.groupIds, b.groupIds);
 
 /** Ids of entities that are currently hidden (a layer is off); a logical link when all its edges are. */
 function hiddenIds(nodes: readonly FlowNode[], edges: readonly FlowEdge[]): Selection {
@@ -206,6 +265,7 @@ function hiddenIds(nodes: readonly FlowNode[], edges: readonly FlowEdge[]): Sele
     deviceIds: nodes.filter((n) => n.hidden).map((n) => n.id),
     linkIds: hiddenLinks,
     logicalLinkIds: [...hiddenLogical].filter((id) => !shown.has(id)),
+    groupIds: [],
   };
 }
 
@@ -225,6 +285,7 @@ function withoutHidden(
     deviceIds: drop(selection.deviceIds, hidden.deviceIds),
     linkIds: drop(selection.linkIds, hidden.linkIds),
     logicalLinkIds: drop(selection.logicalLinkIds, hidden.logicalLinkIds),
+    groupIds: selection.groupIds,
   };
 }
 
@@ -245,6 +306,7 @@ function withSelection(ui: UiState, selection: Selection): UiState {
     ui.newLinkId !== null &&
     selection.deviceIds.length === 0 &&
     selection.logicalLinkIds.length === 0 &&
+    selection.groupIds.length === 0 &&
     selection.linkIds.length === 1 &&
     selection.linkIds[0] === ui.newLinkId;
   return { ...ui, selection, newLinkId: keepNew ? ui.newLinkId : null };
@@ -263,6 +325,7 @@ function selectionOf(nodes: readonly FlowNode[], edges: readonly FlowEdge[]): Se
     deviceIds: nodes.filter((n) => n.selected && n.type === "device").map((n) => n.id),
     linkIds,
     logicalLinkIds: [...logicalLinkIds],
+    groupIds: nodes.filter((n) => n.selected && n.type === "group").map((n) => n.id),
   };
 }
 
@@ -271,8 +334,9 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
 
 function withNodeSelection(nodes: FlowNode[], selection: Selection): FlowNode[] {
   const dev = new Set(selection.deviceIds);
+  const grp = new Set(selection.groupIds);
   return nodes.map((n) => {
-    const on = n.type === "device" && dev.has(n.id);
+    const on = n.type === "device" ? dev.has(n.id) : grp.has(n.id);
     return !!n.selected === on ? n : ({ ...n, selected: on } as FlowNode);
   });
 }
@@ -315,6 +379,15 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           }
         };
 
+        /** Drops dialogs waiting on an answer (a drag out of a host, a logical link). */
+        const clearPending = () => {
+          const { pendingDetach, pendingLogical } = get().ui;
+          if (!pendingDetach && !pendingLogical) return;
+          set((s) => ({ ui: { ...s.ui, pendingDetach: null, pendingLogical: null } }));
+          // A pending detach leaves dragged positions in the flow: put them back.
+          if (pendingDetach) get().syncFlowFromDoc();
+        };
+
         /** Applies `recipe` to the document; bumps `updatedAt` only if something changed. */
         const commit = (recipe: (draft: NetstackDocument) => void): boolean => {
           const { doc } = get();
@@ -342,6 +415,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             placement: null,
             lastPortCounts: {},
             pendingLogical: null,
+            pendingDetach: null,
           },
 
           loadDocument: (doc) => {
@@ -359,6 +433,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                 hoverPort: null,
                 placement: null,
                 pendingLogical: null,
+                pendingDetach: null,
               },
             }));
             get().syncFlowFromDoc();
@@ -407,6 +482,56 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           removeEntities: (ids) => {
             commit((d) => ops.removeEntities(d, ids));
+          },
+
+          addGroup: (kind, position, opts) => {
+            const id = newId();
+            const { name: wanted, ...geometry } = opts;
+            const taken = new Set(get().doc.groups.map((g) => g.name));
+            const stem = kind.replace(/^x-/, "");
+            let n = 1;
+            while (taken.has(`${stem}-${n}`)) n++;
+            const group: Group = {
+              id,
+              kind,
+              name: wanted ?? `${stem}-${n}`,
+              ...(kind === "rack" ? { heightU: 42 } : {}),
+            };
+            commit((d) => ops.addGroup(d, group, position, geometry));
+            return id;
+          },
+          updateGroup: (id, patch) => {
+            commit((d) => {
+              ops.updateGroup(d, id, patch);
+            });
+          },
+          changeGroupKind: (id, kind) => {
+            commit((d) => {
+              ops.changeGroupKind(d, id, kind);
+            });
+          },
+          setDeviceGroup: (deviceId, groupId) => {
+            commit((d) => {
+              ops.setDeviceGroup(d, deviceId, groupId);
+            });
+          },
+          setDeviceRack: (deviceId, edit) => {
+            commit((d) => {
+              ops.setDeviceRack(d, deviceId, edit);
+            });
+          },
+          removeGroups: (ids) => {
+            commit((d) => ops.removeGroups(d, ids));
+          },
+          resizeNode: (ref, rect) => {
+            commit((d) => {
+              ops.resizeNode(d, ref, rect);
+            });
+          },
+          detachFromHost: (deviceId, sizes) => {
+            commit((d) => {
+              ops.detachFromHost(d, deviceId, sizes);
+            });
           },
 
           addLogicalLink: (spec) => {
@@ -498,7 +623,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
               created = ops.duplicateDevices(d, ids, newId);
             });
             if (created.length > 0)
-              get().select({ deviceIds: created, linkIds: [], logicalLinkIds: [] });
+              get().select({ deviceIds: created, linkIds: [], logicalLinkIds: [], groupIds: [] });
             return created;
           },
           deleteSelection: () => {
@@ -509,6 +634,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
 
           undo: () => {
             const viewport = get().doc.views[0].viewport;
+            clearPending();
             history().undo();
             // The viewport is view state, not history: keep the current one.
             if (viewport) {
@@ -519,6 +645,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           redo: () => {
             const viewport = get().doc.views[0].viewport;
+            clearPending();
             history().redo();
             if (viewport) {
               untracked(() => {
@@ -534,6 +661,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             const nodes = mergeNodes(flow.nodes, docToNodes(doc));
             const edges = mergeEdges(flow.edges, docToFlowEdges(doc));
             const deviceIds = new Set(nodes.filter((n) => n.type === "device").map((n) => n.id));
+            const groupIds = new Set(nodes.filter((n) => n.type === "group").map((n) => n.id));
             const linkIds = new Set<string>();
             const logicalIds = new Set<string>();
             for (const e of edges) {
@@ -545,6 +673,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
               deviceIds: ui.selection.deviceIds.filter((id) => deviceIds.has(id)),
               linkIds: ui.selection.linkIds.filter((id) => linkIds.has(id)),
               logicalLinkIds: ui.selection.logicalLinkIds.filter((id) => logicalIds.has(id)),
+              groupIds: ui.selection.groupIds.filter((id) => groupIds.has(id)),
             });
             const changed = !sameSelection(selection, ui.selection);
             set({
@@ -591,6 +720,54 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             for (const p of positions) record[p.id] = { x: p.x, y: p.y };
             get().moveNodes(record);
           },
+          commitDrag: (moves, sizes) => {
+            try {
+              history().resume();
+              commit((d) => {
+                const positions: Record<string, { x: number; y: number }> = {};
+                const reparent: DragMove[] = [];
+                for (const m of moves) {
+                  if (m.parent === undefined) positions[m.id] = { x: m.x, y: m.y };
+                  else reparent.push(m);
+                }
+                for (const m of reparent) {
+                  const ok = ops.reparentNode(
+                    d,
+                    m.id,
+                    m.parent ?? null,
+                    { x: m.ax, y: m.ay },
+                    { sizes },
+                  );
+                  if (!ok) positions[m.id] = { x: m.x, y: m.y };
+                }
+                ops.moveNodes(d, positions);
+                // Guests dragged within their host may stick out: the host grows to fit.
+                for (const id of Object.keys(positions)) {
+                  const hostId = d.devices.find((x) => x.id === id)?.hostId;
+                  if (hostId) ops.growHostToFit(d, hostId, sizes);
+                }
+              });
+            } finally {
+              history().resume();
+              // Positions are also in the flow: bring it back in line with the document.
+              get().syncFlowFromDoc();
+            }
+          },
+          requestDetach: (moves, sizes) => {
+            history().resume();
+            set((s) => ({ ui: { ...s.ui, pendingDetach: { moves: [...moves], sizes } } }));
+          },
+          confirmDetach: () => {
+            const pending = get().ui.pendingDetach;
+            if (!pending) return;
+            set((s) => ({ ui: { ...s.ui, pendingDetach: null } }));
+            get().commitDrag(pending.moves, pending.sizes);
+          },
+          cancelDetach: () => {
+            if (!get().ui.pendingDetach) return;
+            set((s) => ({ ui: { ...s.ui, pendingDetach: null } }));
+            get().syncFlowFromDoc();
+          },
 
           select: (selection) => {
             const { flow, ui } = get();
@@ -598,6 +775,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
               deviceIds: selection.deviceIds ?? ui.selection.deviceIds,
               linkIds: selection.linkIds ?? ui.selection.linkIds,
               logicalLinkIds: selection.logicalLinkIds ?? ui.selection.logicalLinkIds,
+              groupIds: selection.groupIds ?? ui.selection.groupIds,
             });
             set({
               flow: {
@@ -611,6 +789,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             const { flow } = get();
             get().select({
               deviceIds: flow.nodes.filter((n) => n.type === "device").map((n) => n.id),
+              groupIds: flow.nodes.filter((n) => n.type === "group").map((n) => n.id),
               linkIds: flow.edges.filter((e) => e.type === "cable").map((e) => e.id),
               logicalLinkIds: [
                 ...new Set(
@@ -633,6 +812,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                   deviceIds: entities.deviceIds ?? [],
                   linkIds: entities.linkIds ?? [],
                   logicalLinkIds: entities.logicalLinkIds ?? [],
+                  groupIds: entities.groupIds ?? [],
                   nonce: (s.ui.focusRequest?.nonce ?? 0) + 1,
                 },
               },

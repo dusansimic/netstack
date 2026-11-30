@@ -47,7 +47,7 @@ function LogicalForm({ pending }: { pending: PendingLogical }) {
       const s = editorStore.getState();
       const id = s.addLogicalLink(buildLogicalLink(pending.a, pending.b, value));
       s.cancelLogical();
-      if (id) s.select({ deviceIds: [], linkIds: [], logicalLinkIds: [id] });
+      if (id) s.select({ deviceIds: [], linkIds: [], logicalLinkIds: [id], groupIds: [] });
     },
   });
 

@@ -6,11 +6,13 @@ import { Canvas } from "@/canvas/canvas";
 import { openFile, saveDocument } from "@/persistence/file-actions";
 import { useFileState } from "@/persistence/file-state";
 import { useEditorStore } from "@/store";
+import { DetachDialog } from "./detach-dialog";
 import { Inspector } from "./inspector/inspector";
 import { LogicalLinkDialog } from "./logical-link-dialog";
-import { Palette } from "./palette";
+import { Palette, type PaletteGroupKind } from "./palette";
 import { requestOrPlace } from "./place";
 import { PlaceDeviceDialog } from "./place-device-dialog";
+import { placeGroupFromStore } from "./place-group";
 import { ProblemsPanel } from "./problems-panel";
 import { focusSearch } from "./search-box";
 import { ShortcutsDialog } from "./shortcuts-dialog";
@@ -73,6 +75,11 @@ function EditorLayout() {
     [viewportCenter],
   );
 
+  const addGroupAtViewportCenter = useCallback(
+    (kind: PaletteGroupKind) => placeGroupFromStore(kind, { kind: "center" }, viewportCenter),
+    [viewportCenter],
+  );
+
   return (
     <div className="-m-6 flex h-[calc(100svh-3rem)] flex-col overflow-hidden" data-testid="editor">
       <h1 className="sr-only">Editor</h1>
@@ -87,7 +94,7 @@ function EditorLayout() {
         onSaveAs={onSaveAs}
       />
       <div className="flex min-h-0 flex-1">
-        <Palette onAdd={addAtViewportCenter} />
+        <Palette onAdd={addAtViewportCenter} onAddGroup={addGroupAtViewportCenter} />
         <div ref={canvasRef} className="relative min-w-0 flex-1">
           <Canvas />
         </div>
@@ -102,6 +109,7 @@ function EditorLayout() {
       <ProblemsPanel />
       <PlaceDeviceDialog viewportCenter={viewportCenter} />
       <LogicalLinkDialog />
+      <DetachDialog />
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );

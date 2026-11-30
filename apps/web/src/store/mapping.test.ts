@@ -50,7 +50,7 @@ describe("docToNodes", () => {
     const nodes = docToNodes(doc);
     for (const n of nodes) {
       if (n.type === "device") expect(n.zIndex).toBe(DEVICE_Z);
-      else expect(n.zIndex).toBeUndefined();
+      else expect(n.zIndex).toBeLessThan(0); // groups are behind cables (1)
     }
     expect(DEVICE_Z).toBeGreaterThan(1); // React Flow draws edges at 1
   });
@@ -100,12 +100,13 @@ describe("docToNodes", () => {
     expect(nodes[1]?.data.faceplate.ports).toEqual([]);
   });
 
-  it("maps parentRef, host extent, explicit sizes and group nodes (homelab)", () => {
+  it("maps parentRef, explicit sizes and group nodes (homelab)", () => {
     const doc = load("homelab");
     const nodes = docToNodes(doc);
     expect(nodes).toHaveLength(doc.views[0].nodes.length);
     const rack = nodes.find((n) => n.id === "rack-a") as GroupFlowNode;
     expect(rack.type).toBe("group");
+    expect(rack.zIndex).toBeLessThan(0); // groups sit behind cables and devices
     expect(rack).toMatchObject({ width: 700, height: 900 });
     const gw = nodes.find((n) => n.id === "gw") as DeviceFlowNode;
     expect(gw.parentId).toBe("rack-a");
@@ -113,9 +114,9 @@ describe("docToNodes", () => {
     const guest = nodes.find((n) => n.id === "vm-ha") as DeviceFlowNode;
     expect(guest).toMatchObject({
       parentId: "pve01",
-      extent: "parent",
       position: { x: 20, y: 100 },
     });
+    expect(guest.extent).toBeUndefined(); // guests can be dragged out of their host
     const host = nodes.find((n) => n.id === "pve01") as DeviceFlowNode;
     expect(host).toMatchObject({ width: 640, height: 200 });
     expect(host.data.sized).toBe(true);

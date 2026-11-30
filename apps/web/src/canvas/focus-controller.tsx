@@ -13,7 +13,7 @@ export function FocusController() {
     const req = editorStore.getState().ui.focusRequest;
     if (!req) return;
     const { doc } = editorStore.getState();
-    const ids = new Set(req.deviceIds);
+    const ids = new Set([...req.deviceIds, ...req.groupIds]);
     for (const id of req.linkIds) {
       const link = doc.links.find((l) => l.id === id);
       if (link) {

@@ -266,7 +266,12 @@ describe("store: logical links", () => {
     const { a, b, l1 } = setup();
     const id = s().addLogicalLink({ kind: "vpn", endpoints: ends(a, b) }) as string;
     s().select({ deviceIds: [], linkIds: [], logicalLinkIds: [id] });
-    expect(s().ui.selection).toEqual({ deviceIds: [], linkIds: [], logicalLinkIds: [id] });
+    expect(s().ui.selection).toEqual({
+      deviceIds: [],
+      linkIds: [],
+      logicalLinkIds: [id],
+      groupIds: [],
+    });
     expect(s().flow.edges.find((e) => e.id === id)?.selected).toBe(true);
     s().selectAll();
     expect(s().ui.selection.logicalLinkIds).toEqual([id]);
@@ -334,7 +339,12 @@ describe("store: layers", () => {
     expect(s().ui.selection.logicalLinkIds).toEqual(["vpn-wg"]);
     s().setLayer("logical", false);
     s().setLayer("hosting", false);
-    expect(s().ui.selection).toEqual({ deviceIds: [], linkIds: [], logicalLinkIds: [] });
+    expect(s().ui.selection).toEqual({
+      deviceIds: [],
+      linkIds: [],
+      logicalLinkIds: [],
+      groupIds: [],
+    });
     s().selectAll();
     expect(s().ui.selection.logicalLinkIds).toEqual([]);
     expect(s().ui.selection.deviceIds).not.toContain("vm-ha");

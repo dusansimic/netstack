@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isTypingTarget, type ShortcutEvent, shortcutFor } from "./shortcuts";
+import { isTypingTarget, type ShortcutEvent, shortcutFor, shortcutsBlocked } from "./shortcuts";
 
 const ev = (key: string, over: Partial<ShortcutEvent> = {}): ShortcutEvent => ({
   key,
@@ -113,5 +113,15 @@ describe("file shortcuts", () => {
     expect(shortcutFor(ctrl("o", { typing: true }))).toBe("open");
     expect(shortcutFor(ctrl("s", { altKey: true }))).toBeNull();
     expect(shortcutFor(ev("s"))).toBeNull();
+  });
+});
+
+describe("shortcutsBlocked", () => {
+  it("blocks while a detach or logical dialog waits for an answer", () => {
+    expect(shortcutsBlocked({ pendingDetach: null, pendingLogical: null })).toBe(false);
+    expect(shortcutsBlocked({ pendingDetach: {}, pendingLogical: null })).toBe(true);
+    expect(shortcutsBlocked({ pendingDetach: null, pendingLogical: { a: "x", b: "y" } })).toBe(
+      true,
+    );
   });
 });

@@ -109,12 +109,13 @@ test.describe("keyboard shortcuts", () => {
         deviceIds: expect.arrayContaining([sw.id, rt.id]),
         linkIds: [link.id],
         logicalLinkIds: [],
+        groupIds: [],
       });
     await expect(page.getByTestId(`device-node-${sw.id}`)).toHaveAttribute("data-selected", "true");
     await page.keyboard.press("Escape");
     await expect
       .poll(async () => (await getState(page)).selection)
-      .toEqual({ deviceIds: [], linkIds: [], logicalLinkIds: [] });
+      .toEqual({ deviceIds: [], linkIds: [], logicalLinkIds: [], groupIds: [] });
     await expect(page.getByTestId(`device-node-${sw.id}`)).toHaveAttribute(
       "data-selected",
       "false",

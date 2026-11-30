@@ -348,7 +348,12 @@ describe("undo / redo", () => {
     s().loadDocument(createDocument("Other"));
     expect(s().canUndo()).toBe(false);
     expect(s().canRedo()).toBe(false);
-    expect(s().ui.selection).toEqual({ deviceIds: [], linkIds: [], logicalLinkIds: [] });
+    expect(s().ui.selection).toEqual({
+      deviceIds: [],
+      linkIds: [],
+      logicalLinkIds: [],
+      groupIds: [],
+    });
     expect(doc().document.name).toBe("Other");
     expect(s().flow.nodes).toEqual([]);
     expect(store.temporal.getState().isTracking).toBe(true);

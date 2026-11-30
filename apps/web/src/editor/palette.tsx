@@ -1,12 +1,38 @@
 import { genericTemplateGroups } from "@netstack/catalog";
 import type { DeviceType } from "@netstack/format";
-import { Search } from "lucide-react";
+import {
+  Building2,
+  DoorOpen,
+  Globe,
+  Layers,
+  type LucideIcon,
+  Search,
+  Server,
+  SquareDashed,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { categoryIcon } from "@/canvas/category-icon";
 import { Input } from "@/components/ui/input";
 
 /** Drag-and-drop payload: the template's catalogId. */
 export const TEMPLATE_MIME = "application/x-netstack-template";
+
+/** Drag-and-drop payload of a group item: the group kind. */
+export const GROUP_MIME = "application/x-netstack-group";
+
+export type PaletteGroupKind = "site" | "building" | "floor" | "room" | "rack" | "zone";
+export const PALETTE_GROUPS: readonly {
+  kind: PaletteGroupKind;
+  label: string;
+  icon: LucideIcon;
+}[] = [
+  { kind: "site", label: "Site", icon: Globe },
+  { kind: "building", label: "Building", icon: Building2 },
+  { kind: "floor", label: "Floor", icon: Layers },
+  { kind: "room", label: "Room", icon: DoorOpen },
+  { kind: "rack", label: "Rack", icon: Server },
+  { kind: "zone", label: "Zone", icon: SquareDashed },
+];
 
 const matches = (t: DeviceType, q: string) =>
   [t.name, t.category, t.catalogId, ...(t.tags ?? [])].some((s) => s.toLowerCase().includes(q));
@@ -50,7 +76,52 @@ function PaletteItem({
   );
 }
 
-export function Palette({ onAdd }: { onAdd: (t: DeviceType) => void }) {
+function GroupItem({
+  kind,
+  label,
+  icon: Icon,
+  onAdd,
+}: {
+  kind: PaletteGroupKind;
+  label: string;
+  icon: LucideIcon;
+  onAdd: (kind: PaletteGroupKind) => void;
+}) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: draggable <button> does not drag in Firefox
+    <div
+      role="button"
+      tabIndex={0}
+      draggable
+      title="Drag onto the canvas, or double-click / press Enter to add"
+      data-testid={`palette-group-item-${kind}`}
+      className="flex cursor-grab items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+      onDragStart={(e) => {
+        e.dataTransfer.setData(GROUP_MIME, kind);
+        e.dataTransfer.setData("text/plain", label);
+        e.dataTransfer.effectAllowed = "copy";
+      }}
+      onDoubleClick={() => onAdd(kind)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onAdd(kind);
+        }
+      }}
+    >
+      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <span className="truncate">{label}</span>
+    </div>
+  );
+}
+
+export function Palette({
+  onAdd,
+  onAddGroup,
+}: {
+  onAdd: (t: DeviceType) => void;
+  onAddGroup: (kind: PaletteGroupKind) => void;
+}) {
   const [filter, setFilter] = useState("");
   const q = filter.trim().toLowerCase();
   const groups = useMemo(
@@ -85,6 +156,20 @@ export function Palette({ onAdd }: { onAdd: (t: DeviceType) => void }) {
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
+        {(!q ||
+          "groups".includes(q) ||
+          PALETTE_GROUPS.some((g) => g.label.toLowerCase().includes(q))) && (
+          <details open data-testid="palette-groups" className="mb-1">
+            <summary className="cursor-pointer select-none rounded px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground hover:bg-accent/50">
+              Groups
+            </summary>
+            <div className="mt-0.5">
+              {PALETTE_GROUPS.map((g) => (
+                <GroupItem key={g.kind} {...g} onAdd={onAddGroup} />
+              ))}
+            </div>
+          </details>
+        )}
         {groups.length === 0 && (
           <p className="p-2 text-sm text-muted-foreground">No devices match “{filter}”.</p>
         )}
