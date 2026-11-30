@@ -18,6 +18,7 @@ import { ProblemsPanel } from "./problems-panel";
 import { focusSearch } from "./search-box";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { Toolbar } from "./toolbar";
+import { useClipboard } from "./use-clipboard";
 import { useShortcuts } from "./use-shortcuts";
 
 /** `• name — Netstack` while there are unsaved changes. */
@@ -54,7 +55,9 @@ function EditorLayout() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     void saveDocument({ saveAs: true });
   }, []);
+  const clipboard = useClipboard(canvasRef);
   useShortcuts({
+    ...clipboard,
     focusSearch: focusSearchBox,
     showHelp,
     openFile: onOpen,

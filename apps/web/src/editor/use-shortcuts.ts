@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { editorStore } from "@/store";
 import { isTypingTarget, type ShortcutAction, shortcutFor, shortcutsBlocked } from "./shortcuts";
+import type { ClipboardHandlers } from "./use-clipboard";
 
-export interface ShortcutHandlers {
+export interface ShortcutHandlers extends ClipboardHandlers {
   focusSearch: () => void;
   showHelp: () => void;
   openFile: () => void;
@@ -21,7 +22,13 @@ export function runShortcut(action: ShortcutAction, handlers: ShortcutHandlers) 
     case "delete":
       return s.deleteSelection();
     case "duplicate":
-      return void s.duplicateDevices(s.ui.selection.deviceIds);
+      return s.duplicateSelection();
+    case "copy":
+      return handlers.copy();
+    case "cut":
+      return handlers.cut();
+    case "paste":
+      return handlers.paste();
     case "select-all":
       return s.selectAll();
     case "clear-selection":
@@ -43,7 +50,7 @@ export function runShortcut(action: ShortcutAction, handlers: ShortcutHandlers) 
 
 /** Window-level keyboard shortcuts for the editor. */
 export function useShortcuts(handlers: ShortcutHandlers) {
-  const { focusSearch, showHelp, openFile, save, saveAs } = handlers;
+  const { focusSearch, showHelp, openFile, save, saveAs, copy, cut, paste } = handlers;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing) return;
@@ -58,9 +65,9 @@ export function useShortcuts(handlers: ShortcutHandlers) {
       });
       if (!action) return;
       e.preventDefault();
-      runShortcut(action, { focusSearch, showHelp, openFile, save, saveAs });
+      runShortcut(action, { focusSearch, showHelp, openFile, save, saveAs, copy, cut, paste });
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [focusSearch, showHelp, openFile, save, saveAs]);
+  }, [focusSearch, showHelp, openFile, save, saveAs, copy, cut, paste]);
 }

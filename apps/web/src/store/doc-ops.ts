@@ -155,13 +155,6 @@ export function copyName(name: string, taken: ReadonlySet<string>): string {
   return candidate;
 }
 
-/**
- * Duplicates devices (not their links): fresh ids for device and ports (port groups keep their
- * ids, which are only unique per device and match template group ids), a free
- * "-copy" name, and a view node offset by `offset` px. Identity-like data that would collide with
- * the original (hostname, mgmt addresses, serial, asset tag, rack placement) is not copied.
- * Returns the new device ids in the order of `ids`.
- */
 export type ResizePortsResult =
   | { ok: true }
   | { ok: false; error: "unknown-device" | ResizeError; portIds?: string[] };
@@ -193,68 +186,6 @@ export function resizePorts(
   device.ports = result.ports;
   device.portGroups = result.portGroups;
   return { ok: true };
-}
-
-export function duplicateDevices(
-  doc: NetstackDocument,
-  ids: readonly string[],
-  newId: () => string,
-  offset = 40,
-): string[] {
-  const view = firstView(doc);
-  const taken = new Set(doc.devices.map((d) => d.name));
-  const created: string[] = [];
-  for (const id of ids) {
-    const src = doc.devices.find((d) => d.id === id);
-    if (!src) continue;
-    const portIds = new Map<string, string>();
-    const ports = src.ports.map((p) => {
-      const copy = clone(p);
-      copy.id = newId();
-      portIds.set(p.id, copy.id);
-      return copy;
-    });
-    for (const p of ports) {
-      if (p.parentPortId) p.parentPortId = portIds.get(p.parentPortId) ?? p.parentPortId;
-    }
-    const portGroups = src.portGroups.map((g) => ({
-      ...clone(g),
-      portIds: g.portIds.map((pid) => portIds.get(pid) ?? pid),
-    }));
-    const device: Device = {
-      ...clone(src),
-      id: newId(),
-      name: copyName(src.name, taken),
-      ports,
-      portGroups,
-    };
-    taken.add(device.name);
-    delete device.hostname;
-    delete device.mgmt;
-    delete device.serial;
-    delete device.assetTag;
-    delete device.rack;
-    if (src.rack) {
-      // Same rack, next free slot: never a rack-less device inside the rack node.
-      const { groupId, uHeight, face } = src.rack;
-      device.rack = {
-        groupId,
-        uStart: freeRackSlot(doc, groupId, uHeight, undefined, face),
-        uHeight,
-        face,
-      };
-    }
-    doc.devices.push(device);
-    const node = view.nodes.find((n) => n.ref === id);
-    view.nodes.push({
-      ...(node ? clone(node) : { display: "faceplate" as const }),
-      ref: device.id,
-      x: (node?.x ?? 0) + offset,
-      y: (node?.y ?? 0) + offset,
-    });
-    created.push(device.id);
-  }
-  return created;
 }
 
 /** Absolute position of a view node (sums parent offsets). */

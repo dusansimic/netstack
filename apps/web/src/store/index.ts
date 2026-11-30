@@ -5,6 +5,7 @@ import { attachProblemsRunner } from "./problems";
 
 export * from "./doc-ops";
 export * from "./editor-store";
+export * from "./fragment";
 export * from "./mapping";
 export * from "./problems";
 export * from "./search";

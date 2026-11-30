@@ -240,7 +240,7 @@ test.describe("keyboard shortcuts", () => {
     const dialog = page.getByTestId("shortcuts-dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Keyboard shortcuts");
-    await expect(dialog).toContainText("Duplicate selected devices");
+    await expect(dialog).toContainText("Duplicate the selection");
     await expect(dialog).toContainText("Undo");
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);

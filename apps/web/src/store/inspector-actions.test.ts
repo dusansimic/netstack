@@ -89,7 +89,7 @@ describe("swapLink", () => {
 });
 
 describe("duplicateDevices", () => {
-  it("copies devices with fresh ids, free names and +40 px, without links", () => {
+  it("copies devices with fresh ids, free names, +40 px and the cable between them", () => {
     const a = s().addDevice(SWITCH, { x: 16, y: 24 });
     const b = s().addDevice(ROUTER, { x: 400, y: 24 });
     s().updateDevice(a, {
@@ -105,7 +105,7 @@ describe("duplicateDevices", () => {
     expect(past()).toBe(n + 1);
     expect(created).toHaveLength(2);
     expect(doc().devices).toHaveLength(4);
-    expect(doc().links).toHaveLength(1);
+    expect(doc().links).toHaveLength(2);
 
     const [copyA, copyB] = created.map((id) => doc().devices.find((d) => d.id === id));
     expect(copyA?.name).toBe("switch-1-copy");

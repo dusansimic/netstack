@@ -3,6 +3,9 @@ export type ShortcutAction =
   | "redo"
   | "delete"
   | "duplicate"
+  | "copy"
+  | "cut"
+  | "paste"
   | "select-all"
   | "clear-selection"
   | "focus-search"
@@ -40,6 +43,9 @@ export function shortcutFor(e: ShortcutEvent): ShortcutAction | null {
     if (key === "z") return e.shiftKey ? "redo" : "undo";
     if (key === "y" && !e.shiftKey) return "redo";
     if (key === "d" && !e.shiftKey) return "duplicate";
+    if (key === "c" && !e.shiftKey) return "copy";
+    if (key === "x" && !e.shiftKey) return "cut";
+    if (key === "v" && !e.shiftKey) return "paste";
     if (key === "a" && !e.shiftKey) return "select-all";
     return null;
   }
@@ -79,7 +85,10 @@ export const SHORTCUT_DOCS: readonly ShortcutDoc[] = [
   { keys: "Mod+Shift+Z", description: "Redo" },
   { keys: "Mod+Y", description: "Redo" },
   { keys: "Delete / Backspace", description: "Delete selection (devices cascade to their cables)" },
-  { keys: "Mod+D", description: "Duplicate selected devices (cables are not copied)" },
+  { keys: "Mod+D", description: "Duplicate the selection (cables between copied devices too)" },
+  { keys: "Mod+C", description: "Copy the selection (also as text, to paste into another tab)" },
+  { keys: "Mod+X", description: "Cut the selection" },
+  { keys: "Mod+V", description: "Paste at the pointer (or next to the original)" },
   { keys: "Mod+A", description: "Select all" },
   { keys: "Esc", description: "Clear selection" },
   { keys: "Mod+O", description: "Open a file" },

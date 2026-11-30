@@ -29,6 +29,14 @@ import type {
 } from "./doc-ops";
 import * as ops from "./doc-ops";
 import {
+  extractFragment,
+  type Fragment,
+  isEmptyFragment,
+  PASTE_OFFSET,
+  type PasteResult,
+  pasteFragment,
+} from "./fragment";
+import {
   docToFlowEdges,
   docToNodes,
   edgeEntity,
@@ -189,8 +197,23 @@ export interface EditorActions {
   setDeviceDisplay: (id: string, display: ViewNodeDisplay) => void;
   /** Exchanges the endpoints of a link. */
   swapLink: (id: string) => void;
-  /** Copies devices (not links) 40 px down-right and selects the copies; returns their ids. */
+  /**
+   * Copies devices 40 px down-right (plus the cables between them and what they host) and selects
+   * the copies; returns the ids of the copies of `ids`, in that order. Same as copy + paste in place.
+   */
   duplicateDevices: (ids: readonly string[]) => string[];
+  /** Duplicates the whole selection (devices, groups with their contents) in place. */
+  duplicateSelection: () => void;
+  /** The fragment the current selection stands for, or null when nothing copyable is selected. */
+  copySelection: () => Fragment | null;
+  /** Copy + delete of the selection as one history entry; returns the cut fragment. */
+  cutSelection: () => Fragment | null;
+  /**
+   * Pastes `fragment` as one history entry and selects the pasted root nodes. `at` is the flow
+   * position of the fragment's top-left corner, else the copy lands `offset` px (default 40)
+   * down-right of the original. Returns null when nothing was pasted.
+   */
+  paste: (fragment: Fragment, at?: { x: number; y: number }, offset?: number) => PasteResult | null;
   /** Deletes the current selection (devices cascade) as one history entry. */
   deleteSelection: () => void;
   // --- history ---
@@ -646,13 +669,48 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             });
           },
           duplicateDevices: (ids) => {
-            let created: string[] = [];
-            commit((d) => {
-              created = ops.duplicateDevices(d, ids, newId);
+            const fragment = extractFragment(get().doc, { deviceIds: ids, groupIds: [] });
+            const result = get().paste(fragment);
+            if (!result) return [];
+            return ids.flatMap((id) => {
+              const copy = result.deviceIdMap.get(id);
+              return copy ? [copy] : [];
             });
-            if (created.length > 0)
-              get().select({ deviceIds: created, linkIds: [], logicalLinkIds: [], groupIds: [] });
-            return created;
+          },
+          duplicateSelection: () => {
+            const fragment = get().copySelection();
+            if (fragment) get().paste(fragment);
+          },
+          copySelection: () => {
+            const { deviceIds, groupIds } = get().ui.selection;
+            const fragment = extractFragment(get().doc, { deviceIds, groupIds });
+            return isEmptyFragment(fragment) ? null : fragment;
+          },
+          cutSelection: () => {
+            const fragment = get().copySelection();
+            if (!fragment) return null;
+            get().removeEntities({
+              deviceIds: fragment.devices.map((d) => d.id),
+              groupIds: fragment.groups.map((g) => g.id),
+              linkIds: fragment.links.map((l) => l.id),
+              logicalLinkIds: fragment.logicalLinks.map((l) => l.id),
+            });
+            return fragment;
+          },
+          paste: (fragment, at, offset = PASTE_OFFSET) => {
+            const out: { result?: PasteResult } = {};
+            commit((d) => {
+              out.result = pasteFragment(d, fragment, { newId, ...(at ? { at } : { offset }) });
+            });
+            const result = out.result;
+            if (!result || result.deviceIds.length + result.groupIds.length === 0) return null;
+            get().select({
+              deviceIds: result.rootDeviceIds,
+              groupIds: result.rootGroupIds,
+              linkIds: [],
+              logicalLinkIds: [],
+            });
+            return result;
           },
           deleteSelection: () => {
             const selection = get().ui.selection;
