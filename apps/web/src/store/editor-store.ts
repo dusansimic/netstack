@@ -83,6 +83,8 @@ export interface EditorActions {
   moveNodes: (positions: Readonly<Record<string, { x: number; y: number }>>) => void;
   /** Not recorded in history. */
   setViewport: (viewport: { x: number; y: number; zoom: number }) => void;
+  /** Records the save time in the document without a history entry (the content is unchanged). */
+  stampSaved: (updatedAt: string) => void;
   setDocumentName: (name: string) => void;
   updateDocumentMeta: (patch: { name?: string; description?: string | undefined }) => void;
   /** Sets how a device is drawn (faceplate / compact / icon). */
@@ -276,8 +278,22 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
 
           setViewport: (viewport) => {
+            // View state, not content: no history entry and no `updatedAt` bump.
             untracked(() => {
-              commit((d) => ops.setViewport(d, viewport));
+              set((s) => {
+                const doc = produce(s.doc, (d) => ops.setViewport(d, viewport));
+                return doc === s.doc ? s : { doc };
+              });
+            });
+          },
+
+          stampSaved: (updatedAt) => {
+            untracked(() => {
+              set((s) => ({
+                doc: produce(s.doc, (d) => {
+                  d.document.updatedAt = updatedAt;
+                }),
+              }));
             });
           },
 

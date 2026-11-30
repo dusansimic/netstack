@@ -5,6 +5,9 @@ import { isTypingTarget, type ShortcutAction, shortcutFor } from "./shortcuts";
 export interface ShortcutHandlers {
   focusSearch: () => void;
   showHelp: () => void;
+  openFile: () => void;
+  save: () => void;
+  saveAs: () => void;
 }
 
 /** Runs the editor action for `action` against the store. */
@@ -27,12 +30,18 @@ export function runShortcut(action: ShortcutAction, handlers: ShortcutHandlers) 
       return handlers.focusSearch();
     case "help":
       return handlers.showHelp();
+    case "open":
+      return handlers.openFile();
+    case "save":
+      return handlers.save();
+    case "save-as":
+      return handlers.saveAs();
   }
 }
 
 /** Window-level keyboard shortcuts for the editor. */
 export function useShortcuts(handlers: ShortcutHandlers) {
-  const { focusSearch, showHelp } = handlers;
+  const { focusSearch, showHelp, openFile, save, saveAs } = handlers;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing) return;
@@ -46,9 +55,9 @@ export function useShortcuts(handlers: ShortcutHandlers) {
       });
       if (!action) return;
       e.preventDefault();
-      runShortcut(action, { focusSearch, showHelp });
+      runShortcut(action, { focusSearch, showHelp, openFile, save, saveAs });
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [focusSearch, showHelp]);
+  }, [focusSearch, showHelp, openFile, save, saveAs]);
 }

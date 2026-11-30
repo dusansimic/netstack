@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { FileDialogs } from "@/persistence/file-dialogs";
 
 const links = [
   { to: "/", label: "Home", end: true },
@@ -42,6 +43,7 @@ export function AppShell() {
         </main>
       </div>
       <Toaster />
+      <FileDialogs />
     </TooltipProvider>
   );
 }
