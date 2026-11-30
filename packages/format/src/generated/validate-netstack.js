@@ -1331,8 +1331,7 @@ var schema31 = {
       description:
         "A single IPv4 (dotted quad) or IPv6 address, without prefix length. The pattern is a coarse shape check; exact parsing is done by the semantic validator.",
       type: "string",
-      pattern:
-        "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?::\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+      pattern: "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
     },
     IpAddressStatus: {
       title: "IpAddressStatus",
@@ -8149,7 +8148,7 @@ var schema114 = {
   ],
 };
 var pattern53 = new RegExp(
-  "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?::\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+  "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
   "u",
 );
 function validate55(
@@ -8268,10 +8267,10 @@ function validate55(
             keyword: "pattern",
             params: {
               pattern:
-                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?::\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
             },
             message:
-              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?::\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
+              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
           };
           if (vErrors === null) {
             vErrors = [err5];
@@ -8727,10 +8726,10 @@ function validate57(
             keyword: "pattern",
             params: {
               pattern:
-                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?::\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
             },
             message:
-              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?::\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
+              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
           };
           if (vErrors === null) {
             vErrors = [err7];
@@ -8765,10 +8764,10 @@ function validate57(
             keyword: "pattern",
             params: {
               pattern:
-                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?::\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
             },
             message:
-              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?::\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
+              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
           };
           if (vErrors === null) {
             vErrors = [err9];

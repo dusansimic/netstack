@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { editorStore } from "@/store";
 import { isTypingTarget, type ShortcutAction, shortcutFor, shortcutsBlocked } from "./shortcuts";
-import type { ClipboardHandlers } from "./use-clipboard";
+import { type ClipboardHandlers, hasTextSelection } from "./use-clipboard";
 
 export interface ShortcutHandlers extends ClipboardHandlers {
   focusSearch: () => void;
@@ -64,6 +64,12 @@ export function useShortcuts(handlers: ShortcutHandlers) {
         typing: isTypingTarget(e.target),
       });
       if (!action) return;
+      if (action === "copy" || action === "cut" || action === "paste") {
+        // Selected text (tables, problems, inspector labels) copies natively; tables view never
+        // pastes into the hidden canvas.
+        if (action !== "paste" && hasTextSelection()) return;
+        if (editorStore.getState().ui.mainView === "tables" && action === "paste") return;
+      }
       e.preventDefault();
       runShortcut(action, { focusSearch, showHelp, openFile, save, saveAs, copy, cut, paste });
     };

@@ -9,7 +9,12 @@ import type {
   ViewEdge,
   ViewNode,
 } from "@netstack/format";
-import { createDocument, FORMAT_VERSION, validateSchema } from "@netstack/format";
+import {
+  createDocument,
+  FORMAT_VERSION,
+  validateSchema,
+  validateSemantics,
+} from "@netstack/format";
 import { copyName, firstView, freeRackSlot, withHostedDevices } from "./doc-ops";
 
 /**
@@ -568,6 +573,9 @@ export function parseFragment(text: string): Fragment | null {
     newId: () => `00000000-0000-4000-9000-${String(++counter).padStart(12, "0")}`,
   });
   if (!validateSchema(trial).ok) return null;
+  // Repeated ids in the fragment collapse onto one fresh id, and parent chains may loop: reject any
+  // structural error (SEM001 duplicates, SEM002 dangling refs, SEM004 cycles...) the paste would cause.
+  if (validateSemantics(trial).some((p) => p.severity === "error")) return null;
   return fragment;
 }
 

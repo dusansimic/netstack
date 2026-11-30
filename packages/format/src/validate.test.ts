@@ -48,6 +48,19 @@ describe("validateSchema", () => {
     expect(validateSchema(createDocument("x")).ok).toBe(true);
   });
 
+  it("accepts the IPv6 address forms parseIp accepts (incl. embedded IPv4)", () => {
+    const d = valid();
+    const texts = ["10.0.0.1", "fd00::1", "::1.2.3.4", "::ffff:1.2.3.4", "64:ff9b::192.0.2.1"];
+    d.networks.push({
+      id: "n1",
+      name: "lan",
+      addresses: texts.map((address, i) => ({ id: `a${i}`, address })),
+    });
+    expect(validateSchema(d).ok).toBe(true);
+    d.networks[0].addresses.push({ id: "bad", address: "10.0.0.1/24" });
+    expect(validateSchema(d).ok).toBe(false);
+  });
+
   it("rejects non-objects", () => {
     expect(validateSchema(null).ok).toBe(false);
     expect(validateSchema([]).ok).toBe(false);

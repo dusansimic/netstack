@@ -99,6 +99,9 @@ export function formatIp(ip: ParsedIp): string {
     const v = ip.value;
     return [24n, 16n, 8n, 0n].map((s) => Number((v >> s) & 0xffn)).join(".");
   }
+  // IPv4-mapped (::ffff:0:0/96): RFC 5952 section 5 recommends the mixed notation.
+  if (ip.value >> 32n === 0xffffn)
+    return `::ffff:${formatIp({ family: 4, value: ip.value & 0xffffffffn })}`;
   const groups: number[] = [];
   for (let i = 7; i >= 0; i--) groups.push(Number((ip.value >> BigInt(i * 16)) & 0xffffn));
   // Longest run of zero groups (length >= 2; the first one on ties) becomes "::".

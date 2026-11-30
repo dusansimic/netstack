@@ -17,7 +17,7 @@ export interface ClipboardHandlers {
 }
 
 /** Is the user selecting text on the page (the browser should copy that, not the canvas)? */
-const hasTextSelection = () => (window.getSelection()?.toString() ?? "") !== "";
+export const hasTextSelection = (): boolean => (window.getSelection()?.toString() ?? "") !== "";
 
 /**
  * Clipboard handlers for the keyboard shortcuts plus the native copy / cut / paste events (browser
@@ -72,6 +72,7 @@ export function useClipboard(canvasRef: RefObject<HTMLElement | null>): Clipboar
     };
     const onPaste = (e: ClipboardEvent) => {
       if (skip(e) || !e.clipboardData) return;
+      if (editorStore.getState().ui.mainView === "tables") return;
       const resolved = resolvePaste(e.clipboardData.getData("text/plain") || undefined);
       if (!resolved) return;
       e.preventDefault();

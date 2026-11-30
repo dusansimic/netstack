@@ -546,6 +546,21 @@ describe("parseFragment", () => {
     expect(parseFragment(JSON.stringify(extra))).toBeNull();
   });
 
+  it("rejects fragments with repeated ids", () => {
+    const f = make();
+    const [first, second] = f.devices;
+    if (!first || !second) throw new Error("fixture needs two devices");
+    const sameDevice = { ...f, devices: [first, { ...second, id: first.id }] };
+    expect(parseFragment(JSON.stringify(sameDevice))).toBeNull();
+    const [p0, p1] = first.ports;
+    if (!p0 || !p1) throw new Error("fixture needs two ports");
+    const samePort = {
+      ...f,
+      devices: [{ ...first, ports: [p0, { ...p1, id: p0.id }] }, second],
+    };
+    expect(parseFragment(JSON.stringify(samePort))).toBeNull();
+  });
+
   it("tolerates a dangling cable (dropped when pasted)", () => {
     const f = make();
     const dangling = { ...f, devices: f.devices.slice(0, 1) };

@@ -62,7 +62,8 @@ describe("formatIp / normalizeIp (RFC 5952)", () => {
     ["2001:db8:0:0:1:0:0:1", "2001:db8::1:0:0:1"], // first of the equal longest runs
     ["2001:db8:0:1:0:0:0:1", "2001:db8:0:1::1"], // the longest run wins
     ["2001:db8:0:1:1:1:1:1", "2001:db8:0:1:1:1:1:1"], // a single zero group is not compressed
-    ["::ffff:1.2.3.4", "::ffff:102:304"],
+    ["::ffff:1.2.3.4", "::ffff:1.2.3.4"],
+    ["::FFFF:102:304", "::ffff:1.2.3.4"],
     ["fd00:0:0:0:0:0:0:abcd", "fd00::abcd"],
   ])("%s -> %s", (input, expected) => expect(normalizeIp(input)).toBe(expected));
   it("returns undefined for invalid input", () => expect(normalizeIp("nope")).toBeUndefined());
