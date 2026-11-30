@@ -1,10 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 import {
   addDevice,
+  confirmPlaceDialog,
   connect,
   type Dev,
   getDoc,
   getState,
+  needsPlaceDialog,
   newDocument,
   ROUTER,
   SWITCH,
@@ -26,6 +28,7 @@ async function dropOnto(
   await page.getByTestId(`palette-item-${templateId}`).dragTo(target, {
     targetPosition: { x, y },
   });
+  if (needsPlaceDialog(templateId)) await confirmPlaceDialog(page);
 }
 
 const deviceNamed = async (page: Page, name: string): Promise<Dev> => {
