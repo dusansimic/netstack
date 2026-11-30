@@ -1,0 +1,70 @@
+[tools]
+node = "26"
+pnpm = "12"
+
+[env]
+# Stable per-worktree port: hash(repo root) -> 5200-5999.
+# Override in mise.local.toml (gitignored).
+NETSTACK_WEB_PORT = "{{ exec(command='node scripts/port.mjs') }}"
+
+[tasks.install]
+description = "Install dependencies"
+run = "pnpm install"
+
+[tasks.dev]
+description = "Run the web app dev server"
+run = "pnpm --filter @netstack/web exec vite --port $NETSTACK_WEB_PORT --strictPort"
+
+[tasks.gen]
+description = "Generate TS types, standalone validators and generated examples (campus)"
+run = "pnpm --filter @netstack/format run gen"
+
+[tasks."gen:examples"]
+description = "Regenerate the generated example documents (examples/campus.netstack.json)"
+run = "pnpm --filter @netstack/format run gen:examples"
+
+[tasks.check]
+description = "Lint, typecheck and unit-test everything"
+run = [
+  "pnpm exec biome ci .",
+  "pnpm -r --if-present run typecheck",
+  "pnpm -r --if-present run test",
+]
+
+[tasks.fmt]
+description = "Format and autofix with Biome"
+run = "pnpm exec biome check --write ."
+
+[tasks.test]
+description = "Unit tests"
+run = "pnpm -r --if-present run test"
+
+[tasks.build]
+description = "Production build"
+depends = ["gen"]
+run = "pnpm --filter @netstack/web build"
+
+[tasks.e2e]
+description = "Playwright e2e (chromium, firefox, webkit) in the official Playwright container"
+depends = ["build"]
+run = "scripts/e2e-container.sh"
+
+[tasks."e2e:local"]
+description = "Playwright e2e on the host (needs host browser deps; WebKit fails on Fedora)"
+depends = ["build"]
+run = "pnpm --filter @netstack/web exec playwright test"
+
+[tasks.preview]
+description = "Serve the built app with wrangler (SPA fallback)"
+depends = ["build"]
+run = "pnpm --filter @netstack/web exec wrangler dev --port $NETSTACK_WEB_PORT"
+
+[tasks.deploy]
+description = "Deploy to Cloudflare Workers"
+depends = ["check", "build"]
+run = "pnpm --filter @netstack/web exec wrangler deploy"
+
+[tasks.ci]
+description = "Local parity with GitHub CI: check + build + chromium e2e"
+depends = ["check", "build"]
+run = "scripts/e2e-container.sh --project=chromium"

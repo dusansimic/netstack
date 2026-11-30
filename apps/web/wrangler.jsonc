@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "netstack",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "not_found_handling": "single-page-application"
+  }
+}
