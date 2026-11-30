@@ -168,6 +168,11 @@ export interface EditorActions {
   updateLink: (id: string, patch: Partial<Omit<Link, "id" | "a" | "b">>) => void;
   /** Writes view node positions (creates missing view nodes). One history entry. */
   moveNodes: (positions: Readonly<Record<string, { x: number; y: number }>>) => void;
+  /**
+   * Applies an auto-layout ("Arrange"): writes the root node positions as ONE history entry and
+   * asks the canvas to fit them all into view.
+   */
+  arrange: (positions: Readonly<Record<string, { x: number; y: number }>>) => void;
   /** Not recorded in history. */
   setViewport: (viewport: { x: number; y: number; zoom: number }) => void;
   /** Records the save time in the document without a history entry (the content is unchanged). */
@@ -571,6 +576,17 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
 
           moveNodes: (positions) => {
             commit((d) => ops.moveNodes(d, positions));
+          },
+
+          arrange: (positions) => {
+            const refs = Object.keys(positions);
+            if (refs.length === 0) return;
+            commit((d) => ops.moveNodes(d, positions));
+            const { doc } = get();
+            get().focusEntities({
+              deviceIds: doc.devices.filter((d) => refs.includes(d.id)).map((d) => d.id),
+              groupIds: doc.groups.filter((g) => refs.includes(g.id)).map((g) => g.id),
+            });
           },
 
           setViewport: (viewport) => {

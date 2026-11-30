@@ -1,11 +1,14 @@
 import { useReactFlow } from "@xyflow/react";
-import { FolderOpen, Keyboard, Maximize, Redo2, Save, Undo2 } from "lucide-react";
+import { FolderOpen, Keyboard, Loader2, Maximize, Network, Redo2, Save, Undo2 } from "lucide-react";
 import { forwardRef, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { arrangeDocument } from "@/layout/arrange";
+import { rootNodeRefs } from "@/layout/elk-graph";
 import { useFileState } from "@/persistence/file-state";
 import {
   type ConnectionMode,
@@ -142,6 +145,34 @@ function LayerToggles() {
   );
 }
 
+/** Auto-layout of the root-level nodes with ELK (lazy loaded, runs in a worker). */
+function ArrangeButton() {
+  const rootCount = useEditorStore((s) => rootNodeRefs(s.doc).length);
+  const [running, setRunning] = useState(false);
+  const run = async () => {
+    setRunning(true);
+    try {
+      await arrangeDocument();
+    } catch (error) {
+      toast.error(`Arrange failed: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setRunning(false);
+    }
+  };
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-testid="toolbar-arrange"
+      title="Arrange devices automatically (layered layout)"
+      disabled={rootCount < 2 || running}
+      onClick={run}
+    >
+      {running ? <Loader2 className="animate-spin" aria-hidden /> : <Network aria-hidden />} Arrange
+    </Button>
+  );
+}
+
 export interface ToolbarProps {
   onHelp: () => void;
   onOpen: () => void;
@@ -221,6 +252,7 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
         >
           <Maximize aria-hidden /> Fit view
         </Button>
+        <ArrangeButton />
         <span className="ml-auto" />
         <SearchBox ref={searchRef} />
         <ProblemStatusButton />
