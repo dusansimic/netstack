@@ -7,6 +7,7 @@ export * from "./doc-ops";
 export * from "./editor-store";
 export * from "./fragment";
 export * from "./mapping";
+export * from "./network-ops";
 export * from "./problems";
 export * from "./search";
 

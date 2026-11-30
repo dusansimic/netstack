@@ -1,4 +1,5 @@
 import type { Device, Group, Link, NetstackDocument, Network, Port } from "@netstack/format";
+import { ipv4Utilization, rangeSize } from "@/editor/networks/model";
 
 /** A cell: typed value used for sorting and CSV (numbers stay numbers). */
 export type Cell = string | number | undefined;
@@ -9,6 +10,8 @@ export interface RowEntity {
   linkIds?: string[];
   logicalLinkIds?: string[];
   groupIds?: string[];
+  /** A network (and its IPAM data): shown in the Networks manager, there is nothing to select on the canvas. */
+  networkIds?: string[];
 }
 
 export interface TableRow {
@@ -290,6 +293,115 @@ function portRows(doc: NetstackDocument, lk: Lookup): TableRow[] {
   return rows;
 }
 
+// --- networks and IP addresses -------------------------------------------------------------------
+
+const NETWORK_COLUMNS: readonly Column[] = [
+  column("name", "Name", { width: 150 }),
+  column("vlanId", "VLAN", { numeric: true, width: 70 }),
+  column("ipv4Cidr", "IPv4", { width: 140 }),
+  column("ipv6Cidr", "IPv6", { width: 170 }),
+  column("gateway", "Gateway", { width: 150 }),
+  column("color", "Color", { width: 90 }),
+  column("addresses", "Addresses", { numeric: true, width: 100 }),
+  column("ranges", "Ranges", { numeric: true, width: 80 }),
+  column("utilization", "Utilization", { width: 150 }),
+  column("untaggedPorts", "Ports untagged", { numeric: true, width: 130 }),
+  column("taggedPorts", "Ports tagged", { numeric: true, width: 110 }),
+  column("description", "Description", { width: 240 }),
+];
+
+function networkRows(doc: NetstackDocument, lk: Lookup): TableRow[] {
+  const untagged = new Map<string, number>();
+  const tagged = new Map<string, number>();
+  const bump = (m: Map<string, number>, id: string) => m.set(id, (m.get(id) ?? 0) + 1);
+  for (const d of doc.devices) {
+    for (const p of d.ports) {
+      if (p.vlan?.untaggedNetworkId) bump(untagged, p.vlan.untaggedNetworkId);
+      for (const id of new Set(p.vlan?.taggedNetworkIds ?? [])) bump(tagged, id);
+    }
+  }
+  return doc.networks.map((n) => {
+    const u = ipv4Utilization(n);
+    return {
+      key: n.id,
+      entity: { networkIds: [n.id] },
+      cells: {
+        name: n.name,
+        vlanId: n.vlanId,
+        ipv4Cidr: n.ipv4Cidr,
+        ipv6Cidr: n.ipv6Cidr,
+        gateway: n.gatewayDeviceId
+          ? (lk.devices.get(n.gatewayDeviceId)?.name ?? n.gatewayDeviceId)
+          : undefined,
+        color: n.color,
+        addresses: n.addresses?.length ?? 0,
+        ranges: n.ranges?.length ?? 0,
+        utilization: u ? `${u.used} / ${u.usable} (${Math.round(u.ratio * 100)}%)` : undefined,
+        untaggedPorts: untagged.get(n.id) ?? 0,
+        taggedPorts: tagged.get(n.id) ?? 0,
+        description: n.description,
+      },
+    };
+  });
+}
+
+const ADDRESS_COLUMNS: readonly Column[] = [
+  column("type", "Type", { width: 80 }),
+  column("address", "Address / range start", { width: 170 }),
+  column("end", "Range end", { width: 150 }),
+  column("size", "Size", { numeric: true, width: 80 }),
+  column("network", "Network", { width: 130 }),
+  column("vlan", "VLAN", { numeric: true, width: 70 }),
+  column("device", "Device", { width: 160 }),
+  column("port", "Port", { width: 90 }),
+  column("dnsName", "DNS name", { width: 170 }),
+  column("status", "Status / purpose", { width: 130 }),
+  column("description", "Description", { width: 240 }),
+];
+
+/** IPAM addresses ("address" rows) and ranges ("range" rows) of every network. */
+function addressRows(doc: NetstackDocument, lk: Lookup): TableRow[] {
+  const rows: TableRow[] = [];
+  for (const n of doc.networks) {
+    for (const a of n.addresses ?? []) {
+      const device = a.deviceId ? lk.devices.get(a.deviceId) : undefined;
+      rows.push({
+        key: a.id,
+        entity: a.deviceId ? { deviceIds: [a.deviceId] } : { networkIds: [n.id] },
+        cells: {
+          type: "address",
+          address: a.address,
+          network: n.name,
+          vlan: n.vlanId,
+          device: a.deviceId ? (device?.name ?? a.deviceId) : undefined,
+          port: a.portId ? portName(device, a.portId) : undefined,
+          dnsName: a.dnsName,
+          status: a.status,
+          description: a.description,
+        },
+      });
+    }
+    for (const r of n.ranges ?? []) {
+      const size = rangeSize(r);
+      rows.push({
+        key: r.id,
+        entity: { networkIds: [n.id] },
+        cells: {
+          type: "range",
+          address: r.start,
+          end: r.end,
+          size: size === undefined ? undefined : Number(size),
+          network: n.name,
+          vlan: n.vlanId,
+          status: r.purpose,
+          description: r.description,
+        },
+      });
+    }
+  }
+  return rows;
+}
+
 const cache = new WeakMap<NetstackDocument, TableDef[]>();
 
 /** All tabs of the tables view for `doc` (memoized per document object). */
@@ -301,12 +413,24 @@ export function buildTables(doc: NetstackDocument): TableDef[] {
     { id: "devices", label: "Devices", columns: DEVICE_COLUMNS, rows: deviceRows(doc, lk) },
     { id: "cables", label: "Cables", columns: CABLE_COLUMNS, rows: cableRows(doc, lk) },
     { id: "ports", label: "Ports", columns: PORT_COLUMNS, rows: portRows(doc, lk) },
+    {
+      id: "networks",
+      label: "Networks",
+      columns: NETWORK_COLUMNS,
+      rows: networkRows(doc, lk),
+    },
+    {
+      id: "addresses",
+      label: "IP addresses",
+      columns: ADDRESS_COLUMNS,
+      rows: addressRows(doc, lk),
+    },
   ];
   cache.set(doc, tables);
   return tables;
 }
 
-export const TABLE_IDS = ["devices", "cables", "ports"] as const;
+export const TABLE_IDS = ["devices", "cables", "ports", "networks", "addresses"] as const;
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 

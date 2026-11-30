@@ -77,10 +77,16 @@ describe("buildTables", () => {
     expect(buildTables({ ...doc })).not.toBe(buildTables(doc));
   });
 
-  it("has devices, cables and ports tabs with unique column ids", () => {
+  it("has all tabs with unique column ids", () => {
     const { doc } = sample();
     const tables = buildTables(doc);
-    expect(tables.map((t) => t.id)).toEqual(["devices", "cables", "ports"]);
+    expect(tables.map((t) => t.id)).toEqual([
+      "devices",
+      "cables",
+      "ports",
+      "networks",
+      "addresses",
+    ]);
     for (const t of tables) {
       expect(new Set(t.columns.map((c) => c.id)).size).toBe(t.columns.length);
       expect(new Set(t.rows.map((r) => r.key)).size).toBe(t.rows.length);
@@ -152,6 +158,77 @@ describe("buildTables", () => {
     expect(disabled && col(t, "enabled").text(disabled)).toBe("no");
     const far = t.rows.find((r) => col(t, "device").text(r) === "ap");
     expect(far && col(t, "linkedTo").text(far)).toBe("core-sw:1");
+  });
+});
+
+describe("networks and IP addresses tables", () => {
+  function withIpam() {
+    const s = sample();
+    const lan = s.doc.networks[0];
+    const mgmt = s.doc.networks[1];
+    if (!lan || !mgmt) throw new Error("sample networks missing");
+    lan.ipv4Cidr = "10.0.20.0/24";
+    lan.ipv6Cidr = "fd00:20::/64";
+    lan.gatewayDeviceId = s.sw.id;
+    lan.color = "#38bdf8";
+    lan.addresses = [
+      { id: "a1", address: "10.0.20.10", deviceId: s.sw.id, portId: s.p1.id, dnsName: "sw.lan" },
+      { id: "a2", address: "10.0.20.2", status: "reserved" },
+    ];
+    lan.ranges = [{ id: "r1", start: "10.0.20.100", end: "10.0.20.199", purpose: "dhcp" }];
+    return { ...s, lan, mgmt };
+  }
+
+  it("builds network rows with counts and utilization", () => {
+    const { doc, lan, mgmt } = withIpam();
+    const t = table(doc, "networks");
+    expect(t.rows.map((r) => r.key)).toEqual([lan.id, mgmt.id]);
+    const row = t.rows[0];
+    if (!row) throw new Error("no row");
+    const text = (id: string) => col(t, id).text(row);
+    expect(text("name")).toBe("lan");
+    expect(text("vlanId")).toBe("20");
+    expect(text("gateway")).toBe("core-sw");
+    expect(text("addresses")).toBe("2");
+    expect(text("ranges")).toBe("1");
+    expect(text("utilization")).toBe("102 / 254 (40%)");
+    expect(text("untaggedPorts")).toBe("1");
+    expect(text("taggedPorts")).toBe("1");
+    expect(row.entity).toEqual({ networkIds: [lan.id] });
+    const bare = t.rows[1];
+    expect(bare && col(t, "utilization").text(bare)).toBe("");
+    expect(bare && col(t, "taggedPorts").text(bare)).toBe("1");
+  });
+
+  it("lists addresses and ranges as rows, assigned ones select their device", () => {
+    const { doc, sw, lan } = withIpam();
+    const t = table(doc, "addresses");
+    expect(t.rows.map((r) => col(t, "type").text(r))).toEqual(["address", "address", "range"]);
+    const assigned = t.rows[0];
+    const free = t.rows[1];
+    const range = t.rows[2];
+    if (!assigned || !free || !range) throw new Error("rows missing");
+    expect(col(t, "device").text(assigned)).toBe("core-sw");
+    expect(col(t, "port").text(assigned)).toBe("1");
+    expect(col(t, "network").text(assigned)).toBe("lan");
+    expect(col(t, "vlan").text(assigned)).toBe("20");
+    expect(assigned.entity).toEqual({ deviceIds: [sw.id] });
+    expect(free.entity).toEqual({ networkIds: [lan.id] });
+    expect(col(t, "status").text(free)).toBe("reserved");
+    expect(col(t, "end").text(range)).toBe("10.0.20.199");
+    expect(col(t, "size").value(range)).toBe(100);
+    expect(col(t, "status").text(range)).toBe("dhcp");
+  });
+
+  it("sorts addresses naturally", () => {
+    const { doc } = withIpam();
+    const t = table(doc, "addresses");
+    const sorted = viewRows(t, "", { columnId: "address", direction: "asc" });
+    expect(sorted.map((r) => col(t, "address").text(r))).toEqual([
+      "10.0.20.2",
+      "10.0.20.10",
+      "10.0.20.100",
+    ]);
   });
 });
 

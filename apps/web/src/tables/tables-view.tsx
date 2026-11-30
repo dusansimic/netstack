@@ -31,20 +31,37 @@ function isSelected(row: Row, selection: Selection): boolean {
   );
 }
 
+/** Rows of networks and unassigned addresses stand for no canvas entity: they open the Networks manager. */
+const networkOnly = (row: Row) =>
+  (row.entity.networkIds?.length ?? 0) > 0 &&
+  !row.entity.deviceIds?.length &&
+  !row.entity.linkIds?.length &&
+  !row.entity.logicalLinkIds?.length &&
+  !row.entity.groupIds?.length;
+
 function selectRow(row: Row) {
-  editorStore.getState().select(fullSelection(row.entity));
+  const state = editorStore.getState();
+  if (networkOnly(row)) {
+    state.openNetworks(row.entity.networkIds?.[0] ?? null);
+    return;
+  }
+  state.select(fullSelection(row.entity));
 }
 
 /** Selects the row's entity, goes back to the canvas and centers on it. */
 function showOnCanvas(row: Row) {
   const state = editorStore.getState();
+  if (networkOnly(row)) {
+    state.openNetworks(row.entity.networkIds?.[0] ?? null);
+    return;
+  }
   const selection = fullSelection(row.entity);
   state.select(selection);
   state.setMainView("canvas");
   state.focusEntities(selection);
 }
 
-/** Tabbed tables (devices, cables, ports) of the open document; rows are virtualized. */
+/** Tabbed tables (devices, cables, ports, networks, IP addresses) of the open document; rows are virtualized. */
 export function TablesView() {
   const doc = useEditorStore((s) => s.doc);
   const tab = useEditorStore((s) => s.ui.tablesTab);
@@ -193,7 +210,11 @@ export function TablesView() {
                       variant="ghost"
                       size="icon-sm"
                       aria-label="Show on canvas"
-                      title="Show on canvas (double-click)"
+                      title={
+                        networkOnly(row)
+                          ? "Open in the Networks manager"
+                          : "Show on canvas (double-click)"
+                      }
                       data-testid="tables-show-on-canvas"
                       onClick={(e) => {
                         e.stopPropagation();

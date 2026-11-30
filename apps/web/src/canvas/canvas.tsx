@@ -25,6 +25,7 @@ import { FocusController } from "./focus-controller";
 import { GroupNode } from "./group-node";
 import { LogicalEdge } from "./logical-edge";
 import { PortTooltip } from "./port-tooltip";
+import { VlanLegend, VlanStylesProvider } from "./vlan-style";
 
 const nodeTypes = { device: DeviceNode, group: GroupNode };
 const edgeTypes = { cable: CableEdge, logical: LogicalEdge };
@@ -141,45 +142,48 @@ export function Canvas() {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: drop target for palette items
     <div className="h-full w-full" data-testid="canvas" onDragOver={onDragOver} onDrop={onDrop}>
-      <ReactFlow<FlowNode, FlowEdge>
-        className="ns-flow"
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodesChange={(c) => actions().applyNodeChanges(c)}
-        onEdgesChange={(c) => actions().applyEdgeChanges(c)}
-        onConnect={onConnect}
-        isValidConnection={isValidConnection}
-        connectionMode={ConnectionMode.Loose}
-        connectionLineStyle={CONNECTION_LINE_STYLE}
-        snapToGrid
-        snapGrid={SNAP_GRID}
-        onlyRenderVisibleElements
-        forceColorMode="dark"
-        minZoom={0.05}
-        maxZoom={2}
-        {...(initial.viewport ? { defaultViewport: initial.viewport } : {})}
-        // `fitView` prop waits for every node to be measured, which never happens for culled nodes.
-        onInit={(rf) => {
-          if (!initial.viewport && initial.fit) rf.fitView({ ...FIT_VIEW_OPTIONS, duration: 0 });
-        }}
-        onMoveEnd={(_, vp) => actions().setViewport(vp)}
-        onNodeDragStart={() => actions().beginDrag()}
-        onNodeDragStop={(_, __, dragged) => dragStop(dragged)}
-        onSelectionDragStart={() => actions().beginDrag()}
-        onSelectionDragStop={(_, dragged) => dragStop(dragged)}
-        // Delete / Backspace are handled by the editor's shortcut dispatcher (use-shortcuts.ts), so
-        // they behave the same wherever focus is and are ignored while typing.
-        deleteKeyCode={null}
-        // Cables stay behind devices even when they (or their devices) are selected.
-        elevateEdgesOnSelect={false}
-      >
-        <FocusController />
-        <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
-        <Controls showInteractive={false} />
-        <MiniMap pannable zoomable nodeColor={minimapColor} />
-      </ReactFlow>
+      <VlanStylesProvider>
+        <ReactFlow<FlowNode, FlowEdge>
+          className="ns-flow"
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onNodesChange={(c) => actions().applyNodeChanges(c)}
+          onEdgesChange={(c) => actions().applyEdgeChanges(c)}
+          onConnect={onConnect}
+          isValidConnection={isValidConnection}
+          connectionMode={ConnectionMode.Loose}
+          connectionLineStyle={CONNECTION_LINE_STYLE}
+          snapToGrid
+          snapGrid={SNAP_GRID}
+          onlyRenderVisibleElements
+          forceColorMode="dark"
+          minZoom={0.05}
+          maxZoom={2}
+          {...(initial.viewport ? { defaultViewport: initial.viewport } : {})}
+          // `fitView` prop waits for every node to be measured, which never happens for culled nodes.
+          onInit={(rf) => {
+            if (!initial.viewport && initial.fit) rf.fitView({ ...FIT_VIEW_OPTIONS, duration: 0 });
+          }}
+          onMoveEnd={(_, vp) => actions().setViewport(vp)}
+          onNodeDragStart={() => actions().beginDrag()}
+          onNodeDragStop={(_, __, dragged) => dragStop(dragged)}
+          onSelectionDragStart={() => actions().beginDrag()}
+          onSelectionDragStop={(_, dragged) => dragStop(dragged)}
+          // Delete / Backspace are handled by the editor's shortcut dispatcher (use-shortcuts.ts), so
+          // they behave the same wherever focus is and are ignored while typing.
+          deleteKeyCode={null}
+          // Cables stay behind devices even when they (or their devices) are selected.
+          elevateEdgesOnSelect={false}
+        >
+          <FocusController />
+          <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
+          <Controls showInteractive={false} />
+          <MiniMap pannable zoomable nodeColor={minimapColor} />
+          <VlanLegend />
+        </ReactFlow>
+      </VlanStylesProvider>
       <PortTooltip />
     </div>
   );

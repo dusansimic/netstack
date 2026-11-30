@@ -159,4 +159,46 @@ test.describe("tables view", () => {
     expect((await getState(page)).selection.deviceIds).toEqual([key]);
     await expect(page.getByTestId(`device-node-${key}`)).toBeInViewport();
   });
+  test("exports the Networks and IP addresses tabs as CSV", async ({ page }) => {
+    await openCampusTables(page);
+    const doc = await getDoc(page);
+    const exportTab = async (tab: string) => {
+      await page.getByTestId(`tables-tab-${tab}`).click();
+      await expect(page.getByTestId(`table-${tab}`)).toBeVisible();
+      const downloadPromise = page.waitForEvent("download");
+      await page.getByTestId("tables-export-csv").click();
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toMatch(new RegExp(`-${tab}\\.csv$`));
+      const raw = (await readFile(await download.path())).toString("utf8");
+      expect(raw.startsWith("\ufeff")).toBe(true);
+      const rows = parseCsv(raw.slice(1));
+      for (const r of rows.slice(1)) expect(r).toHaveLength(rows[0]?.length ?? 0);
+      return rows;
+    };
+
+    const networks = await exportTab("networks");
+    for (const h of ["Name", "VLAN", "IPv4", "IPv6", "Gateway", "Addresses", "Utilization"]) {
+      expect(networks[0]?.some((x) => x.startsWith(h))).toBe(true);
+    }
+    expect(doc.networks.length).toBeGreaterThan(0);
+    expect(networks.length - 1).toBe(doc.networks.length);
+    const nameCol = networks[0]?.indexOf("Name") ?? -1;
+    expect(networks.slice(1).map((r) => r[nameCol])).toEqual(doc.networks.map((n) => n.name));
+
+    const ipam = doc.networks.reduce(
+      (n, x) => n + (x.addresses?.length ?? 0) + (x.ranges?.length ?? 0),
+      0,
+    );
+    expect(ipam).toBeGreaterThan(0);
+    const addresses = await exportTab("addresses");
+    expect(addresses[0]).toEqual(expect.arrayContaining(["Type", "Network", "Device", "DNS name"]));
+    expect(addresses.length - 1).toBe(ipam);
+    const typeCol = addresses[0]?.indexOf("Type") ?? -1;
+    expect(new Set(addresses.slice(1).map((r) => r[typeCol]))).toContain("address");
+
+    // A network row opens the Networks manager.
+    await page.getByTestId("tables-tab-networks").click();
+    await page.getByTestId("tables-row").first().click();
+    await expect(page.getByTestId("networks-dialog")).toBeVisible();
+  });
 });

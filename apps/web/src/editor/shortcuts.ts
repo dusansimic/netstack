@@ -94,7 +94,7 @@ export const SHORTCUT_DOCS: readonly ShortcutDoc[] = [
   { keys: "Mod+O", description: "Open a file" },
   { keys: "Mod+S", description: "Save" },
   { keys: "Mod+Shift+S", description: "Save as" },
-  { keys: "Mod+F", description: "Search devices and ports" },
+  { keys: "Mod+F", description: "Search devices, ports, networks, addresses, cables and groups" },
   { keys: "L", description: "Toggle connection mode (physical cables / logical links)" },
   { keys: "Shift+drag", description: "Box select" },
   { keys: "Mod+click", description: "Add to selection" },

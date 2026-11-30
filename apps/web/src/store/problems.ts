@@ -74,6 +74,20 @@ export function selectionForProblem(
   return { deviceIds, linkIds, logicalLinkIds, groupIds };
 }
 
+/**
+ * The network a problem is about, for problems that select no canvas entity: the first entity id
+ * that is a network, else the network its JSON pointer (`/networks/<i>/...`) points into.
+ */
+export function networkIdForProblem(
+  doc: Pick<NetstackDocument, "networks">,
+  problem: Pick<Problem, "entityIds" | "path">,
+): string | undefined {
+  const byId = problem.entityIds.find((id) => doc.networks.some((n) => n.id === id));
+  if (byId) return byId;
+  const m = problem.path?.match(/^\/networks\/(\d+)(?:\/|$)/);
+  return m ? doc.networks[Number(m[1])]?.id : undefined;
+}
+
 /** Did anything change that semantic validation looks at (not just viewport / timestamps)? */
 export function validationInputsChanged(a: NetstackDocument, b: NetstackDocument): boolean {
   if (a === b) return false;

@@ -10,6 +10,7 @@ import { TablesView } from "@/tables/tables-view";
 import { DetachDialog } from "./detach-dialog";
 import { Inspector } from "./inspector/inspector";
 import { LogicalLinkDialog } from "./logical-link-dialog";
+import { NetworksDialog } from "./networks/networks-dialog";
 import { Palette, type PaletteGroupKind } from "./palette";
 import { requestOrPlace } from "./place";
 import { PlaceDeviceDialog } from "./place-device-dialog";
@@ -124,6 +125,7 @@ function EditorLayout() {
       <ProblemsPanel />
       <PlaceDeviceDialog viewportCenter={viewportCenter} />
       <LogicalLinkDialog />
+      <NetworksDialog />
       <DetachDialog />
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>

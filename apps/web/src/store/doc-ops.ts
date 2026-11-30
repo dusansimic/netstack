@@ -19,6 +19,7 @@ import { portsInUse, resizePortGroups } from "@netstack/format";
 import { inferCable } from "@/canvas/cable-style";
 import { GUEST_CATEGORIES, GUEST_PAD, HOST_CATEGORIES } from "@/canvas/drop";
 import { portKey } from "./mapping";
+import { clearAddressDevices, clearAddressPorts } from "./network-ops";
 
 /** Deep copy of JSON data; works on immer drafts (structuredClone does not). */
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -185,6 +186,7 @@ export function resizePorts(
   }
   device.ports = result.ports;
   device.portGroups = result.portGroups;
+  clearAddressPorts(doc, deviceId);
   return { ok: true };
 }
 
@@ -280,6 +282,8 @@ export function removeEntities(
   for (const n of doc.networks) {
     if (n.gatewayDeviceId && deviceIds.has(n.gatewayDeviceId)) delete n.gatewayDeviceId;
   }
+  // IPAM addresses stay documented, only their assignment to the removed devices goes.
+  clearAddressDevices(doc, deviceIds);
 
   for (const view of doc.views) {
     // Children of removed nodes that survive (e.g. non-hosted devices, group contents) keep their

@@ -1,5 +1,15 @@
 import { useReactFlow } from "@xyflow/react";
-import { FolderOpen, Keyboard, Loader2, Maximize, Network, Redo2, Save, Undo2 } from "lucide-react";
+import {
+  FolderOpen,
+  Keyboard,
+  Loader2,
+  Maximize,
+  Network,
+  Redo2,
+  Save,
+  Spline,
+  Undo2,
+} from "lucide-react";
 import { forwardRef, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -146,9 +156,26 @@ function LayerToggles() {
   );
 }
 
+/** "Color cables by VLAN": a view option of the canvas, not saved in the document. */
+function VlanColorToggle() {
+  const on = useEditorStore((s) => s.ui.vlanColors);
+  return (
+    <Toggle
+      size="sm"
+      pressed={on}
+      data-testid="toggle-vlan-colors"
+      title="Draw cables in the color of their VLAN network"
+      onPressedChange={(v) => editorStore.getState().setVlanColors(v)}
+    >
+      Color cables by VLAN
+    </Toggle>
+  );
+}
+
 /** Auto-layout of the root-level nodes with ELK (lazy loaded, runs in a worker). */
 function ArrangeButton() {
   const rootCount = useEditorStore((s) => rootNodeRefs(s.doc).length);
+  const tablesShown = useEditorStore((s) => s.ui.mainView === "tables");
   const [running, setRunning] = useState(false);
   const run = async () => {
     setRunning(true);
@@ -165,11 +192,34 @@ function ArrangeButton() {
       variant="ghost"
       size="sm"
       data-testid="toolbar-arrange"
-      title="Arrange devices automatically (layered layout)"
-      disabled={rootCount < 2 || running}
+      title={
+        tablesShown
+          ? "Switch to the canvas to arrange devices"
+          : "Arrange devices automatically (layered layout)"
+      }
+      disabled={rootCount < 2 || running || tablesShown}
       onClick={run}
     >
       {running ? <Loader2 className="animate-spin" aria-hidden /> : <Network aria-hidden />} Arrange
+    </Button>
+  );
+}
+
+/** Opens the Networks manager (VLANs, subnets, IPAM); the badge counts the networks. */
+function NetworksButton() {
+  const count = useEditorStore((s) => s.doc.networks.length);
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-testid="toolbar-networks"
+      title="Networks, VLANs and IP addresses"
+      onClick={() => editorStore.getState().openNetworks()}
+    >
+      <Spline aria-hidden /> Networks
+      <Badge variant="secondary" data-testid="toolbar-networks-count">
+        {count}
+      </Badge>
     </Button>
   );
 }
@@ -285,6 +335,7 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
         </Button>
         <ArrangeButton />
         <div className="mx-1 h-5 w-px bg-border" aria-hidden />
+        <NetworksButton />
         <ViewToggle />
         <span className="ml-auto" />
         <SearchBox ref={searchRef} />
@@ -309,6 +360,8 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
           <ConnectionModeToggle />
           <div className="h-5 w-px bg-border" aria-hidden />
           <LayerToggles />
+          <div className="h-5 w-px bg-border" aria-hidden />
+          <VlanColorToggle />
         </div>
       )}
     </>

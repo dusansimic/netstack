@@ -6,9 +6,12 @@ import type {
   DeviceType,
   Group,
   GroupKind,
+  IpAddress,
+  IpRange,
   Link,
   LogicalLink,
   NetstackDocument,
+  Network,
   PortRef,
   Problem,
   ViewNodeDisplay,
@@ -46,7 +49,8 @@ import {
   mergeEdges,
   mergeNodes,
 } from "./mapping";
-import { selectionForProblem } from "./problems";
+import * as netOps from "./network-ops";
+import { networkIdForProblem, selectionForProblem } from "./problems";
 
 export const HISTORY_LIMIT = 200;
 
@@ -87,6 +91,11 @@ export interface PendingDetach {
   moves: DragMove[];
   sizes: NodeSizes;
 }
+/** The Networks manager dialog: open or not, and which network it shows. */
+export interface NetworksDialogState {
+  open: boolean;
+  networkId: string | null;
+}
 export interface UiState {
   selection: Selection;
   /** Semantic validation result for the current document. */
@@ -110,6 +119,10 @@ export interface UiState {
   mainView: MainView;
   /** Active tab of the tables view (id of a `TableDef`). */
   tablesTab: string;
+  /** Networks manager dialog. */
+  networksDialog: NetworksDialogState;
+  /** Draw cables in the color of their VLAN network (view option, not saved). */
+  vlanColors: boolean;
 }
 export interface FlowState {
   nodes: FlowNode[];
@@ -216,6 +229,21 @@ export interface EditorActions {
   paste: (fragment: Fragment, at?: { x: number; y: number }, offset?: number) => PasteResult | null;
   /** Deletes the current selection (devices cascade) as one history entry. */
   deleteSelection: () => void;
+  // --- networks, VLANs and IPAM (one history entry each) ---
+  /** Adds a network (unique "network-1" name unless given); returns its id. */
+  addNetwork: (partial?: Partial<Omit<Network, "id" | "addresses" | "ranges">>) => string;
+  updateNetwork: (id: string, patch: netOps.NetworkPatch) => void;
+  /** Removes networks and clears every reference to them (port VLANs, management, logical links). */
+  removeNetworks: (ids: readonly string[]) => void;
+  /** Adds an IPAM address to a network; returns its id, or null for an unknown network. */
+  addAddress: (networkId: string, partial: Omit<IpAddress, "id">) => string | null;
+  updateAddress: (id: string, patch: Partial<Omit<IpAddress, "id">>) => void;
+  removeAddresses: (ids: readonly string[]) => void;
+  addRange: (networkId: string, partial: Omit<IpRange, "id">) => string | null;
+  updateRange: (id: string, patch: Partial<Omit<IpRange, "id">>) => void;
+  removeRanges: (ids: readonly string[]) => void;
+  /** Sets VLAN membership of several ports of a device at once. */
+  setPortVlans: (deviceId: string, portIds: readonly string[], edit: netOps.PortVlanEdit) => void;
   // --- history ---
   undo: () => void;
   redo: () => void;
@@ -246,7 +274,7 @@ export interface EditorActions {
   /** Requests the canvas to center on these entities (links bring their endpoint devices). */
   focusEntities: (entities: Partial<Selection>) => void;
   /** Selects what a problem refers to and centers on it. */
-  selectProblem: (problem: Pick<Problem, "entityIds">) => void;
+  selectProblem: (problem: Pick<Problem, "entityIds" | "path">) => void;
   setProblems: (problems: Problem[]) => void;
   /** Marks `id` as the link whose cable defaults the inspector asks to review (null: none). */
   setNewLink: (id: string | null) => void;
@@ -264,6 +292,13 @@ export interface EditorActions {
   /** Switches between the canvas and the tables. Not in history. */
   setMainView: (view: MainView) => void;
   setTablesTab: (tab: string) => void;
+  /** Opens the Networks manager, optionally on a network. Not in history. */
+  openNetworks: (networkId?: string | null) => void;
+  closeNetworks: () => void;
+  /** Shows or hides the Networks manager; `networkId` selects a network in it. */
+  setNetworksDialog: (dialog: Partial<NetworksDialogState>) => void;
+  /** Colors cables by VLAN network. Not in history, not saved. */
+  setVlanColors: (on: boolean) => void;
 }
 
 export interface EditorState extends EditorActions {
@@ -455,6 +490,8 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             pendingDetach: null,
             mainView: "canvas",
             tablesTab: "devices",
+            networksDialog: { open: false, networkId: null },
+            vlanColors: false,
           },
 
           loadDocument: (doc) => {
@@ -474,6 +511,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                 pendingLogical: null,
                 pendingDetach: null,
                 mainView: "canvas",
+                networksDialog: { open: false, networkId: null },
               },
             }));
             get().syncFlowFromDoc();
@@ -718,6 +756,64 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             get().removeEntities(selection);
           },
 
+          addNetwork: (partial = {}) => {
+            const id = newId();
+            commit((d) => {
+              const network: Network = {
+                ...partial,
+                id,
+                name: partial.name?.trim() || netOps.defaultNetworkName(d),
+              };
+              netOps.addNetwork(d, network);
+            });
+            return id;
+          },
+          updateNetwork: (id, patch) => {
+            commit((d) => {
+              netOps.updateNetwork(d, id, patch);
+            });
+          },
+          removeNetworks: (ids) => {
+            commit((d) => netOps.removeNetworks(d, ids));
+          },
+          addAddress: (networkId, partial) => {
+            const id = newId();
+            let ok = false;
+            commit((d) => {
+              ok = netOps.addAddress(d, networkId, { ...partial, id });
+            });
+            return ok ? id : null;
+          },
+          updateAddress: (id, patch) => {
+            commit((d) => {
+              netOps.updateAddress(d, id, patch);
+            });
+          },
+          removeAddresses: (ids) => {
+            commit((d) => netOps.removeAddresses(d, ids));
+          },
+          addRange: (networkId, partial) => {
+            const id = newId();
+            let ok = false;
+            commit((d) => {
+              ok = netOps.addRange(d, networkId, { ...partial, id });
+            });
+            return ok ? id : null;
+          },
+          updateRange: (id, patch) => {
+            commit((d) => {
+              netOps.updateRange(d, id, patch);
+            });
+          },
+          removeRanges: (ids) => {
+            commit((d) => netOps.removeRanges(d, ids));
+          },
+          setPortVlans: (deviceId, portIds, edit) => {
+            commit((d) => {
+              netOps.setPortVlans(d, deviceId, portIds, edit);
+            });
+          },
+
           undo: () => {
             const viewport = get().doc.views[0].viewport;
             clearPending();
@@ -905,8 +1001,14 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             }));
           },
           selectProblem: (problem) => {
-            const selection = selectionForProblem(get().doc, problem);
-            if (isEmptySelection(selection)) return;
+            const doc = get().doc;
+            const selection = selectionForProblem(doc, problem);
+            if (isEmptySelection(selection)) {
+              // A problem about a network alone (e.g. an address outside its CIDR): show it there.
+              const networkId = networkIdForProblem(doc, problem);
+              if (networkId) get().openNetworks(networkId);
+              return;
+            }
             get().select(selection);
             get().focusEntities(selection);
           },
@@ -944,6 +1046,32 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           setTablesTab: (tablesTab) => {
             set((s) => (s.ui.tablesTab === tablesTab ? s : { ui: { ...s.ui, tablesTab } }));
+          },
+          openNetworks: (networkId) => {
+            set((s) => ({
+              ui: {
+                ...s.ui,
+                networksDialog: {
+                  open: true,
+                  networkId: networkId === undefined ? s.ui.networksDialog.networkId : networkId,
+                },
+              },
+            }));
+          },
+          closeNetworks: () => {
+            set((s) =>
+              s.ui.networksDialog.open
+                ? { ui: { ...s.ui, networksDialog: { ...s.ui.networksDialog, open: false } } }
+                : s,
+            );
+          },
+          setNetworksDialog: (dialog) => {
+            set((s) => ({
+              ui: { ...s.ui, networksDialog: { ...s.ui.networksDialog, ...dialog } },
+            }));
+          },
+          setVlanColors: (vlanColors) => {
+            set((s) => (s.ui.vlanColors === vlanColors ? s : { ui: { ...s.ui, vlanColors } }));
           },
           rememberPortCounts: (catalogId, counts) => {
             set((s) => ({
