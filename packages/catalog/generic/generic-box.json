@@ -1,10 +1,46 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   "catalogId": "generic/generic-box",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Generic box",
   "category": "generic",
   "tags": ["generic", "custom"],
   "ports": [],
-  "portGroups": []
+  "portGroups": [
+    {
+      "id": "g-ports",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "Ports",
+      "portIds": []
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "ports",
+      "label": "Ports",
+      "min": 0,
+      "max": 48,
+      "groups": [
+        {
+          "groupId": "g-ports",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [10, 100, 1000]
+          },
+          "naming": {
+            "prefix": "",
+            "start": 1
+          }
+        }
+      ]
+    }
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   "catalogId": "generic/firewall",
-  "version": "1.0.0",
-  "name": "Firewall 4×RJ45 + 2×SFP+",
+  "version": "1.1.0",
+  "name": "Firewall",
   "category": "firewall",
   "formFactor": {
     "rackUnits": 1,
@@ -65,17 +65,30 @@
   ],
   "portGroups": [
     {
-      "id": "g-rj45",
+      "id": "g-wan",
       "face": "front",
       "origin": {
         "col": 0,
         "row": 0
       },
       "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "WAN",
+      "portIds": ["e1"]
+    },
+    {
+      "id": "g-lan",
+      "face": "front",
+      "origin": {
+        "col": 1,
+        "row": 0
+      },
+      "rows": 1,
       "numbering": "row-major",
       "shape": "rj45",
-      "label": "RJ45",
-      "portIds": ["e1", "e2", "e3", "e4"]
+      "label": "LAN",
+      "portIds": ["e2", "e3", "e4"]
     },
     {
       "id": "g-sfp",
@@ -89,6 +102,52 @@
       "shape": "sfp",
       "label": "SFP+",
       "portIds": ["s1", "s2"]
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "lan",
+      "label": "LAN ports (eth2…)",
+      "min": 1,
+      "max": 15,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-lan",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [100, 1000, 2500],
+            "role": "lan"
+          },
+          "naming": {
+            "prefix": "eth",
+            "start": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "sfp",
+      "label": "SFP+ ports",
+      "min": 0,
+      "max": 8,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-sfp",
+          "port": {
+            "connector": "sfp+",
+            "medium": "fiber",
+            "speedsMbps": [1000, 10000],
+            "role": "lan"
+          },
+          "naming": {
+            "prefix": "SFP+",
+            "start": 1
+          }
+        }
+      ]
     }
   ]
 }

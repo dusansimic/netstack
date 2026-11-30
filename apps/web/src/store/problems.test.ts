@@ -1,4 +1,4 @@
-import { getTemplate } from "@netstack/catalog";
+import { getTemplate, instantiateTemplate } from "@netstack/catalog";
 import { createDocument, type DeviceType, type Problem } from "@netstack/format";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createEditorStore, type EditorStore } from "./editor-store";
@@ -75,6 +75,12 @@ describe("attachProblemsRunner", () => {
   let store: EditorStore;
   let dispose: () => void;
   const tpl = (id: string) => getTemplate(`generic/${id}`) as DeviceType;
+
+  /** Template variant of the switch preset with explicit RJ45/SFP+ counts. */
+  function sizedSwitch(template: DeviceType, rj45: number, sfp: number): DeviceType {
+    const d = instantiateTemplate(template, { portCounts: { rj45, sfp } });
+    return { ...template, ports: d.ports, portGroups: d.portGroups };
+  }
   const codes = () => store.getState().ui.problems.map((x) => x.code);
 
   beforeEach(() => {
@@ -90,7 +96,7 @@ describe("attachProblemsRunner", () => {
   it("validates immediately on attach", () => {
     dispose();
     const s = createEditorStore(createDocument("T"));
-    const d = s.getState().addDevice(tpl("switch-8-rj45"), { x: 0, y: 0 });
+    const d = s.getState().addDevice(tpl("switch"), { x: 0, y: 0 });
     expect(d).toBeTruthy();
     expect(s.getState().ui.problems).toEqual([]);
     dispose = attachProblemsRunner(s);
@@ -98,11 +104,11 @@ describe("attachProblemsRunner", () => {
   });
 
   it("debounces document changes by 300 ms and coalesces bursts", () => {
-    store.getState().addDevice(tpl("switch-8-rj45"), { x: 0, y: 0 });
+    store.getState().addDevice(tpl("switch"), { x: 0, y: 0 });
     expect(codes()).toEqual([]);
     vi.advanceTimersByTime(299);
     expect(codes()).toEqual([]);
-    store.getState().addDevice(tpl("router-5-rj45"), { x: 300, y: 0 }); // restarts the timer
+    store.getState().addDevice(tpl("router"), { x: 300, y: 0 }); // restarts the timer
     vi.advanceTimersByTime(299);
     expect(codes()).toEqual([]);
     vi.advanceTimersByTime(1);
@@ -117,8 +123,8 @@ describe("attachProblemsRunner", () => {
   });
 
   it("flags a connector mismatch as SEM101 and clears it after undo", () => {
-    const sw = store.getState().addDevice(tpl("switch-24-rj45-4-sfp"), { x: 0, y: 0 });
-    const rt = store.getState().addDevice(tpl("router-5-rj45"), { x: 300, y: 0 });
+    const sw = store.getState().addDevice(sizedSwitch(tpl("switch"), 24, 4), { x: 0, y: 0 });
+    const rt = store.getState().addDevice(tpl("router"), { x: 300, y: 0 });
     const port = (deviceId: string, name: string) => {
       const found = store
         .getState()
@@ -138,14 +144,14 @@ describe("attachProblemsRunner", () => {
   it("a different document is validated without delay", () => {
     const other = createDocument("Other");
     const d = createEditorStore(other).getState().doc; // fresh id
-    store.getState().addDevice(tpl("switch-8-rj45"), { x: 0, y: 0 });
+    store.getState().addDevice(tpl("switch"), { x: 0, y: 0 });
     store.getState().loadDocument(d);
     expect(codes()).toEqual([]);
     expect(store.getState().ui.problems).toEqual([]);
   });
 
   it("dispose stops pending runs", () => {
-    store.getState().addDevice(tpl("switch-8-rj45"), { x: 0, y: 0 });
+    store.getState().addDevice(tpl("switch"), { x: 0, y: 0 });
     dispose();
     vi.advanceTimersByTime(1000);
     expect(codes()).toEqual([]);

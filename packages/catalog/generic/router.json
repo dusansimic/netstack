@@ -1,8 +1,8 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
-  "catalogId": "generic/router-5-rj45",
+  "catalogId": "generic/router",
   "version": "1.0.0",
-  "name": "Router 5×RJ45 (1 WAN)",
+  "name": "Router",
   "category": "router",
   "formFactor": {
     "width": "desktop"
@@ -79,6 +79,30 @@
       "shape": "rj45",
       "label": "LAN",
       "portIds": ["lan1", "lan2", "lan3", "lan4"]
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "lan",
+      "label": "LAN ports",
+      "min": 1,
+      "max": 16,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-lan",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [10, 100, 1000],
+            "role": "lan"
+          },
+          "naming": {
+            "prefix": "LAN",
+            "start": 1
+          }
+        }
+      ]
     }
   ]
 }

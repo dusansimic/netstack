@@ -143,7 +143,7 @@ describe("device fields", () => {
 
   it("every accepted value keeps the document schema-valid", () => {
     const doc = createDocument("T");
-    const base = { ...(getTemplate("generic/switch-8-rj45") as DeviceType), id: "ignored" };
+    const base = { ...(getTemplate("generic/switch") as DeviceType), id: "ignored" };
     const dev: Device = { ...device(), ports: base.ports, portGroups: base.portGroups };
     doc.devices.push(dev);
     doc.views[0].nodes.push({ ref: dev.id, x: 0, y: 0 });

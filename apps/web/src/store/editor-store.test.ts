@@ -1,4 +1,4 @@
-import { genericTemplates, getTemplate } from "@netstack/catalog";
+import { genericTemplates, getTemplate, instantiateTemplate } from "@netstack/catalog";
 import {
   createDocument,
   type DeviceType,
@@ -12,8 +12,16 @@ import { createEditorStore, type EditorStore, HISTORY_LIMIT } from "./editor-sto
 import type { DeviceFlowNode, FlowEdge, FlowNode } from "./mapping";
 
 const tpl = (id: string) => getTemplate(`generic/${id}`) as DeviceType;
-const SWITCH = tpl("switch-8-rj45");
-const ROUTER = tpl("router-5-rj45");
+
+/** Template variant of the switch preset with explicit RJ45/SFP+ counts. */
+
+function sizedSwitch(template: DeviceType, rj45: number, sfp: number): DeviceType {
+  const d = instantiateTemplate(template, { portCounts: { rj45, sfp } });
+
+  return { ...template, ports: d.ports, portGroups: d.portGroups };
+}
+const SWITCH = tpl("switch");
+const ROUTER = tpl("router");
 
 let store: EditorStore;
 const s = () => store.getState();
@@ -87,7 +95,7 @@ describe("connectPorts", () => {
 
   it("infers dac for cage<->cage and no cable for other combinations", () => {
     const hv = tpl("hypervisor");
-    const sw = tpl("switch-24-rj45-4-sfp");
+    const sw = sizedSwitch(tpl("switch"), 24, 4);
     const h = s().addDevice(hv, { x: 0, y: 0 });
     const w = s().addDevice(sw, { x: 0, y: 200 });
     s().connectPorts(portOf(h, "SFP+1"), portOf(w, "SFP+1"));

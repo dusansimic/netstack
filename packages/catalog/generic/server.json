@@ -1,8 +1,8 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   "catalogId": "generic/server",
-  "version": "1.0.0",
-  "name": "Server 2×NIC + IPMI",
+  "version": "1.1.0",
+  "name": "Server",
   "category": "server",
   "formFactor": {
     "rackUnits": 1,
@@ -61,6 +61,29 @@
       "shape": "rj45",
       "label": "IPMI",
       "portIds": ["ipmi"]
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "nic",
+      "label": "NIC ports (eth0…)",
+      "min": 1,
+      "max": 8,
+      "groups": [
+        {
+          "groupId": "g-nic",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [100, 1000],
+            "role": "lan"
+          },
+          "naming": {
+            "prefix": "eth",
+            "start": 0
+          }
+        }
+      ]
     }
   ]
 }
