@@ -6,7 +6,10 @@ export type ShortcutAction =
   | "select-all"
   | "clear-selection"
   | "focus-search"
-  | "help";
+  | "help"
+  | "open"
+  | "save"
+  | "save-as";
 
 /** The parts of a KeyboardEvent the dispatcher needs; `typing` = focus is in a text-entry control. */
 export interface ShortcutEvent {
@@ -19,13 +22,18 @@ export interface ShortcutEvent {
 }
 
 /**
- * Maps a key event to an editor action. Pure. While typing, everything except "focus search" is
+ * Maps a key event to an editor action. Pure. While typing, everything except "focus search" and the file shortcuts is
  * left to the focused control (native text undo, Backspace, select-all...).
  */
 export function shortcutFor(e: ShortcutEvent): ShortcutAction | null {
   const mod = e.ctrlKey || e.metaKey;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (mod && !e.altKey && key === "f" && !e.shiftKey) return "focus-search";
+  // File shortcuts also work while typing (Ctrl+S in the name field must not save the web page).
+  if (mod && !e.altKey) {
+    if (key === "s") return e.shiftKey ? "save-as" : "save";
+    if (key === "o" && !e.shiftKey) return "open";
+  }
   if (e.typing) return null;
   if (mod && !e.altKey) {
     if (key === "z") return e.shiftKey ? "redo" : "undo";
@@ -72,6 +80,9 @@ export const SHORTCUT_DOCS: readonly ShortcutDoc[] = [
   { keys: "Mod+D", description: "Duplicate selected devices (cables are not copied)" },
   { keys: "Mod+A", description: "Select all" },
   { keys: "Esc", description: "Clear selection" },
+  { keys: "Mod+O", description: "Open a file" },
+  { keys: "Mod+S", description: "Save" },
+  { keys: "Mod+Shift+S", description: "Save as" },
   { keys: "Mod+F", description: "Search devices and ports" },
   { keys: "Shift+drag", description: "Box select" },
   { keys: "Mod+click", description: "Add to selection" },

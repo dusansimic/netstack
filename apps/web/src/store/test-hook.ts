@@ -1,4 +1,5 @@
 import type { NetstackDocument } from "@netstack/format";
+import { fileStore } from "@/persistence/file-state";
 import { editorStore } from "./index";
 
 export interface NetstackTestHook {
@@ -13,6 +14,9 @@ export interface NetstackTestHook {
     connectionMode: string;
     problemCodes: string[];
     newLinkId: string | null;
+    dirty: boolean;
+    fileName: string | undefined;
+    autosave: "idle" | "pending" | "saved" | "error";
   };
 }
 
@@ -28,6 +32,7 @@ export function installTestHook(): void {
     getDocument: () => editorStore.getState().doc,
     getState: () => {
       const s = editorStore.getState();
+      const file = fileStore.getState();
       return {
         documentId: s.doc.document.id,
         selection: s.ui.selection,
@@ -38,6 +43,9 @@ export function installTestHook(): void {
         connectionMode: s.ui.connectionMode,
         problemCodes: s.ui.problems.map((p) => p.code),
         newLinkId: s.ui.newLinkId,
+        dirty: file.dirty,
+        fileName: file.fileName,
+        autosave: file.autosave,
       };
     },
   };

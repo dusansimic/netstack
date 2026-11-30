@@ -1,9 +1,12 @@
 import { useReactFlow } from "@xyflow/react";
-import { Keyboard, Maximize, Redo2, Undo2 } from "lucide-react";
+import { FolderOpen, Keyboard, Maximize, Redo2, Save, Undo2 } from "lucide-react";
 import { forwardRef, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useFileState } from "@/persistence/file-state";
 import { editorStore, useEditorStore, useHistory } from "@/store";
+import { ExportMenu } from "./export-menu";
 import { ProblemStatusButton } from "./problems-panel";
 import { SearchBox } from "./search-box";
 
@@ -32,8 +35,51 @@ function DocumentName() {
   );
 }
 
-export const Toolbar = forwardRef<HTMLInputElement, { onHelp: () => void }>(function Toolbar(
-  { onHelp },
+const AUTOSAVE_LABEL = {
+  idle: "",
+  pending: "Saving…",
+  saved: "Autosaved",
+  error: "Autosave failed",
+} as const;
+
+/** Unsaved marker, file name and autosave status next to the document name. */
+function FileStatus() {
+  const dirty = useFileState((s) => s.dirty);
+  const fileName = useFileState((s) => s.fileName);
+  const autosave = useFileState((s) => s.autosave);
+  return (
+    <>
+      {dirty && (
+        <Badge variant="outline" data-testid="dirty-indicator" title="Changed since last file save">
+          Unsaved
+        </Badge>
+      )}
+      {fileName && (
+        <span className="max-w-40 truncate text-xs text-muted-foreground" data-testid="file-name">
+          {fileName}
+        </span>
+      )}
+      {autosave !== "idle" && (
+        <span
+          className={`text-xs ${autosave === "error" ? "text-destructive" : "text-muted-foreground"}`}
+          data-testid="autosave-status"
+        >
+          {AUTOSAVE_LABEL[autosave]}
+        </span>
+      )}
+    </>
+  );
+}
+
+export interface ToolbarProps {
+  onHelp: () => void;
+  onOpen: () => void;
+  onSave: () => void;
+  onSaveAs: () => void;
+}
+
+export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolbar(
+  { onHelp, onOpen, onSave, onSaveAs },
   searchRef,
 ) {
   const { canUndo, canRedo } = useHistory();
@@ -45,6 +91,36 @@ export const Toolbar = forwardRef<HTMLInputElement, { onHelp: () => void }>(func
       className="flex h-11 shrink-0 items-center gap-2 border-b px-3"
     >
       <DocumentName />
+      <FileStatus />
+      <div className="mx-1 h-5 w-px bg-border" aria-hidden />
+      <Button
+        variant="ghost"
+        size="sm"
+        data-testid="toolbar-open"
+        title="Open file (Ctrl/Cmd+O)"
+        onClick={onOpen}
+      >
+        <FolderOpen aria-hidden /> Open
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        data-testid="toolbar-save"
+        title="Save (Ctrl/Cmd+S)"
+        onClick={onSave}
+      >
+        <Save aria-hidden /> Save
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        data-testid="toolbar-save-as"
+        title="Save as (Ctrl/Cmd+Shift+S)"
+        onClick={onSaveAs}
+      >
+        Save as
+      </Button>
+      <ExportMenu />
       <div className="mx-1 h-5 w-px bg-border" aria-hidden />
       <Button
         variant="ghost"

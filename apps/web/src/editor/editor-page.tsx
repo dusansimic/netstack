@@ -1,7 +1,10 @@
 import type { DeviceType } from "@netstack/format";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router";
 import { Canvas } from "@/canvas/canvas";
+import { openFile, saveDocument } from "@/persistence/file-actions";
+import { useFileState } from "@/persistence/file-state";
 import { useEditorStore } from "@/store";
 import { Inspector } from "./inspector/inspector";
 import { Palette } from "./palette";
@@ -13,6 +16,19 @@ import { ShortcutsDialog } from "./shortcuts-dialog";
 import { Toolbar } from "./toolbar";
 import { useShortcuts } from "./use-shortcuts";
 
+/** `• name — Netstack` while there are unsaved changes. */
+function useDocumentTitle() {
+  const name = useEditorStore((s) => s.doc.document.name);
+  const dirty = useFileState((s) => s.dirty);
+  useEffect(() => {
+    const previous = document.title;
+    document.title = `${dirty ? "• " : ""}${name} — Netstack`;
+    return () => {
+      document.title = previous;
+    };
+  }, [name, dirty]);
+}
+
 function EditorLayout() {
   const docId = useEditorStore((s) => s.doc.document.id);
   const { screenToFlowPosition } = useReactFlow();
@@ -21,7 +37,25 @@ function EditorLayout() {
   const [helpOpen, setHelpOpen] = useState(false);
   const showHelp = useCallback(() => setHelpOpen(true), []);
   const focusSearchBox = useCallback(() => focusSearch(searchRef.current), []);
-  useShortcuts({ focusSearch: focusSearchBox, showHelp });
+  const navigate = useNavigate();
+  useDocumentTitle();
+  const onOpen = useCallback(() => void openFile(navigate), [navigate]);
+  const onSave = useCallback(() => {
+    // Commit a half-typed document name first.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    void saveDocument();
+  }, []);
+  const onSaveAs = useCallback(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    void saveDocument({ saveAs: true });
+  }, []);
+  useShortcuts({
+    focusSearch: focusSearchBox,
+    showHelp,
+    openFile: onOpen,
+    save: onSave,
+    saveAs: onSaveAs,
+  });
 
   /** Middle of the visible canvas in flow coordinates, resolved when called (also at dialog confirm). */
   const viewportCenter = useCallback(() => {
@@ -44,7 +78,13 @@ function EditorLayout() {
       <span className="sr-only" data-testid="doc-id">
         {docId}
       </span>
-      <Toolbar ref={searchRef} onHelp={showHelp} />
+      <Toolbar
+        ref={searchRef}
+        onHelp={showHelp}
+        onOpen={onOpen}
+        onSave={onSave}
+        onSaveAs={onSaveAs}
+      />
       <div className="flex min-h-0 flex-1">
         <Palette onAdd={addAtViewportCenter} />
         <div ref={canvasRef} className="relative min-w-0 flex-1">

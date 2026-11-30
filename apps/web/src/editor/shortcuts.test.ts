@@ -57,7 +57,7 @@ describe("shortcutFor", () => {
     expect(shortcutFor(ev("z"))).toBeNull();
     expect(shortcutFor(ev("a"))).toBeNull();
     expect(shortcutFor(ev("d"))).toBeNull();
-    expect(shortcutFor(ctrl("s"))).toBeNull();
+    expect(shortcutFor(ctrl("q"))).toBeNull();
     expect(shortcutFor(ctrl("z", { altKey: true }))).toBeNull();
     expect(shortcutFor(ev("Delete", { altKey: true }))).toBeNull();
     expect(shortcutFor(ctrl("d", { shiftKey: true }))).toBeNull();
@@ -86,5 +86,24 @@ describe("isTypingTarget", () => {
     expect(isTypingTarget(el("BUTTON"))).toBe(false);
     expect(isTypingTarget(el("DIV"))).toBe(false);
     expect(isTypingTarget(null)).toBe(false);
+  });
+});
+
+describe("file shortcuts", () => {
+  it("open, save and save as with Ctrl and Cmd", () => {
+    expect(shortcutFor(ctrl("o"))).toBe("open");
+    expect(shortcutFor(meta("O"))).toBe("open");
+    expect(shortcutFor(ctrl("s"))).toBe("save");
+    expect(shortcutFor(meta("S"))).toBe("save");
+    expect(shortcutFor(ctrl("S", { shiftKey: true }))).toBe("save-as");
+    expect(shortcutFor(meta("s", { shiftKey: true }))).toBe("save-as");
+  });
+
+  it("work while typing, but not with Alt or without a modifier", () => {
+    expect(shortcutFor(ctrl("s", { typing: true }))).toBe("save");
+    expect(shortcutFor(ctrl("s", { typing: true, shiftKey: true }))).toBe("save-as");
+    expect(shortcutFor(ctrl("o", { typing: true }))).toBe("open");
+    expect(shortcutFor(ctrl("s", { altKey: true }))).toBeNull();
+    expect(shortcutFor(ev("s"))).toBeNull();
   });
 });
