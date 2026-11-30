@@ -59,6 +59,7 @@ describe("selectionForProblem", () => {
   const doc = {
     devices: [{ id: "d1" }, { id: "d2" }],
     links: [{ id: "l1" }],
+    logicalLinks: [{ id: "ll1" }],
   } as unknown as Parameters<typeof selectionForProblem>[0];
   it("keeps device and link ids only, without duplicates", () => {
     expect(
@@ -66,8 +67,20 @@ describe("selectionForProblem", () => {
     ).toEqual({
       deviceIds: ["d1", "d2"],
       linkIds: ["l1"],
+      logicalLinkIds: [],
     });
-    expect(selectionForProblem(doc, { entityIds: [] })).toEqual({ deviceIds: [], linkIds: [] });
+    expect(selectionForProblem(doc, { entityIds: [] })).toEqual({
+      deviceIds: [],
+      linkIds: [],
+      logicalLinkIds: [],
+    });
+  });
+  it("resolves logical link ids", () => {
+    expect(selectionForProblem(doc, { entityIds: ["ll1", "d1"] })).toEqual({
+      deviceIds: ["d1"],
+      linkIds: [],
+      logicalLinkIds: ["ll1"],
+    });
   });
 });
 

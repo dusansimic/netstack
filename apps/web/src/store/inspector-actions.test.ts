@@ -123,7 +123,7 @@ describe("duplicateDevices", () => {
     const nodes = doc().views[0].nodes;
     expect(nodes.find((x) => x.ref === created[0])).toMatchObject({ x: 56, y: 64 });
     expect(nodes.find((x) => x.ref === created[1])).toMatchObject({ x: 440, y: 64 });
-    expect(s().ui.selection).toEqual({ deviceIds: created, linkIds: [] });
+    expect(s().ui.selection).toEqual({ deviceIds: created, linkIds: [], logicalLinkIds: [] });
     expect(validateSchema(doc()).ok).toBe(true);
     expect(validateSemantics(doc()).filter((p) => p.severity === "error")).toEqual([]);
 
@@ -165,7 +165,7 @@ describe("selection actions", () => {
     expect(s().flow.nodes.every((n) => n.selected)).toBe(true);
     expect(s().flow.edges.every((e) => e.selected)).toBe(true);
     s().clearSelection();
-    expect(s().ui.selection).toEqual({ deviceIds: [], linkIds: [] });
+    expect(s().ui.selection).toEqual({ deviceIds: [], linkIds: [], logicalLinkIds: [] });
     expect(s().flow.nodes.some((n) => n.selected)).toBe(false);
   });
 
@@ -194,7 +194,11 @@ describe("selection actions", () => {
     if (!res.ok) throw new Error("connect failed");
     expect(s().ui.focusRequest).toBeNull();
     s().selectProblem({ entityIds: [res.linkId, a, "port-x", "unknown"] });
-    expect(s().ui.selection).toEqual({ deviceIds: [a], linkIds: [res.linkId] });
+    expect(s().ui.selection).toEqual({
+      deviceIds: [a],
+      linkIds: [res.linkId],
+      logicalLinkIds: [],
+    });
     expect(s().ui.focusRequest).toMatchObject({ deviceIds: [a], linkIds: [res.linkId], nonce: 1 });
     s().selectProblem({ entityIds: [b] });
     expect(s().ui.focusRequest?.nonce).toBe(2);

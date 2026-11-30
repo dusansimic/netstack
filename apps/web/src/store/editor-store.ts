@@ -5,6 +5,7 @@ import type {
   Device,
   DeviceType,
   Link,
+  LogicalLink,
   NetstackDocument,
   PortRef,
   Problem,
@@ -15,13 +16,15 @@ import type { EdgeChangeset, NodeChangeset } from "@xyflow/react";
 import { produce } from "immer";
 import { temporal } from "zundo";
 import { createStore, type StoreApi } from "zustand/vanilla";
-import type { AddDeviceOptions, ConnectResult, ResizePortsResult } from "./doc-ops";
+import type { AddDeviceOptions, ConnectResult, NewLogicalLink, ResizePortsResult } from "./doc-ops";
 import * as ops from "./doc-ops";
 import {
-  docToEdges,
+  docToFlowEdges,
   docToNodes,
+  edgeEntity,
   type FlowEdge,
   type FlowNode,
+  type Layer,
   mergeEdges,
   mergeNodes,
 } from "./mapping";
@@ -31,7 +34,9 @@ export const HISTORY_LIMIT = 200;
 
 export interface Selection {
   deviceIds: string[];
+  /** Physical links (cables). */
   linkIds: string[];
+  logicalLinkIds: string[];
 }
 export interface HoverPort {
   deviceId: string;
@@ -49,6 +54,12 @@ export interface PendingPlacement {
   catalogId: string;
   at: { kind: "point"; x: number; y: number } | { kind: "center" };
 }
+export type ConnectionMode = "physical" | "logical";
+/** A logical connection drawn on the canvas, waiting for the dialog to choose its details. */
+export interface PendingLogical {
+  a: string;
+  b: string;
+}
 export interface UiState {
   selection: Selection;
   /** Semantic validation result for the current document. */
@@ -56,14 +67,16 @@ export interface UiState {
   focusRequest: FocusRequest | null;
   /** Link just created by dragging: the inspector shows the cable defaults for review. */
   newLinkId: string | null;
-  /** Only "physical" for now; "logical" arrives with logical links. */
-  connectionMode: "physical";
+  /** What dragging between handles creates: cables (port handles) or logical links. */
+  connectionMode: ConnectionMode;
   panels: { palette: boolean; inspector: boolean; problems: boolean };
   hoverPort: HoverPort | null;
   /** Placement waiting for the user to choose port counts (null: none). */
   placement: PendingPlacement | null;
   /** Last chosen port counts per catalog id and port set id, used as dialog defaults. */
   lastPortCounts: Record<string, Record<string, number>>;
+  /** Logical connection waiting for the user to choose kind and details (null: none). */
+  pendingLogical: PendingLogical | null;
 }
 export interface FlowState {
   nodes: FlowNode[];
@@ -93,8 +106,18 @@ export interface EditorActions {
   /** Cascades: hosted devices, links, logical-link endpoints, view nodes/edges. */
   removeDevices: (ids: readonly string[]) => void;
   removeLinks: (ids: readonly string[]) => void;
-  /** Devices + links in a single history entry (used by the Delete key). */
-  removeEntities: (ids: { deviceIds?: readonly string[]; linkIds?: readonly string[] }) => void;
+  /** Devices + links + logical links in a single history entry (used by the Delete key). */
+  removeEntities: (ids: {
+    deviceIds?: readonly string[];
+    linkIds?: readonly string[];
+    logicalLinkIds?: readonly string[];
+  }) => void;
+  /** Adds a logical link (one history entry); returns its id, or null when the spec is invalid. */
+  addLogicalLink: (spec: NewLogicalLink) => string | null;
+  updateLogicalLink: (id: string, patch: Partial<Omit<LogicalLink, "id">>) => void;
+  removeLogicalLinks: (ids: readonly string[]) => void;
+  /** Shows or hides a layer of the view (undoable, saved in the document). */
+  setLayer: (layer: Layer, visible: boolean) => void;
   /** `cable` omitted: inferred from the connectors; `null`: no cable. */
   connectPorts: (a: PortRef, b: PortRef, cable?: Cable | null) => ConnectResult;
   updateLink: (id: string, patch: Partial<Omit<Link, "id" | "a" | "b">>) => void;
@@ -145,6 +168,10 @@ export interface EditorActions {
   cancelPlacement: () => void;
   /** Remembers the port counts chosen for a catalog id. Not in history. */
   rememberPortCounts: (catalogId: string, counts: Record<string, number>) => void;
+  setConnectionMode: (mode: ConnectionMode) => void;
+  /** Opens the logical link dialog for a connection between two devices. Not in history. */
+  requestLogical: (pending: PendingLogical) => void;
+  cancelLogical: () => void;
 }
 
 export interface EditorState extends EditorActions {
@@ -153,27 +180,102 @@ export interface EditorState extends EditorActions {
   ui: UiState;
 }
 
-const EMPTY_SELECTION: Selection = { deviceIds: [], linkIds: [] };
+const EMPTY_SELECTION: Selection = { deviceIds: [], linkIds: [], logicalLinkIds: [] };
+
+const isEmptySelection = (s: Selection) =>
+  s.deviceIds.length === 0 && s.linkIds.length === 0 && s.logicalLinkIds.length === 0;
+
+const sameSelection = (a: Selection, b: Selection) =>
+  sameIds(a.deviceIds, b.deviceIds) &&
+  sameIds(a.linkIds, b.linkIds) &&
+  sameIds(a.logicalLinkIds, b.logicalLinkIds);
+
+/** Ids of entities that are currently hidden (a layer is off); a logical link when all its edges are. */
+function hiddenIds(nodes: readonly FlowNode[], edges: readonly FlowEdge[]): Selection {
+  const shown = new Set<string>();
+  const hiddenLogical = new Set<string>();
+  const hiddenLinks: string[] = [];
+  for (const e of edges) {
+    const entity = edgeEntity(e);
+    if (entity.kind === "link") {
+      if (e.hidden) hiddenLinks.push(entity.id);
+    } else if (e.hidden) hiddenLogical.add(entity.id);
+    else shown.add(entity.id);
+  }
+  return {
+    deviceIds: nodes.filter((n) => n.hidden).map((n) => n.id),
+    linkIds: hiddenLinks,
+    logicalLinkIds: [...hiddenLogical].filter((id) => !shown.has(id)),
+  };
+}
+
+/** `selection` without the entities that are hidden. */
+function withoutHidden(
+  nodes: readonly FlowNode[],
+  edges: readonly FlowEdge[],
+  selection: Selection,
+): Selection {
+  const hidden = hiddenIds(nodes, edges);
+  const drop = (ids: string[], gone: string[]) => {
+    if (gone.length === 0) return ids;
+    const set = new Set(gone);
+    return ids.filter((id) => !set.has(id));
+  };
+  return {
+    deviceIds: drop(selection.deviceIds, hidden.deviceIds),
+    linkIds: drop(selection.linkIds, hidden.linkIds),
+    logicalLinkIds: drop(selection.logicalLinkIds, hidden.logicalLinkIds),
+  };
+}
+
+/** Flags every edge of a selected link as selected (a star logical link has several edges). */
+function edgesWithSelection(edges: readonly FlowEdge[], selection: Selection): FlowEdge[] {
+  const lnk = new Set(selection.linkIds);
+  const logical = new Set(selection.logicalLinkIds);
+  return edges.map((e) => {
+    const entity = edgeEntity(e);
+    const on = (entity.kind === "logical" ? logical : lnk).has(entity.id);
+    return !!e.selected === on ? e : { ...e, selected: on };
+  });
+}
 
 /** `ui` with a new selection; the "new link" review ends as soon as something else is selected. */
 function withSelection(ui: UiState, selection: Selection): UiState {
   const keepNew =
     ui.newLinkId !== null &&
     selection.deviceIds.length === 0 &&
+    selection.logicalLinkIds.length === 0 &&
     selection.linkIds.length === 1 &&
     selection.linkIds[0] === ui.newLinkId;
   return { ...ui, selection, newLinkId: keepNew ? ui.newLinkId : null };
 }
 
 function selectionOf(nodes: readonly FlowNode[], edges: readonly FlowEdge[]): Selection {
+  const linkIds: string[] = [];
+  const logicalLinkIds = new Set<string>();
+  for (const e of edges) {
+    if (!e.selected) continue;
+    const entity = edgeEntity(e);
+    if (entity.kind === "logical") logicalLinkIds.add(entity.id);
+    else linkIds.push(entity.id);
+  }
   return {
     deviceIds: nodes.filter((n) => n.selected && n.type === "device").map((n) => n.id),
-    linkIds: edges.filter((e) => e.selected).map((e) => e.id),
+    linkIds,
+    logicalLinkIds: [...logicalLinkIds],
   };
 }
 
 const sameIds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
+
+function withNodeSelection(nodes: FlowNode[], selection: Selection): FlowNode[] {
+  const dev = new Set(selection.deviceIds);
+  return nodes.map((n) => {
+    const on = n.type === "device" && dev.has(n.id);
+    return !!n.selected === on ? n : ({ ...n, selected: on } as FlowNode);
+  });
+}
 
 /** Does a document change affect what is drawn (not just viewport / metadata)? */
 function flowAffected(a: NetstackDocument, b: NetstackDocument): boolean {
@@ -185,7 +287,9 @@ function flowAffected(a: NetstackDocument, b: NetstackDocument): boolean {
     a.groups !== b.groups ||
     va.id !== vb.id ||
     va.nodes !== vb.nodes ||
-    va.edges !== vb.edges
+    va.edges !== vb.edges ||
+    a.logicalLinks !== b.logicalLinks ||
+    va.layers !== vb.layers
   );
 }
 
@@ -237,6 +341,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             hoverPort: null,
             placement: null,
             lastPortCounts: {},
+            pendingLogical: null,
           },
 
           loadDocument: (doc) => {
@@ -253,6 +358,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                 newLinkId: null,
                 hoverPort: null,
                 placement: null,
+                pendingLogical: null,
               },
             }));
             get().syncFlowFromDoc();
@@ -301,6 +407,26 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           removeEntities: (ids) => {
             commit((d) => ops.removeEntities(d, ids));
+          },
+
+          addLogicalLink: (spec) => {
+            const id = newId();
+            let ok = false;
+            commit((d) => {
+              ok = ops.addLogicalLink(d, spec, id);
+            });
+            return ok ? id : null;
+          },
+          updateLogicalLink: (id, patch) => {
+            commit((d) => {
+              ops.updateLogicalLink(d, id, patch);
+            });
+          },
+          removeLogicalLinks: (ids) => {
+            commit((d) => ops.removeLogicalLinks(d, ids));
+          },
+          setLayer: (layer, visible) => {
+            commit((d) => ops.setLayer(d, layer, visible));
           },
 
           connectPorts: (a, b, cable) => {
@@ -371,13 +497,14 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             commit((d) => {
               created = ops.duplicateDevices(d, ids, newId);
             });
-            if (created.length > 0) get().select({ deviceIds: created, linkIds: [] });
+            if (created.length > 0)
+              get().select({ deviceIds: created, linkIds: [], logicalLinkIds: [] });
             return created;
           },
           deleteSelection: () => {
-            const { deviceIds, linkIds } = get().ui.selection;
-            if (deviceIds.length === 0 && linkIds.length === 0) return;
-            get().removeEntities({ deviceIds, linkIds });
+            const selection = get().ui.selection;
+            if (isEmptySelection(selection)) return;
+            get().removeEntities(selection);
           },
 
           undo: () => {
@@ -405,20 +532,27 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           syncFlowFromDoc: () => {
             const { doc, flow, ui } = get();
             const nodes = mergeNodes(flow.nodes, docToNodes(doc));
-            const edges = mergeEdges(flow.edges, docToEdges(doc));
+            const edges = mergeEdges(flow.edges, docToFlowEdges(doc));
             const deviceIds = new Set(nodes.filter((n) => n.type === "device").map((n) => n.id));
-            const linkIds = new Set(edges.map((e) => e.id));
-            const selection: Selection = {
+            const linkIds = new Set<string>();
+            const logicalIds = new Set<string>();
+            for (const e of edges) {
+              const entity = edgeEntity(e);
+              (entity.kind === "logical" ? logicalIds : linkIds).add(entity.id);
+            }
+            // Gone or hidden (layer off) entities leave the selection.
+            const selection = withoutHidden(nodes, edges, {
               deviceIds: ui.selection.deviceIds.filter((id) => deviceIds.has(id)),
               linkIds: ui.selection.linkIds.filter((id) => linkIds.has(id)),
-            };
+              logicalLinkIds: ui.selection.logicalLinkIds.filter((id) => logicalIds.has(id)),
+            });
+            const changed = !sameSelection(selection, ui.selection);
             set({
-              flow: { nodes, edges },
-              ui:
-                sameIds(selection.deviceIds, ui.selection.deviceIds) &&
-                sameIds(selection.linkIds, ui.selection.linkIds)
-                  ? ui
-                  : withSelection(ui, selection),
+              flow: {
+                nodes: changed ? withNodeSelection(nodes, selection) : nodes,
+                edges: changed ? edgesWithSelection(edges, selection) : edges,
+              },
+              ui: changed ? withSelection(ui, selection) : ui,
             });
           },
 
@@ -436,10 +570,15 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             for (const c of changes.getByType("remove")) changes.remove(c);
             const hasSelect = changes.getByType("select").length > 0;
             const { flow, ui } = get();
-            const edges = changes.applyTo(flow.edges);
+            const applied = changes.applyTo(flow.edges);
+            if (!hasSelect) {
+              set({ flow: { ...flow, edges: applied } });
+              return;
+            }
+            const selection = selectionOf(flow.nodes, applied);
             set({
-              flow: { ...flow, edges },
-              ...(hasSelect ? { ui: withSelection(ui, selectionOf(flow.nodes, edges)) } : {}),
+              flow: { ...flow, edges: edgesWithSelection(applied, selection) },
+              ui: withSelection(ui, selection),
             });
           },
 
@@ -455,31 +594,36 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
 
           select: (selection) => {
             const { flow, ui } = get();
-            const next: Selection = {
+            const next = withoutHidden(flow.nodes, flow.edges, {
               deviceIds: selection.deviceIds ?? ui.selection.deviceIds,
               linkIds: selection.linkIds ?? ui.selection.linkIds,
-            };
-            const dev = new Set(next.deviceIds);
-            const lnk = new Set(next.linkIds);
-            const nodes = flow.nodes.map((n) =>
-              !!n.selected === (n.type === "device" && dev.has(n.id))
-                ? n
-                : ({ ...n, selected: n.type === "device" && dev.has(n.id) } as FlowNode),
-            );
-            const edges = flow.edges.map((e) =>
-              !!e.selected === lnk.has(e.id) ? e : { ...e, selected: lnk.has(e.id) },
-            );
-            set({ flow: { nodes, edges }, ui: withSelection(ui, next) });
+              logicalLinkIds: selection.logicalLinkIds ?? ui.selection.logicalLinkIds,
+            });
+            set({
+              flow: {
+                nodes: withNodeSelection(flow.nodes, next),
+                edges: edgesWithSelection(flow.edges, next),
+              },
+              ui: withSelection(ui, next),
+            });
           },
           selectAll: () => {
             const { flow } = get();
             get().select({
               deviceIds: flow.nodes.filter((n) => n.type === "device").map((n) => n.id),
-              linkIds: flow.edges.map((e) => e.id),
+              linkIds: flow.edges.filter((e) => e.type === "cable").map((e) => e.id),
+              logicalLinkIds: [
+                ...new Set(
+                  flow.edges.flatMap((e) => {
+                    const entity = edgeEntity(e);
+                    return entity.kind === "logical" ? [entity.id] : [];
+                  }),
+                ),
+              ],
             });
           },
           clearSelection: () => {
-            get().select({ deviceIds: [], linkIds: [] });
+            get().select(EMPTY_SELECTION);
           },
           focusEntities: (entities) => {
             set((s) => ({
@@ -488,6 +632,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                 focusRequest: {
                   deviceIds: entities.deviceIds ?? [],
                   linkIds: entities.linkIds ?? [],
+                  logicalLinkIds: entities.logicalLinkIds ?? [],
                   nonce: (s.ui.focusRequest?.nonce ?? 0) + 1,
                 },
               },
@@ -495,7 +640,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           selectProblem: (problem) => {
             const selection = selectionForProblem(get().doc, problem);
-            if (selection.deviceIds.length === 0 && selection.linkIds.length === 0) return;
+            if (isEmptySelection(selection)) return;
             get().select(selection);
             get().focusEntities(selection);
           },
@@ -516,6 +661,17 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           cancelPlacement: () => {
             set((s) => ({ ui: { ...s.ui, placement: null } }));
+          },
+          setConnectionMode: (mode) => {
+            set((s) =>
+              s.ui.connectionMode === mode ? s : { ui: { ...s.ui, connectionMode: mode } },
+            );
+          },
+          requestLogical: (pendingLogical) => {
+            set((s) => ({ ui: { ...s.ui, pendingLogical } }));
+          },
+          cancelLogical: () => {
+            set((s) => ({ ui: { ...s.ui, pendingLogical: null } }));
           },
           rememberPortCounts: (catalogId, counts) => {
             set((s) => ({

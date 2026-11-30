@@ -6,7 +6,7 @@ export interface NetstackTestHook {
   getDocument(): NetstackDocument;
   getState(): {
     documentId: string;
-    selection: { deviceIds: string[]; linkIds: string[] };
+    selection: { deviceIds: string[]; linkIds: string[]; logicalLinkIds: string[] };
     nodeCount: number;
     edgeCount: number;
     canUndo: boolean;

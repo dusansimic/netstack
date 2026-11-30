@@ -60,6 +60,8 @@ const EXCLUDED_CLASSES = [
   "react-flow__selection",
   "react-flow__nodesselection",
   "react-flow__handle-tooltip",
+  // The logical-connection dot is an editing aid, not part of the diagram.
+  "ns-logical-handle",
 ];
 
 export function shouldIncludeNode(node: unknown): boolean {

@@ -22,7 +22,7 @@ import {
   deviceFormValues,
   validateDeviceField,
 } from "./fields";
-import { selectDevice } from "./navigation";
+import { selectDevice, selectLogicalLink } from "./navigation";
 import { PortCountControls } from "./port-count-controls";
 
 const DISPLAY_OPTIONS: Option[] = DISPLAY_MODES.map((m) => ({ value: m, label: m }));
@@ -93,6 +93,36 @@ function PortsTable({ device }: { device: Device }) {
         })}
       </TableBody>
     </Table>
+  );
+}
+
+function LogicalLinksList({ deviceId }: { deviceId: string }) {
+  const doc = useEditorStore((s) => s.doc);
+  const mine = doc.logicalLinks.filter((l) => l.endpoints.some((e) => e.deviceId === deviceId));
+  if (mine.length === 0) return null;
+  const name = (id: string) => doc.devices.find((d) => d.id === id)?.name ?? id;
+  return (
+    <Section title={`Logical links (${mine.length})`}>
+      <ul className="space-y-1" data-testid="device-logical-links">
+        {mine.map((l) => {
+          const peers = l.endpoints
+            .filter((e) => e.deviceId !== deviceId)
+            .map((e) => name(e.deviceId));
+          return (
+            <li key={l.id}>
+              <button
+                type="button"
+                data-testid={`device-logical-${l.id}`}
+                className="w-full truncate text-left text-sm text-sky-400 hover:underline"
+                onClick={() => selectLogicalLink(l.id)}
+              >
+                {l.kind} · {peers.join(", ")}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
   );
 }
 
@@ -209,6 +239,8 @@ export function DeviceForm({ device, display }: { device: Device; display: ViewN
         {text("tags", "Tags (comma separated)", { placeholder: "core, rack-a" })}
         {text("notes", "Notes", { multiline: true })}
       </Section>
+
+      <LogicalLinksList deviceId={device.id} />
 
       <Section title={`Ports (${device.ports.length})`}>
         <PortCountControls device={device} />

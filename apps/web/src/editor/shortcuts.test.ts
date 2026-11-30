@@ -37,6 +37,14 @@ describe("shortcutFor", () => {
     expect(shortcutFor(ev("?", { shiftKey: true }))).toBe("help");
   });
 
+  it("L toggles the connection mode, but not while typing or with modifiers", () => {
+    expect(shortcutFor(ev("l"))).toBe("toggle-connection-mode");
+    expect(shortcutFor(ev("L", { shiftKey: true }))).toBe("toggle-connection-mode");
+    expect(shortcutFor(ev("l", { typing: true }))).toBeNull();
+    expect(shortcutFor(ev("l", { altKey: true }))).toBeNull();
+    expect(shortcutFor(ctrl("l"))).toBeNull();
+  });
+
   it("ignores everything but focus-search while typing", () => {
     for (const e of [
       ctrl("z"),

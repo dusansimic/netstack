@@ -19,7 +19,7 @@ export interface PlaceDeps {
     opts: AddDeviceOptions | undefined,
     portCounts: PortCounts | undefined,
   ) => string;
-  select: (selection: { deviceIds: string[]; linkIds: string[] }) => void;
+  select: (selection: { deviceIds: string[]; linkIds: string[]; logicalLinkIds: string[] }) => void;
   /** Middle of the visible canvas in flow coordinates; only called for `{ kind: "center" }`. */
   viewportCenter: () => Point;
 }
@@ -70,7 +70,7 @@ export function placeTemplate(
     position = findFreePosition(occupied, deps.viewportCenter(), size);
   }
   const id = deps.addDevice(template, position, opts, portCounts);
-  deps.select({ deviceIds: [id], linkIds: [] });
+  deps.select({ deviceIds: [id], linkIds: [], logicalLinkIds: [] });
   return id;
 }
 

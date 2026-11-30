@@ -43,6 +43,7 @@ describe("shouldIncludeNode", () => {
   it("filters overlay elements", () => {
     const mk = (c: string) => ({ classList: { contains: (x: string) => x === c } });
     expect(shouldIncludeNode(mk("react-flow__minimap"))).toBe(false);
+    expect(shouldIncludeNode(mk("ns-logical-handle"))).toBe(false);
     expect(shouldIncludeNode(mk("react-flow__node"))).toBe(true);
     expect(shouldIncludeNode({})).toBe(true);
   });

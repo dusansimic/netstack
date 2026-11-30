@@ -7,6 +7,7 @@ export type ShortcutAction =
   | "clear-selection"
   | "focus-search"
   | "help"
+  | "toggle-connection-mode"
   | "open"
   | "save"
   | "save-as";
@@ -46,6 +47,7 @@ export function shortcutFor(e: ShortcutEvent): ShortcutAction | null {
   if (key === "Delete" || key === "Backspace") return "delete";
   if (key === "Escape") return "clear-selection";
   if (key === "?") return "help";
+  if (key === "l") return "toggle-connection-mode";
   return null;
 }
 
@@ -84,6 +86,7 @@ export const SHORTCUT_DOCS: readonly ShortcutDoc[] = [
   { keys: "Mod+S", description: "Save" },
   { keys: "Mod+Shift+S", description: "Save as" },
   { keys: "Mod+F", description: "Search devices and ports" },
+  { keys: "L", description: "Toggle connection mode (physical cables / logical links)" },
   { keys: "Shift+drag", description: "Box select" },
   { keys: "Mod+click", description: "Add to selection" },
   { keys: "?", description: "Show this help" },

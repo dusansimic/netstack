@@ -8,6 +8,7 @@ import { editorStore, getView, useEditorStore } from "@/store";
 import { DeviceForm } from "./device-form";
 import { Section, TextRow } from "./field-rows";
 import { LinkForm } from "./link-form";
+import { LogicalLinkForm } from "./logical-link-form";
 
 function Time({ iso, testId }: { iso: string; testId: string }) {
   const date = parseISO(iso);
@@ -110,11 +111,20 @@ function DocumentPanel({ doc }: { doc: NetstackDocument }) {
   );
 }
 
-function MultiPanel({ devices, links }: { devices: number; links: number }) {
-  const total = devices + links;
+function MultiPanel({
+  devices,
+  links,
+  logical,
+}: {
+  devices: number;
+  links: number;
+  logical: number;
+}) {
+  const total = devices + links + logical;
   const parts = [
     devices > 0 && `${devices} ${devices === 1 ? "device" : "devices"}`,
     links > 0 && `${links} ${links === 1 ? "cable" : "cables"}`,
+    logical > 0 && `${logical} logical ${logical === 1 ? "link" : "links"}`,
   ].filter(Boolean);
   return (
     <div data-testid="inspector-multi">
@@ -156,19 +166,29 @@ export function Inspector() {
   const doc = useEditorStore((s) => s.doc);
   const selection = useEditorStore((s) => s.ui.selection);
   const newLinkId = useEditorStore((s) => s.ui.newLinkId);
-  const { deviceIds, linkIds } = selection;
-  const count = deviceIds.length + linkIds.length;
+  const { deviceIds, linkIds, logicalLinkIds } = selection;
+  const count = deviceIds.length + linkIds.length + logicalLinkIds.length;
 
   let body: React.ReactNode;
   const device = count === 1 ? doc.devices.find((d) => d.id === deviceIds[0]) : undefined;
   const link = count === 1 ? doc.links.find((l) => l.id === linkIds[0]) : undefined;
+  const logical =
+    count === 1 ? doc.logicalLinks.find((l) => l.id === logicalLinkIds[0]) : undefined;
   if (device) {
     const display = getView(doc).nodes.find((n) => n.ref === device.id)?.display ?? "faceplate";
     body = <DeviceForm key={device.id} device={device} display={display} />;
   } else if (link) {
     body = <LinkForm key={link.id} link={link} isNew={newLinkId === link.id} />;
+  } else if (logical) {
+    body = <LogicalLinkForm key={logical.id} link={logical} />;
   } else if (count > 0) {
-    body = <MultiPanel devices={deviceIds.length} links={linkIds.length} />;
+    body = (
+      <MultiPanel
+        devices={deviceIds.length}
+        links={linkIds.length}
+        logical={logicalLinkIds.length}
+      />
+    );
   } else {
     body = <DocumentPanel key={doc.document.id} doc={doc} />;
   }

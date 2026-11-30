@@ -30,6 +30,8 @@ export function runShortcut(action: ShortcutAction, handlers: ShortcutHandlers) 
       return handlers.focusSearch();
     case "help":
       return handlers.showHelp();
+    case "toggle-connection-mode":
+      return s.setConnectionMode(s.ui.connectionMode === "logical" ? "physical" : "logical");
     case "open":
       return handlers.openFile();
     case "save":

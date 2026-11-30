@@ -21,6 +21,10 @@ export function FocusController() {
         ids.add(link.b.deviceId);
       }
     }
+    for (const id of req.logicalLinkIds) {
+      const link = doc.logicalLinks.find((l) => l.id === id);
+      for (const e of link?.endpoints ?? []) ids.add(e.deviceId);
+    }
     if (ids.size === 0) return;
     void fitView({ nodes: [...ids].map((id) => ({ id })), padding: 0.4, maxZoom: 1, duration: 0 });
   }, [nonce]);

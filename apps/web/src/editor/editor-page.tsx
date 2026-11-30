@@ -7,6 +7,7 @@ import { openFile, saveDocument } from "@/persistence/file-actions";
 import { useFileState } from "@/persistence/file-state";
 import { useEditorStore } from "@/store";
 import { Inspector } from "./inspector/inspector";
+import { LogicalLinkDialog } from "./logical-link-dialog";
 import { Palette } from "./palette";
 import { requestOrPlace } from "./place";
 import { PlaceDeviceDialog } from "./place-device-dialog";
@@ -100,6 +101,7 @@ function EditorLayout() {
       </div>
       <ProblemsPanel />
       <PlaceDeviceDialog viewportCenter={viewportCenter} />
+      <LogicalLinkDialog />
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );

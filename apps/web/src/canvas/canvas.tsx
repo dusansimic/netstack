@@ -14,16 +14,18 @@ import { useCallback, useState } from "react";
 import { TEMPLATE_MIME } from "@/editor/palette";
 import { connectError, editorStore, type FlowEdge, type FlowNode, useEditorStore } from "@/store";
 import { CableEdge } from "./cable-edge";
+import { LOGICAL_HANDLE } from "./logical-style";
 import "./canvas.css";
 import { getTemplate } from "@netstack/catalog";
 import { requestOrPlace } from "@/editor/place";
 import { DeviceNode } from "./device-node";
 import { FocusController } from "./focus-controller";
 import { GroupNode } from "./group-node";
+import { LogicalEdge } from "./logical-edge";
 import { PortTooltip } from "./port-tooltip";
 
 const nodeTypes = { device: DeviceNode, group: GroupNode };
-const edgeTypes = { cable: CableEdge };
+const edgeTypes = { cable: CableEdge, logical: LogicalEdge };
 const SNAP_GRID: [number, number] = [8, 8];
 const CONNECTION_LINE_STYLE = { stroke: "#38bdf8", strokeWidth: 2 };
 const FIT_VIEW_OPTIONS = { padding: 0.1 };
@@ -32,6 +34,14 @@ const actions = () => editorStore.getState();
 
 function isValidConnection(c: Connection | Edge): boolean {
   if (!c.sourceHandle || !c.targetHandle) return false;
+  if (actions().ui.connectionMode === "logical") {
+    return (
+      c.sourceHandle === LOGICAL_HANDLE &&
+      c.targetHandle === LOGICAL_HANDLE &&
+      c.source !== c.target
+    );
+  }
+  if (c.sourceHandle === LOGICAL_HANDLE || c.targetHandle === LOGICAL_HANDLE) return false;
   return (
     connectError(
       actions().doc,
@@ -43,13 +53,17 @@ function isValidConnection(c: Connection | Edge): boolean {
 
 function onConnect(c: Connection) {
   if (!c.sourceHandle || !c.targetHandle) return;
+  if (actions().ui.connectionMode === "logical") {
+    if (isValidConnection(c)) actions().requestLogical({ a: c.source, b: c.target });
+    return;
+  }
   const result = actions().connectPorts(
     { deviceId: c.source, portId: c.sourceHandle },
     { deviceId: c.target, portId: c.targetHandle },
   );
   if (!result.ok) return;
   // The inspector shows the new cable with its inferred defaults for review.
-  actions().select({ deviceIds: [], linkIds: [result.linkId] });
+  actions().select({ deviceIds: [], linkIds: [result.linkId], logicalLinkIds: [] });
   actions().setNewLink(result.linkId);
 }
 

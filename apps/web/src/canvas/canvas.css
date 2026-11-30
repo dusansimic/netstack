@@ -171,3 +171,31 @@
   line-height: 1.4;
   pointer-events: none;
 }
+
+/* Node-level handle for logical links: only shown and usable in logical connection mode. */
+.ns-logical-handle {
+  width: 14px;
+  height: 14px;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid #f472b6;
+  border-radius: 50%;
+  background: #0a0a0a;
+  transform: translate(50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.ns-logical-handle[data-active="true"] {
+  opacity: 1;
+  pointer-events: all;
+  cursor: crosshair;
+}
+.ns-logical-handle[data-active="true"]:hover,
+.ns-logical-handle.connectingfrom,
+.ns-logical-handle.valid {
+  background: #f472b6;
+  border-color: #fff;
+}
+.ns-port[data-connectable="false"] {
+  cursor: default;
+}
