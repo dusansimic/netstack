@@ -1,0 +1,872 @@
+{
+  "$schema": "https://netstack.example/schema/v1/netstack.schema.json",
+  "formatVersion": "1.0.0",
+  "document": {
+    "id": "example-home",
+    "name": "Home network",
+    "description": "Small home network: fibre ONT, router, unmanaged switch, PoE-injected access point and a handful of clients.",
+    "createdAt": "2026-11-30T12:00:00Z",
+    "updatedAt": "2026-11-30T12:00:00Z",
+    "generator": {
+      "name": "netstack-web",
+      "version": "1.0.0"
+    }
+  },
+  "devices": [
+    {
+      "id": "internet",
+      "name": "Internet",
+      "category": "internet",
+      "ports": [
+        {
+          "id": "p1",
+          "name": "ISP",
+          "connector": "sc",
+          "medium": "fiber",
+          "speedsMbps": [
+            1000,
+            2500
+          ]
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g1",
+          "face": "front",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "p1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ont",
+      "name": "ISP ONT",
+      "category": "ont",
+      "ports": [
+        {
+          "id": "pon1",
+          "name": "PON",
+          "connector": "sc",
+          "medium": "fiber",
+          "speedsMbps": [
+            1000,
+            2500
+          ],
+          "role": "wan"
+        },
+        {
+          "id": "lan1",
+          "name": "LAN",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            1000,
+            2500
+          ],
+          "role": "lan"
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-pon",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "pon1"
+          ]
+        },
+        {
+          "id": "g-lan",
+          "face": "rear",
+          "origin": {
+            "col": 1,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "lan1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "name": "Home router",
+      "category": "router",
+      "ports": [
+        {
+          "id": "wan1",
+          "name": "WAN",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ],
+          "role": "wan"
+        },
+        {
+          "id": "lan1",
+          "name": "LAN1",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000
+          ],
+          "role": "lan"
+        },
+        {
+          "id": "lan2",
+          "name": "LAN2",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000
+          ],
+          "role": "lan"
+        },
+        {
+          "id": "lan3",
+          "name": "LAN3",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000
+          ],
+          "role": "lan"
+        },
+        {
+          "id": "lan4",
+          "name": "LAN4",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000
+          ],
+          "role": "lan"
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-wan",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "wan1"
+          ]
+        },
+        {
+          "id": "g-lan",
+          "face": "rear",
+          "origin": {
+            "col": 1,
+            "row": 0
+          },
+          "rows": 1,
+          "numbering": "row-major",
+          "gapEvery": 4,
+          "shape": "rj45",
+          "portIds": [
+            "lan1",
+            "lan2",
+            "lan3",
+            "lan4"
+          ]
+        }
+      ],
+      "hostname": "router",
+      "mgmt": {
+        "ipv4": "192.168.1.1",
+        "url": "http://192.168.1.1/",
+        "networkId": "lan"
+      },
+      "formFactor": {
+        "width": "desktop"
+      },
+      "capabilities": {
+        "layer3": true,
+        "managed": true
+      }
+    },
+    {
+      "id": "switch",
+      "name": "Living room switch",
+      "category": "switch-l2",
+      "ports": [
+        {
+          "id": "p1",
+          "name": "1",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p2",
+          "name": "2",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p3",
+          "name": "3",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p4",
+          "name": "4",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p5",
+          "name": "5",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p6",
+          "name": "6",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p7",
+          "name": "7",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p8",
+          "name": "8",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-rj45",
+          "face": "front",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 2,
+          "numbering": "column-major",
+          "shape": "rj45",
+          "portIds": [
+            "p1",
+            "p2",
+            "p3",
+            "p4",
+            "p5",
+            "p6",
+            "p7",
+            "p8"
+          ]
+        }
+      ],
+      "formFactor": {
+        "width": "desktop"
+      },
+      "capabilities": {
+        "layer3": false,
+        "managed": false
+      }
+    },
+    {
+      "id": "injector",
+      "name": "PoE injector",
+      "category": "generic",
+      "ports": [
+        {
+          "id": "in1",
+          "name": "Data in",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "out1",
+          "name": "PoE out",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          }
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-in",
+          "face": "front",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "in1"
+          ]
+        },
+        {
+          "id": "g-out",
+          "face": "front",
+          "origin": {
+            "col": 1,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "out1"
+          ]
+        }
+      ],
+      "notes": "Gigabit 802.3at injector for the access point."
+    },
+    {
+      "id": "ap",
+      "name": "Access point",
+      "category": "access-point",
+      "ports": [
+        {
+          "id": "eth1",
+          "name": "LAN",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pd",
+            "standard": "802.3at",
+            "budgetW": 12
+          },
+          "role": "uplink"
+        },
+        {
+          "id": "wlan1",
+          "name": "Wi-Fi",
+          "connector": "wireless",
+          "medium": "wireless"
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-eth",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "eth1"
+          ]
+        },
+        {
+          "id": "g-wlan",
+          "face": "front",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "shape": "round",
+          "portIds": [
+            "wlan1"
+          ]
+        }
+      ],
+      "hostname": "ap",
+      "mgmt": {
+        "ipv4": "192.168.1.2",
+        "networkId": "lan"
+      },
+      "capabilities": {
+        "managed": true
+      }
+    },
+    {
+      "id": "pc",
+      "name": "Desktop PC",
+      "category": "pc",
+      "ports": [
+        {
+          "id": "eth1",
+          "name": "eth0",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ]
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-eth",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "eth1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "category": "laptop",
+      "ports": [
+        {
+          "id": "wlan1",
+          "name": "wlan0",
+          "connector": "wireless",
+          "medium": "wireless"
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-wlan",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "shape": "round",
+          "portIds": [
+            "wlan1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "name": "Phone",
+      "category": "phone",
+      "ports": [
+        {
+          "id": "wlan1",
+          "name": "wlan0",
+          "connector": "wireless",
+          "medium": "wireless"
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-wlan",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "shape": "round",
+          "portIds": [
+            "wlan1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "printer",
+      "name": "Printer",
+      "category": "printer",
+      "ports": [
+        {
+          "id": "eth1",
+          "name": "eth0",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100
+          ]
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-eth",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "eth1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tv",
+      "name": "Smart TV",
+      "category": "iot",
+      "ports": [
+        {
+          "id": "eth1",
+          "name": "eth0",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100
+          ]
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-eth",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "eth1"
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "l-isp",
+      "a": {
+        "deviceId": "internet",
+        "portId": "p1"
+      },
+      "b": {
+        "deviceId": "ont",
+        "portId": "pon1"
+      },
+      "cable": {
+        "medium": "fiber-sm",
+        "category": "os2",
+        "lengthM": 20,
+        "label": "ISP drop"
+      }
+    },
+    {
+      "id": "l-ont",
+      "a": {
+        "deviceId": "ont",
+        "portId": "lan1"
+      },
+      "b": {
+        "deviceId": "router",
+        "portId": "wan1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 0.5
+      }
+    },
+    {
+      "id": "l-router",
+      "a": {
+        "deviceId": "router",
+        "portId": "lan1"
+      },
+      "b": {
+        "deviceId": "switch",
+        "portId": "p1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 2,
+        "color": "#3b82f6"
+      }
+    },
+    {
+      "id": "l-pc",
+      "a": {
+        "deviceId": "switch",
+        "portId": "p3"
+      },
+      "b": {
+        "deviceId": "pc",
+        "portId": "eth1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 3
+      }
+    },
+    {
+      "id": "l-printer",
+      "a": {
+        "deviceId": "switch",
+        "portId": "p4"
+      },
+      "b": {
+        "deviceId": "printer",
+        "portId": "eth1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 5
+      }
+    },
+    {
+      "id": "l-tv",
+      "a": {
+        "deviceId": "switch",
+        "portId": "p5"
+      },
+      "b": {
+        "deviceId": "tv",
+        "portId": "eth1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 4
+      }
+    },
+    {
+      "id": "l-inj",
+      "a": {
+        "deviceId": "switch",
+        "portId": "p2"
+      },
+      "b": {
+        "deviceId": "injector",
+        "portId": "in1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 1
+      }
+    },
+    {
+      "id": "l-ap",
+      "a": {
+        "deviceId": "injector",
+        "portId": "out1"
+      },
+      "b": {
+        "deviceId": "ap",
+        "portId": "eth1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 15,
+        "color": "#9ca3af"
+      },
+      "notes": "Runs through the ceiling to the hallway."
+    }
+  ],
+  "logicalLinks": [
+    {
+      "id": "wifi-laptop",
+      "kind": "wireless",
+      "endpoints": [
+        {
+          "deviceId": "ap",
+          "portId": "wlan1"
+        },
+        {
+          "deviceId": "laptop",
+          "portId": "wlan1"
+        }
+      ],
+      "label": "Wi-Fi 6 (5 GHz)",
+      "properties": {
+        "band": "5GHz"
+      }
+    },
+    {
+      "id": "wifi-phone",
+      "kind": "wireless",
+      "endpoints": [
+        {
+          "deviceId": "ap",
+          "portId": "wlan1"
+        },
+        {
+          "deviceId": "phone",
+          "portId": "wlan1"
+        }
+      ],
+      "label": "Wi-Fi 6 (5 GHz)",
+      "properties": {
+        "band": "5GHz"
+      }
+    }
+  ],
+  "groups": [],
+  "networks": [
+    {
+      "id": "lan",
+      "name": "LAN",
+      "ipv4Cidr": "192.168.1.0/24",
+      "gatewayDeviceId": "router",
+      "color": "#3b82f6"
+    }
+  ],
+  "views": [
+    {
+      "id": "main",
+      "name": "Main",
+      "nodes": [
+        {
+          "ref": "internet",
+          "x": 0,
+          "y": 0,
+          "display": "compact"
+        },
+        {
+          "ref": "ont",
+          "x": 0,
+          "y": 160,
+          "display": "compact"
+        },
+        {
+          "ref": "router",
+          "x": 0,
+          "y": 320,
+          "display": "faceplate"
+        },
+        {
+          "ref": "switch",
+          "x": 0,
+          "y": 480,
+          "display": "faceplate"
+        },
+        {
+          "ref": "injector",
+          "x": 320,
+          "y": 480,
+          "display": "compact"
+        },
+        {
+          "ref": "ap",
+          "x": 320,
+          "y": 320,
+          "display": "compact"
+        },
+        {
+          "ref": "pc",
+          "x": -240,
+          "y": 640,
+          "display": "compact"
+        },
+        {
+          "ref": "printer",
+          "x": 0,
+          "y": 640,
+          "display": "compact"
+        },
+        {
+          "ref": "tv",
+          "x": 240,
+          "y": 640,
+          "display": "compact"
+        },
+        {
+          "ref": "laptop",
+          "x": 480,
+          "y": 160,
+          "display": "compact"
+        },
+        {
+          "ref": "phone",
+          "x": 720,
+          "y": 160,
+          "display": "compact"
+        }
+      ],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+      }
+    }
+  ]
+}

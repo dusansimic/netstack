@@ -1,0 +1,1581 @@
+{
+  "$schema": "https://netstack.example/schema/v1/netstack.schema.json",
+  "formatVersion": "1.0.0",
+  "document": {
+    "id": "example-homelab",
+    "name": "Homelab",
+    "description": "Rack-mounted homelab: firewall, L3 core, PoE switch, hypervisor with guests, NAS on a 10G LACP bundle, VLANs and a WireGuard tunnel to a VPS.",
+    "createdAt": "2026-11-30T12:00:00Z",
+    "updatedAt": "2026-11-30T12:00:00Z",
+    "generator": {
+      "name": "netstack-web",
+      "version": "1.0.0"
+    }
+  },
+  "devices": [
+    {
+      "id": "internet",
+      "name": "Internet",
+      "category": "internet",
+      "ports": [
+        {
+          "id": "p1",
+          "name": "ISP",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ]
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g1",
+          "face": "front",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "p1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gw",
+      "name": "gw",
+      "category": "firewall",
+      "ports": [
+        {
+          "id": "wan1",
+          "name": "WAN",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ],
+          "role": "wan"
+        },
+        {
+          "id": "lan1",
+          "name": "LAN1",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ],
+          "role": "lan",
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        },
+        {
+          "id": "lan2",
+          "name": "LAN2",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ],
+          "role": "lan",
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        },
+        {
+          "id": "lan3",
+          "name": "LAN3",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ],
+          "role": "lan",
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-wan",
+          "face": "front",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "wan1"
+          ]
+        },
+        {
+          "id": "g-lan",
+          "face": "front",
+          "origin": {
+            "col": 1,
+            "row": 0
+          },
+          "rows": 1,
+          "numbering": "row-major",
+          "shape": "rj45",
+          "portIds": [
+            "lan1",
+            "lan2",
+            "lan3"
+          ]
+        }
+      ],
+      "hostname": "gw",
+      "rack": {
+        "groupId": "rack-a",
+        "uStart": 7,
+        "uHeight": 1,
+        "face": "front"
+      },
+      "mgmt": {
+        "ipv4": "192.168.10.1",
+        "networkId": "net-mgmt"
+      },
+      "formFactor": {
+        "rackUnits": 1,
+        "width": "19in"
+      },
+      "capabilities": {
+        "layer3": true,
+        "managed": true
+      }
+    },
+    {
+      "id": "core-sw",
+      "name": "core-sw",
+      "category": "switch-l3",
+      "ports": [
+        {
+          "id": "p1",
+          "name": "1",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "role": "uplink",
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        },
+        {
+          "id": "p2",
+          "name": "2",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "role": "uplink",
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        },
+        {
+          "id": "p3",
+          "name": "3",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "role": "mgmt",
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt"
+          }
+        },
+        {
+          "id": "p4",
+          "name": "4",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p5",
+          "name": "5",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p6",
+          "name": "6",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p7",
+          "name": "7",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p8",
+          "name": "8",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p9",
+          "name": "9",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p10",
+          "name": "10",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p11",
+          "name": "11",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p12",
+          "name": "12",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p13",
+          "name": "13",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p14",
+          "name": "14",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p15",
+          "name": "15",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p16",
+          "name": "16",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p17",
+          "name": "17",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p18",
+          "name": "18",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p19",
+          "name": "19",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p20",
+          "name": "20",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p21",
+          "name": "21",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p22",
+          "name": "22",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p23",
+          "name": "23",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "p24",
+          "name": "24",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ]
+        },
+        {
+          "id": "sfp1",
+          "name": "SFP+1",
+          "connector": "sfp+",
+          "medium": "dac",
+          "speedsMbps": [
+            1000,
+            10000
+          ],
+          "vlan": {
+            "untaggedNetworkId": "net-lab"
+          }
+        },
+        {
+          "id": "sfp2",
+          "name": "SFP+2",
+          "connector": "sfp+",
+          "medium": "dac",
+          "speedsMbps": [
+            1000,
+            10000
+          ],
+          "vlan": {
+            "untaggedNetworkId": "net-lab"
+          }
+        },
+        {
+          "id": "sfp3",
+          "name": "SFP+3",
+          "connector": "sfp+",
+          "medium": "dac",
+          "speedsMbps": [
+            1000,
+            10000
+          ],
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        },
+        {
+          "id": "sfp4",
+          "name": "SFP+4",
+          "connector": "sfp+",
+          "medium": "dac",
+          "speedsMbps": [
+            1000,
+            10000
+          ],
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-rj45",
+          "label": "1G",
+          "face": "front",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 2,
+          "numbering": "column-major",
+          "gapEvery": 6,
+          "shape": "rj45",
+          "portIds": [
+            "p1",
+            "p2",
+            "p3",
+            "p4",
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "p11",
+            "p12",
+            "p13",
+            "p14",
+            "p15",
+            "p16",
+            "p17",
+            "p18",
+            "p19",
+            "p20",
+            "p21",
+            "p22",
+            "p23",
+            "p24"
+          ]
+        },
+        {
+          "id": "g-sfp",
+          "label": "10G",
+          "face": "front",
+          "origin": {
+            "col": 14,
+            "row": 0
+          },
+          "rows": 2,
+          "numbering": "column-major",
+          "shape": "sfp",
+          "portIds": [
+            "sfp1",
+            "sfp2",
+            "sfp3",
+            "sfp4"
+          ]
+        }
+      ],
+      "hostname": "core-sw",
+      "rack": {
+        "groupId": "rack-a",
+        "uStart": 6,
+        "uHeight": 1,
+        "face": "front"
+      },
+      "mgmt": {
+        "ipv4": "192.168.10.2",
+        "networkId": "net-mgmt"
+      },
+      "formFactor": {
+        "rackUnits": 1,
+        "width": "19in"
+      },
+      "capabilities": {
+        "layer3": true,
+        "managed": true
+      }
+    },
+    {
+      "id": "poe-sw",
+      "name": "poe-sw",
+      "category": "switch-l2",
+      "ports": [
+        {
+          "id": "p1",
+          "name": "1",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          },
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot"
+            ]
+          }
+        },
+        {
+          "id": "p2",
+          "name": "2",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          },
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot"
+            ]
+          }
+        },
+        {
+          "id": "p3",
+          "name": "3",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          }
+        },
+        {
+          "id": "p4",
+          "name": "4",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          }
+        },
+        {
+          "id": "p5",
+          "name": "5",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          }
+        },
+        {
+          "id": "p6",
+          "name": "6",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          }
+        },
+        {
+          "id": "p7",
+          "name": "7",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          }
+        },
+        {
+          "id": "p8",
+          "name": "8",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "poe": {
+            "role": "pse",
+            "standard": "802.3at",
+            "budgetW": 30
+          }
+        },
+        {
+          "id": "sfp1",
+          "name": "SFP1",
+          "connector": "sfp",
+          "medium": "fiber",
+          "speedsMbps": [
+            1000
+          ],
+          "role": "uplink",
+          "module": {
+            "type": "1000BASE-T",
+            "medium": "copper"
+          },
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        },
+        {
+          "id": "sfp2",
+          "name": "SFP2",
+          "connector": "sfp",
+          "medium": "fiber",
+          "speedsMbps": [
+            1000
+          ]
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-rj45",
+          "face": "front",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 2,
+          "numbering": "column-major",
+          "shape": "rj45",
+          "portIds": [
+            "p1",
+            "p2",
+            "p3",
+            "p4",
+            "p5",
+            "p6",
+            "p7",
+            "p8"
+          ]
+        },
+        {
+          "id": "g-sfp",
+          "face": "front",
+          "origin": {
+            "col": 5,
+            "row": 0
+          },
+          "rows": 2,
+          "numbering": "column-major",
+          "shape": "sfp",
+          "portIds": [
+            "sfp1",
+            "sfp2"
+          ]
+        }
+      ],
+      "hostname": "poe-sw",
+      "rack": {
+        "groupId": "rack-a",
+        "uStart": 5,
+        "uHeight": 1,
+        "face": "front"
+      },
+      "mgmt": {
+        "ipv4": "192.168.10.3",
+        "networkId": "net-mgmt"
+      },
+      "formFactor": {
+        "rackUnits": 1,
+        "width": "19in"
+      },
+      "capabilities": {
+        "layer3": false,
+        "managed": true,
+        "poeBudgetW": 120
+      }
+    },
+    {
+      "id": "ap1",
+      "name": "ap-hallway",
+      "category": "access-point",
+      "ports": [
+        {
+          "id": "eth1",
+          "name": "LAN",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ],
+          "poe": {
+            "role": "pd",
+            "standard": "802.3at",
+            "budgetW": 13
+          },
+          "role": "uplink"
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-eth",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "eth1"
+          ]
+        }
+      ],
+      "hostname": "ap-hallway",
+      "groupId": "room-hall",
+      "mgmt": {
+        "ipv4": "192.168.10.4",
+        "networkId": "net-mgmt"
+      },
+      "capabilities": {
+        "managed": true
+      }
+    },
+    {
+      "id": "ap2",
+      "name": "ap-office",
+      "category": "access-point",
+      "ports": [
+        {
+          "id": "eth1",
+          "name": "LAN",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            100,
+            1000,
+            2500
+          ],
+          "poe": {
+            "role": "pd",
+            "standard": "802.3at",
+            "budgetW": 13
+          },
+          "role": "uplink"
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-eth",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "portIds": [
+            "eth1"
+          ]
+        }
+      ],
+      "hostname": "ap-office",
+      "groupId": "room-office",
+      "mgmt": {
+        "ipv4": "192.168.10.5",
+        "networkId": "net-mgmt"
+      },
+      "capabilities": {
+        "managed": true
+      }
+    },
+    {
+      "id": "pve01",
+      "name": "pve01",
+      "category": "hypervisor",
+      "ports": [
+        {
+          "id": "sfp1",
+          "name": "SFP+1",
+          "connector": "sfp+",
+          "medium": "dac",
+          "speedsMbps": [
+            1000,
+            10000
+          ],
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        },
+        {
+          "id": "sfp2",
+          "name": "SFP+2",
+          "connector": "sfp+",
+          "medium": "dac",
+          "speedsMbps": [
+            1000,
+            10000
+          ],
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt",
+            "taggedNetworkIds": [
+              "net-lan",
+              "net-iot",
+              "net-lab"
+            ]
+          }
+        },
+        {
+          "id": "ipmi1",
+          "name": "IPMI",
+          "connector": "rj45",
+          "medium": "copper",
+          "speedsMbps": [
+            10,
+            100,
+            1000
+          ],
+          "role": "mgmt",
+          "vlan": {
+            "untaggedNetworkId": "net-mgmt"
+          }
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-sfp",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "shape": "sfp",
+          "portIds": [
+            "sfp1",
+            "sfp2"
+          ]
+        },
+        {
+          "id": "g-ipmi",
+          "face": "rear",
+          "origin": {
+            "col": 3,
+            "row": 0
+          },
+          "rows": 1,
+          "shape": "rj45",
+          "portIds": [
+            "ipmi1"
+          ]
+        }
+      ],
+      "hostname": "pve01",
+      "rack": {
+        "groupId": "rack-a",
+        "uStart": 3,
+        "uHeight": 2,
+        "face": "front"
+      },
+      "mgmt": {
+        "ipv4": "192.168.10.10",
+        "url": "https://192.168.10.10:8006/",
+        "networkId": "net-mgmt"
+      },
+      "formFactor": {
+        "rackUnits": 2,
+        "width": "19in"
+      }
+    },
+    {
+      "id": "vm-ha",
+      "name": "home-assistant",
+      "category": "vm",
+      "ports": [],
+      "portGroups": [],
+      "virtual": true,
+      "hostId": "pve01",
+      "hostingKind": "vm",
+      "mgmt": {
+        "ipv4": "192.168.40.20",
+        "networkId": "net-lab"
+      }
+    },
+    {
+      "id": "vm-gitea",
+      "name": "gitea",
+      "category": "vm",
+      "ports": [],
+      "portGroups": [],
+      "virtual": true,
+      "hostId": "pve01",
+      "hostingKind": "vm",
+      "mgmt": {
+        "ipv4": "192.168.40.21",
+        "networkId": "net-lab"
+      }
+    },
+    {
+      "id": "vm-dns",
+      "name": "dns",
+      "category": "vm",
+      "ports": [],
+      "portGroups": [],
+      "virtual": true,
+      "hostId": "pve01",
+      "hostingKind": "vm",
+      "mgmt": {
+        "ipv4": "192.168.40.22",
+        "networkId": "net-lab"
+      }
+    },
+    {
+      "id": "ct-grafana",
+      "name": "grafana",
+      "category": "container",
+      "ports": [],
+      "portGroups": [],
+      "virtual": true,
+      "hostId": "pve01",
+      "hostingKind": "container",
+      "mgmt": {
+        "ipv4": "192.168.40.23",
+        "networkId": "net-lab"
+      }
+    },
+    {
+      "id": "ct-traefik",
+      "name": "traefik",
+      "category": "container",
+      "ports": [],
+      "portGroups": [],
+      "virtual": true,
+      "hostId": "pve01",
+      "hostingKind": "container",
+      "mgmt": {
+        "ipv4": "192.168.40.24",
+        "networkId": "net-lab"
+      }
+    },
+    {
+      "id": "nas",
+      "name": "nas",
+      "category": "nas",
+      "ports": [
+        {
+          "id": "sfp1",
+          "name": "SFP+1",
+          "connector": "sfp+",
+          "medium": "dac",
+          "speedsMbps": [
+            1000,
+            10000
+          ],
+          "vlan": {
+            "untaggedNetworkId": "net-lab"
+          }
+        },
+        {
+          "id": "sfp2",
+          "name": "SFP+2",
+          "connector": "sfp+",
+          "medium": "dac",
+          "speedsMbps": [
+            1000,
+            10000
+          ],
+          "vlan": {
+            "untaggedNetworkId": "net-lab"
+          }
+        }
+      ],
+      "portGroups": [
+        {
+          "id": "g-sfp",
+          "face": "rear",
+          "origin": {
+            "col": 0,
+            "row": 0
+          },
+          "rows": 1,
+          "shape": "sfp",
+          "portIds": [
+            "sfp1",
+            "sfp2"
+          ]
+        }
+      ],
+      "hostname": "nas",
+      "rack": {
+        "groupId": "rack-a",
+        "uStart": 1,
+        "uHeight": 2,
+        "face": "front"
+      },
+      "mgmt": {
+        "ipv4": "192.168.10.11",
+        "networkId": "net-mgmt"
+      },
+      "formFactor": {
+        "rackUnits": 2,
+        "width": "19in"
+      }
+    },
+    {
+      "id": "vps",
+      "name": "vps-frankfurt",
+      "category": "cloud-service",
+      "ports": [],
+      "portGroups": [],
+      "notes": "Public VPS acting as WireGuard hub."
+    }
+  ],
+  "links": [
+    {
+      "id": "l-wan",
+      "a": {
+        "deviceId": "internet",
+        "portId": "p1"
+      },
+      "b": {
+        "deviceId": "gw",
+        "portId": "wan1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 2
+      }
+    },
+    {
+      "id": "l-gw-core",
+      "a": {
+        "deviceId": "gw",
+        "portId": "lan1"
+      },
+      "b": {
+        "deviceId": "core-sw",
+        "portId": "p1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6a",
+        "lengthM": 0.5
+      }
+    },
+    {
+      "id": "l-core-poe",
+      "a": {
+        "deviceId": "core-sw",
+        "portId": "p2"
+      },
+      "b": {
+        "deviceId": "poe-sw",
+        "portId": "sfp1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6a",
+        "lengthM": 0.5
+      }
+    },
+    {
+      "id": "l-ipmi",
+      "a": {
+        "deviceId": "core-sw",
+        "portId": "p3"
+      },
+      "b": {
+        "deviceId": "pve01",
+        "portId": "ipmi1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 1
+      }
+    },
+    {
+      "id": "l-lag-1",
+      "a": {
+        "deviceId": "core-sw",
+        "portId": "sfp1"
+      },
+      "b": {
+        "deviceId": "nas",
+        "portId": "sfp1"
+      },
+      "cable": {
+        "medium": "dac",
+        "lengthM": 1
+      },
+      "negotiatedSpeedMbps": 10000
+    },
+    {
+      "id": "l-lag-2",
+      "a": {
+        "deviceId": "core-sw",
+        "portId": "sfp2"
+      },
+      "b": {
+        "deviceId": "nas",
+        "portId": "sfp2"
+      },
+      "cable": {
+        "medium": "dac",
+        "lengthM": 1
+      },
+      "negotiatedSpeedMbps": 10000
+    },
+    {
+      "id": "l-pve-1",
+      "a": {
+        "deviceId": "core-sw",
+        "portId": "sfp3"
+      },
+      "b": {
+        "deviceId": "pve01",
+        "portId": "sfp1"
+      },
+      "cable": {
+        "medium": "dac",
+        "lengthM": 1
+      },
+      "negotiatedSpeedMbps": 10000
+    },
+    {
+      "id": "l-pve-2",
+      "a": {
+        "deviceId": "core-sw",
+        "portId": "sfp4"
+      },
+      "b": {
+        "deviceId": "pve01",
+        "portId": "sfp2"
+      },
+      "cable": {
+        "medium": "dac",
+        "lengthM": 1
+      },
+      "negotiatedSpeedMbps": 10000
+    },
+    {
+      "id": "l-ap1",
+      "a": {
+        "deviceId": "poe-sw",
+        "portId": "p1"
+      },
+      "b": {
+        "deviceId": "ap1",
+        "portId": "eth1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 12,
+        "color": "#9ca3af"
+      }
+    },
+    {
+      "id": "l-ap2",
+      "a": {
+        "deviceId": "poe-sw",
+        "portId": "p2"
+      },
+      "b": {
+        "deviceId": "ap2",
+        "portId": "eth1"
+      },
+      "cable": {
+        "medium": "copper",
+        "category": "cat6",
+        "lengthM": 18,
+        "color": "#9ca3af"
+      }
+    }
+  ],
+  "logicalLinks": [
+    {
+      "id": "vpn-wg",
+      "kind": "vpn",
+      "endpoints": [
+        {
+          "deviceId": "gw",
+          "interfaceName": "wg0"
+        },
+        {
+          "deviceId": "vps",
+          "interfaceName": "wg0"
+        }
+      ],
+      "label": "WireGuard to VPS",
+      "properties": {
+        "protocol": "wireguard",
+        "subnet": "10.99.0.0/30"
+      }
+    },
+    {
+      "id": "lag-nas",
+      "kind": "lag",
+      "endpoints": [
+        {
+          "deviceId": "core-sw"
+        },
+        {
+          "deviceId": "nas"
+        }
+      ],
+      "label": "LACP 2x10G",
+      "memberLinkIds": [
+        "l-lag-1",
+        "l-lag-2"
+      ],
+      "properties": {
+        "mode": "lacp"
+      },
+      "networkId": "net-lab"
+    }
+  ],
+  "groups": [
+    {
+      "id": "site-home",
+      "kind": "site",
+      "name": "Home",
+      "address": "Home"
+    },
+    {
+      "id": "room-lab",
+      "kind": "room",
+      "name": "Lab closet",
+      "parentId": "site-home"
+    },
+    {
+      "id": "room-hall",
+      "kind": "room",
+      "name": "Hallway",
+      "parentId": "site-home"
+    },
+    {
+      "id": "room-office",
+      "kind": "room",
+      "name": "Office",
+      "parentId": "site-home"
+    },
+    {
+      "id": "rack-a",
+      "kind": "rack",
+      "name": "Rack A",
+      "parentId": "room-lab",
+      "heightU": 12
+    }
+  ],
+  "networks": [
+    {
+      "id": "net-mgmt",
+      "name": "mgmt",
+      "vlanId": 10,
+      "ipv4Cidr": "192.168.10.0/24",
+      "gatewayDeviceId": "gw",
+      "color": "#ef4444"
+    },
+    {
+      "id": "net-lan",
+      "name": "lan",
+      "vlanId": 20,
+      "ipv4Cidr": "192.168.20.0/24",
+      "gatewayDeviceId": "gw",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "net-iot",
+      "name": "iot",
+      "vlanId": 30,
+      "ipv4Cidr": "192.168.30.0/24",
+      "gatewayDeviceId": "gw",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "net-lab",
+      "name": "lab",
+      "vlanId": 40,
+      "ipv4Cidr": "192.168.40.0/24",
+      "gatewayDeviceId": "gw",
+      "color": "#10b981"
+    }
+  ],
+  "views": [
+    {
+      "id": "main",
+      "name": "Main",
+      "nodes": [
+        {
+          "ref": "internet",
+          "x": 300,
+          "y": 0,
+          "display": "compact"
+        },
+        {
+          "ref": "vps",
+          "x": 860,
+          "y": 0,
+          "display": "compact"
+        },
+        {
+          "ref": "rack-a",
+          "x": 40,
+          "y": 140,
+          "width": 700,
+          "height": 900
+        },
+        {
+          "ref": "gw",
+          "x": 30,
+          "y": 40,
+          "parentRef": "rack-a",
+          "display": "faceplate"
+        },
+        {
+          "ref": "core-sw",
+          "x": 30,
+          "y": 200,
+          "parentRef": "rack-a",
+          "display": "faceplate"
+        },
+        {
+          "ref": "poe-sw",
+          "x": 30,
+          "y": 360,
+          "parentRef": "rack-a",
+          "display": "faceplate"
+        },
+        {
+          "ref": "pve01",
+          "x": 30,
+          "y": 520,
+          "parentRef": "rack-a",
+          "width": 640,
+          "height": 200,
+          "display": "faceplate"
+        },
+        {
+          "ref": "vm-ha",
+          "x": 20,
+          "y": 100,
+          "parentRef": "pve01",
+          "display": "compact"
+        },
+        {
+          "ref": "vm-gitea",
+          "x": 140,
+          "y": 100,
+          "parentRef": "pve01",
+          "display": "compact"
+        },
+        {
+          "ref": "vm-dns",
+          "x": 260,
+          "y": 100,
+          "parentRef": "pve01",
+          "display": "compact"
+        },
+        {
+          "ref": "ct-grafana",
+          "x": 380,
+          "y": 100,
+          "parentRef": "pve01",
+          "display": "compact"
+        },
+        {
+          "ref": "ct-traefik",
+          "x": 500,
+          "y": 100,
+          "parentRef": "pve01",
+          "display": "compact"
+        },
+        {
+          "ref": "nas",
+          "x": 30,
+          "y": 740,
+          "parentRef": "rack-a",
+          "display": "faceplate"
+        },
+        {
+          "ref": "ap1",
+          "x": 860,
+          "y": 360,
+          "display": "compact"
+        },
+        {
+          "ref": "ap2",
+          "x": 860,
+          "y": 520,
+          "display": "compact"
+        }
+      ],
+      "layers": {
+        "physical": true,
+        "logical": true,
+        "hosting": true
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 0.8
+      }
+    }
+  ]
+}

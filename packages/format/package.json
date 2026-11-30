@@ -1,0 +1,27 @@
+{
+  "name": "@netstack/format",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema/netstack.schema.json": "./schema/netstack.schema.json",
+    "./schema/device-type.schema.json": "./schema/device-type.schema.json"
+  },
+  "scripts": {
+    "gen": "node scripts/gen-types.mjs && node scripts/gen-validator.mjs && pnpm run gen:examples",
+    "gen:examples": "node scripts/run-ts.mjs scripts/gen-campus.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-js.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "esbuild": "^0.28.2",
+    "json-schema-to-typescript": "^16.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

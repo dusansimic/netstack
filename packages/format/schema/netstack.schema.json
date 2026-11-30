@@ -1,0 +1,1188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://netstack.example/schema/v1/netstack.schema.json",
+  "title": "NetstackDocument",
+  "description": "A netstack network topology document (*.netstack.json). Topology (devices, ports, links) is kept separate from canvas layout (views). Units: speeds in Mbps (integer), lengths in meters, power in watts, timestamps RFC 3339. Enumerations accept the listed values or a custom value prefixed with 'x-'. Every object rejects unknown properties; third-party data goes into 'extensions' keyed by reverse-domain namespace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "document",
+    "devices",
+    "links",
+    "logicalLinks",
+    "groups",
+    "networks",
+    "views"
+  ],
+  "properties": {
+    "$schema": {
+      "title": "Schema URL",
+      "description": "URL of the JSON Schema this document conforms to. Informational; editors use it for validation and completion.",
+      "type": "string",
+      "format": "uri"
+    },
+    "formatVersion": {
+      "title": "Format version",
+      "description": "Semantic version of the file format. Minor versions are additive only; a major version change is breaking and requires a migration step. This schema accepts any 1.x.y.",
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "document": { "$ref": "#/$defs/DocumentMeta" },
+    "devices": {
+      "title": "Devices",
+      "description": "Physical, virtual and abstract (Internet, ISP cloud) nodes. Each device stores its own resolved ports, so no catalog lookup is needed to read a file.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Device" }
+    },
+    "links": {
+      "title": "Links",
+      "description": "Physical cables. Each link connects exactly two device ports.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Link" }
+    },
+    "logicalLinks": {
+      "title": "Logical links",
+      "description": "Non-physical relationships: VPN, tunnel, LAG, stack, HA pair, wireless association, routing adjacency, VLAN trunk or custom.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/LogicalLink" }
+    },
+    "groups": {
+      "title": "Groups",
+      "description": "Physical or organisational containers (site, building, floor, room, rack, zone). Groups nest via parentId.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Group" }
+    },
+    "networks": {
+      "title": "Networks",
+      "description": "VLAN and subnet definitions. May be empty.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Network" }
+    },
+    "views": {
+      "title": "Views",
+      "description": "Canvas layouts. The v1 editor uses the first view; the schema allows several.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/View" }
+    },
+    "extensions": { "$ref": "#/$defs/Extensions" }
+  },
+  "$defs": {
+    "Id": {
+      "title": "Id",
+      "description": "Stable string identifier. Unique within its collection; references always use ids, never array indexes or names. Generated with crypto.randomUUID() by netstack-web, but any string of this shape is valid.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "Timestamp": {
+      "title": "Timestamp",
+      "description": "RFC 3339 date-time, UTC recommended.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "Color": {
+      "title": "Color",
+      "description": "CSS hex color: #rgb, #rrggbb or #rrggbbaa.",
+      "type": "string",
+      "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "Tags": {
+      "title": "Tags",
+      "description": "Free-form labels.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "Properties": {
+      "title": "Properties",
+      "description": "Free-form string-to-string map for attributes the schema does not model (for example a VPN protocol).",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "Extensions": {
+      "title": "Extensions",
+      "description": "Namespaced third-party data. Keys are reverse-domain namespaces (for example 'org.example.tool'); values may be any JSON.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+      "additionalProperties": true
+    },
+    "DocumentMeta": {
+      "title": "DocumentMeta",
+      "description": "Metadata about the document itself.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "createdAt", "updatedAt", "generator"],
+      "properties": {
+        "id": {
+          "title": "Document id",
+          "description": "Stable identifier of this document.",
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "title": "Name",
+          "description": "Human-readable document name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free-text description of the documented network.",
+          "type": "string"
+        },
+        "createdAt": {
+          "title": "Created at",
+          "description": "When the document was created.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "updatedAt": {
+          "title": "Updated at",
+          "description": "When the document was last modified.",
+          "$ref": "#/$defs/Timestamp"
+        },
+        "generator": { "$ref": "#/$defs/GeneratorInfo" },
+        "tags": {
+          "title": "Tags",
+          "description": "Free-form document labels.",
+          "$ref": "#/$defs/Tags"
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "GeneratorInfo": {
+      "title": "GeneratorInfo",
+      "description": "The software that last wrote the document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "Generator name, for example 'netstack-web'.",
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "title": "Version",
+          "description": "Generator version.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "DeviceCategory": {
+      "title": "DeviceCategory",
+      "description": "Kind of device. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        {
+          "enum": [
+            "internet",
+            "modem",
+            "ont",
+            "gateway",
+            "router",
+            "firewall",
+            "switch-l2",
+            "switch-l3",
+            "access-point",
+            "wireless-controller",
+            "server",
+            "hypervisor",
+            "nas",
+            "vm",
+            "container",
+            "pc",
+            "laptop",
+            "phone",
+            "printer",
+            "camera",
+            "iot",
+            "patch-panel",
+            "media-converter",
+            "ups",
+            "pdu",
+            "power-source",
+            "ats",
+            "cloud-service",
+            "generic"
+          ]
+        },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "Connector": {
+      "title": "Connector",
+      "description": "Physical or logical port connector type. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        {
+          "enum": [
+            "rj45",
+            "sfp",
+            "sfp+",
+            "sfp28",
+            "sfp56",
+            "qsfp+",
+            "qsfp28",
+            "qsfp56",
+            "qsfp-dd",
+            "lc",
+            "sc",
+            "st",
+            "usb-a",
+            "usb-c",
+            "rj45-console",
+            "coax-f",
+            "wireless",
+            "virtual",
+            "none"
+          ]
+        },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "PortMedium": {
+      "title": "PortMedium",
+      "description": "Medium a port is intended for. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["copper", "fiber", "dac", "wireless", "virtual", "console"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "CableMedium": {
+      "title": "CableMedium",
+      "description": "Cable medium. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["copper", "fiber-sm", "fiber-mm", "dac", "aoc", "console"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "CableCategory": {
+      "title": "CableCategory",
+      "description": "Cable grade or fiber type. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["cat5", "cat5e", "cat6", "cat6a", "cat7", "cat8", "om3", "om4", "om5", "os2"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "PoeStandard": {
+      "title": "PoeStandard",
+      "description": "Power over Ethernet standard. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        {
+          "enum": [
+            "802.3af",
+            "802.3at",
+            "802.3bt-type3",
+            "802.3bt-type4",
+            "passive-24v",
+            "passive-48v"
+          ]
+        },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "PortRole": {
+      "title": "PortRole",
+      "description": "Intended function of a port. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["wan", "lan", "uplink", "access", "mgmt", "console", "stack", "any"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "LogicalLinkKind": {
+      "title": "LogicalLinkKind",
+      "description": "Kind of logical link. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        {
+          "enum": [
+            "vpn",
+            "tunnel",
+            "lag",
+            "stack",
+            "ha",
+            "wireless",
+            "routing",
+            "vlan-trunk",
+            "custom"
+          ]
+        },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "ViewNodeDisplay": {
+      "title": "ViewNodeDisplay",
+      "description": "How a node is drawn on the canvas. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["faceplate", "compact", "icon"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "EdgeRouting": {
+      "title": "EdgeRouting",
+      "description": "Edge path style on the canvas. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["smoothstep", "straight", "bezier"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "RackWidth": {
+      "title": "RackWidth",
+      "description": "Mounting width of a device. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["19in", "10in", "desktop", "wall"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "GroupKind": {
+      "title": "GroupKind",
+      "description": "Kind of group. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["site", "building", "floor", "room", "rack", "zone", "custom"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "HostingKind": {
+      "title": "HostingKind",
+      "description": "How a virtual device is hosted. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["vm", "container", "lxc", "pod"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "PoeRole": {
+      "title": "PoeRole",
+      "description": "PoE role of a port: pse (supplies power) or pd (powered device).",
+      "type": "string",
+      "enum": ["pse", "pd"]
+    },
+    "PortGroupFace": {
+      "title": "PortGroupFace",
+      "description": "Side of the device a port group is placed on.",
+      "type": "string",
+      "enum": ["front", "rear", "left", "right", "top", "bottom"]
+    },
+    "RackFace": {
+      "title": "RackFace",
+      "description": "Front or rear of a rack-mounted device, or the face shown on the canvas.",
+      "type": "string",
+      "enum": ["front", "rear"]
+    },
+    "PortGroupNumbering": {
+      "title": "PortGroupNumbering",
+      "description": "Order in which a port group's portIds fill its grid. column-major fills each column top to bottom, then the next column (with 2 rows: odd ports on top, even below). row-major fills each row left to right, then the next row. serpentine is row-major but every second row runs right to left.",
+      "type": "string",
+      "enum": ["column-major", "row-major", "serpentine"]
+    },
+    "PortShape": {
+      "title": "PortShape",
+      "description": "Rendering hint for ports in a group.",
+      "type": "string",
+      "enum": ["rj45", "sfp", "qsfp", "round", "generic"]
+    },
+    "CatalogRef": {
+      "title": "CatalogRef",
+      "description": "Provenance: the catalog entry this device was created from. Informational only; the device stores its own resolved ports.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogId", "version"],
+      "properties": {
+        "catalogId": {
+          "title": "Catalog id",
+          "description": "Id of the catalog entry (DeviceType.catalogId).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "title": "Catalog entry version",
+          "description": "Version of the catalog entry (DeviceType.version).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "RackPlacement": {
+      "title": "RackPlacement",
+      "description": "Position of a device inside a rack group.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groupId", "uStart", "uHeight", "face"],
+      "properties": {
+        "groupId": {
+          "title": "Rack group",
+          "description": "Id of the Group (kind 'rack') holding the device.",
+          "$ref": "#/$defs/Id"
+        },
+        "uStart": {
+          "title": "Start unit",
+          "description": "Lowest rack unit occupied, counted from 1 at the bottom.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "uHeight": {
+          "title": "Height in units",
+          "description": "Number of rack units occupied.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "face": {
+          "title": "Mounting face",
+          "description": "Which rack face the device front points to.",
+          "$ref": "#/$defs/RackFace"
+        }
+      }
+    },
+    "ManagementInfo": {
+      "title": "ManagementInfo",
+      "description": "Management-plane addressing of a device.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ipv4": {
+          "title": "IPv4 address",
+          "description": "Management IPv4 address in dotted notation, without prefix length.",
+          "type": "string",
+          "format": "ipv4"
+        },
+        "ipv6": {
+          "title": "IPv6 address",
+          "description": "Management IPv6 address, without prefix length.",
+          "type": "string",
+          "format": "ipv6"
+        },
+        "url": {
+          "title": "Management URL",
+          "description": "Web UI or API URL.",
+          "type": "string",
+          "format": "uri"
+        },
+        "networkId": {
+          "title": "Management network",
+          "description": "Id of the Network the management address belongs to.",
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "FormFactor": {
+      "title": "FormFactor",
+      "description": "Physical size of a device.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rackUnits": {
+          "title": "Rack units",
+          "description": "Height in rack units.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "title": "Width",
+          "description": "Mounting width class.",
+          "$ref": "#/$defs/RackWidth"
+        }
+      }
+    },
+    "Capabilities": {
+      "title": "Capabilities",
+      "description": "Coarse device capabilities.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layer3": {
+          "title": "Layer 3",
+          "description": "Device routes between networks.",
+          "type": "boolean"
+        },
+        "managed": {
+          "title": "Managed",
+          "description": "Device is configurable (as opposed to unmanaged).",
+          "type": "boolean"
+        },
+        "poeBudgetW": {
+          "title": "PoE budget",
+          "description": "Total PoE power the device can supply, in watts.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "PoeSpec": {
+      "title": "PoeSpec",
+      "description": "Power over Ethernet capability of a port.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role"],
+      "properties": {
+        "role": {
+          "title": "Role",
+          "description": "pse supplies power; pd is powered by the peer.",
+          "$ref": "#/$defs/PoeRole"
+        },
+        "standard": {
+          "title": "Standard",
+          "description": "PoE standard.",
+          "$ref": "#/$defs/PoeStandard"
+        },
+        "budgetW": {
+          "title": "Budget",
+          "description": "Per-port power budget (pse) or draw (pd), in watts.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "VlanAssignment": {
+      "title": "VlanAssignment",
+      "description": "VLAN membership of a port.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "untaggedNetworkId": {
+          "title": "Untagged network",
+          "description": "Network carried untagged (access VLAN or native VLAN).",
+          "$ref": "#/$defs/Id"
+        },
+        "taggedNetworkIds": {
+          "title": "Tagged networks",
+          "description": "Networks carried tagged (trunk).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/Id" }
+        }
+      }
+    },
+    "TransceiverModule": {
+      "title": "TransceiverModule",
+      "description": "Pluggable module (transceiver) inserted into a port.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "title": "Module type",
+          "description": "Module description, for example '10GBASE-SR'.",
+          "type": "string",
+          "minLength": 1
+        },
+        "partNumber": {
+          "title": "Part number",
+          "description": "Module part number.",
+          "type": "string"
+        },
+        "medium": {
+          "title": "Medium",
+          "description": "Medium the module is built for.",
+          "$ref": "#/$defs/PortMedium"
+        }
+      }
+    },
+    "Port": {
+      "title": "Port",
+      "description": "A data port on a device. Port ids are unique within their device. Power ports are not part of this collection (reserved for a later format version).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "connector"],
+      "properties": {
+        "id": {
+          "title": "Port id",
+          "description": "Identifier unique within the device.",
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "title": "Name",
+          "description": "Port name as printed on the device or used by its OS, for example '1', 'SFP+1', 'eth0'.",
+          "type": "string",
+          "minLength": 1
+        },
+        "connector": {
+          "title": "Connector",
+          "description": "Connector type.",
+          "$ref": "#/$defs/Connector"
+        },
+        "label": {
+          "title": "Label",
+          "description": "Optional user label, for example the connected room.",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free-text description.",
+          "type": "string"
+        },
+        "medium": {
+          "title": "Medium",
+          "description": "Medium the port is intended for.",
+          "$ref": "#/$defs/PortMedium"
+        },
+        "speedsMbps": {
+          "title": "Supported speeds",
+          "description": "Supported link speeds in Mbps, for example [100, 1000, 2500].",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "poe": { "$ref": "#/$defs/PoeSpec" },
+        "role": {
+          "title": "Role",
+          "description": "Intended function of the port.",
+          "$ref": "#/$defs/PortRole"
+        },
+        "module": { "$ref": "#/$defs/TransceiverModule" },
+        "parentPortId": {
+          "title": "Parent port",
+          "description": "For breakout lanes: id of the physical port this lane is split from.",
+          "$ref": "#/$defs/Id"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "description": "Whether the port is administratively enabled. Absent means enabled.",
+          "type": "boolean"
+        },
+        "vlan": { "$ref": "#/$defs/VlanAssignment" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "GridOrigin": {
+      "title": "GridOrigin",
+      "description": "Top-left cell of a port group on the device face grid.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["col", "row"],
+      "properties": {
+        "col": {
+          "title": "Column",
+          "description": "Zero-based column of the group's first cell.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "row": {
+          "title": "Row",
+          "description": "Zero-based row of the group's first cell.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "PortGroup": {
+      "title": "PortGroup",
+      "description": "Faceplate placement of a list of ports on a rows-high grid. Every port belongs to exactly one group. Use layoutPortGroup() from @netstack/format to compute positions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "face", "origin", "rows", "portIds"],
+      "properties": {
+        "id": {
+          "title": "Group id",
+          "description": "Identifier unique within the device.",
+          "$ref": "#/$defs/Id"
+        },
+        "label": {
+          "title": "Label",
+          "description": "Optional label drawn near the group.",
+          "type": "string"
+        },
+        "face": {
+          "title": "Face",
+          "description": "Device side the group is on.",
+          "$ref": "#/$defs/PortGroupFace"
+        },
+        "origin": { "$ref": "#/$defs/GridOrigin" },
+        "rows": {
+          "title": "Rows",
+          "description": "Number of grid rows (1 to 8).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "numbering": {
+          "title": "Numbering",
+          "description": "How portIds fill the grid. Defaults to column-major.",
+          "$ref": "#/$defs/PortGroupNumbering",
+          "default": "column-major"
+        },
+        "gapEvery": {
+          "title": "Gap every N columns",
+          "description": "Insert a half-slot visual gap after every N columns.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "shape": {
+          "title": "Shape",
+          "description": "Rendering hint for the ports.",
+          "$ref": "#/$defs/PortShape"
+        },
+        "portIds": {
+          "title": "Port ids",
+          "description": "Ids of the device's ports in numbering order. Must not repeat.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/Id" }
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "Device": {
+      "title": "Device",
+      "description": "A node in the topology: physical equipment, a virtual machine or container, or an abstract cloud such as the Internet.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "category", "ports", "portGroups"],
+      "properties": {
+        "id": {
+          "title": "Device id",
+          "description": "Identifier unique among devices.",
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "title": "Name",
+          "description": "Display name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "title": "Category",
+          "description": "Kind of device.",
+          "$ref": "#/$defs/DeviceCategory"
+        },
+        "ports": {
+          "title": "Ports",
+          "description": "Data ports of the device. May be empty.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Port" }
+        },
+        "portGroups": {
+          "title": "Port groups",
+          "description": "Faceplate layout of the ports. May be empty only when the device has no ports.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/PortGroup" }
+        },
+        "hostname": { "title": "Hostname", "description": "Network hostname.", "type": "string" },
+        "vendor": { "title": "Vendor", "description": "Manufacturer.", "type": "string" },
+        "model": { "title": "Model", "description": "Model name.", "type": "string" },
+        "partNumber": {
+          "title": "Part number",
+          "description": "Manufacturer part number.",
+          "type": "string"
+        },
+        "catalogRef": { "$ref": "#/$defs/CatalogRef" },
+        "virtual": {
+          "title": "Virtual",
+          "description": "True for virtual machines, containers and other non-physical devices.",
+          "type": "boolean"
+        },
+        "hostId": {
+          "title": "Host device",
+          "description": "Id of the device this virtual device runs on.",
+          "$ref": "#/$defs/Id"
+        },
+        "hostingKind": {
+          "title": "Hosting kind",
+          "description": "How the device is hosted on its host.",
+          "$ref": "#/$defs/HostingKind"
+        },
+        "groupId": {
+          "title": "Group",
+          "description": "Id of the Group (site, building, room, ...) containing the device.",
+          "$ref": "#/$defs/Id"
+        },
+        "rack": { "$ref": "#/$defs/RackPlacement" },
+        "mgmt": { "$ref": "#/$defs/ManagementInfo" },
+        "serial": { "title": "Serial number", "description": "Serial number.", "type": "string" },
+        "assetTag": {
+          "title": "Asset tag",
+          "description": "Inventory asset tag.",
+          "type": "string"
+        },
+        "notes": { "title": "Notes", "description": "Free-text notes.", "type": "string" },
+        "tags": { "title": "Tags", "description": "Free-form labels.", "$ref": "#/$defs/Tags" },
+        "properties": {
+          "title": "Properties",
+          "description": "Free-form string attributes.",
+          "$ref": "#/$defs/Properties"
+        },
+        "formFactor": { "$ref": "#/$defs/FormFactor" },
+        "capabilities": { "$ref": "#/$defs/Capabilities" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "PortRef": {
+      "title": "PortRef",
+      "description": "Reference to a specific port on a specific device.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deviceId", "portId"],
+      "properties": {
+        "deviceId": {
+          "title": "Device id",
+          "description": "Id of the device.",
+          "$ref": "#/$defs/Id"
+        },
+        "portId": {
+          "title": "Port id",
+          "description": "Id of the port within that device.",
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Cable": {
+      "title": "Cable",
+      "description": "Physical properties of a cable.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["medium"],
+      "properties": {
+        "medium": {
+          "title": "Medium",
+          "description": "Cable medium.",
+          "$ref": "#/$defs/CableMedium"
+        },
+        "category": {
+          "title": "Category",
+          "description": "Cable grade or fiber type.",
+          "$ref": "#/$defs/CableCategory"
+        },
+        "lengthM": {
+          "title": "Length",
+          "description": "Length in meters.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "color": { "title": "Color", "description": "Jacket color.", "$ref": "#/$defs/Color" },
+        "label": { "title": "Label", "description": "Label on the cable.", "type": "string" }
+      }
+    },
+    "Link": {
+      "title": "Link",
+      "description": "A physical cable between two device ports. A port is the endpoint of at most one link.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "a", "b"],
+      "properties": {
+        "id": {
+          "title": "Link id",
+          "description": "Identifier unique among links.",
+          "$ref": "#/$defs/Id"
+        },
+        "a": { "title": "Endpoint A", "description": "First endpoint.", "$ref": "#/$defs/PortRef" },
+        "b": {
+          "title": "Endpoint B",
+          "description": "Second endpoint.",
+          "$ref": "#/$defs/PortRef"
+        },
+        "cable": { "$ref": "#/$defs/Cable" },
+        "negotiatedSpeedMbps": {
+          "title": "Negotiated speed",
+          "description": "Actual link speed in Mbps.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "notes": { "title": "Notes", "description": "Free-text notes.", "type": "string" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "LogicalEndpoint": {
+      "title": "LogicalEndpoint",
+      "description": "One end of a logical link: a device, optionally narrowed to a port or a software interface.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deviceId"],
+      "properties": {
+        "deviceId": {
+          "title": "Device id",
+          "description": "Id of the device.",
+          "$ref": "#/$defs/Id"
+        },
+        "portId": {
+          "title": "Port id",
+          "description": "Id of a port on that device, if the link is bound to a port.",
+          "$ref": "#/$defs/Id"
+        },
+        "interfaceName": {
+          "title": "Interface name",
+          "description": "Software interface name, for example 'wg0'.",
+          "type": "string"
+        }
+      }
+    },
+    "LogicalLink": {
+      "title": "LogicalLink",
+      "description": "A non-physical relationship between two or more devices.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "endpoints"],
+      "properties": {
+        "id": {
+          "title": "Logical link id",
+          "description": "Identifier unique among logical links.",
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "title": "Kind",
+          "description": "Kind of logical link.",
+          "$ref": "#/$defs/LogicalLinkKind"
+        },
+        "endpoints": {
+          "title": "Endpoints",
+          "description": "Participating devices (at least two).",
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/LogicalEndpoint" }
+        },
+        "label": { "title": "Label", "description": "Display label.", "type": "string" },
+        "memberLinkIds": {
+          "title": "Member links",
+          "description": "For LAG and stack: ids of the physical links that make up the logical link.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/Id" }
+        },
+        "properties": {
+          "title": "Properties",
+          "description": "Free-form attributes, for example protocol: wireguard, ipsec, openvpn, tailscale, zerotier, gre or vxlan.",
+          "$ref": "#/$defs/Properties"
+        },
+        "networkId": {
+          "title": "Network",
+          "description": "Id of the Network this link carries or belongs to.",
+          "$ref": "#/$defs/Id"
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "Group": {
+      "title": "Group",
+      "description": "A physical or organisational container such as a site, building, floor, room, rack or zone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name"],
+      "properties": {
+        "id": {
+          "title": "Group id",
+          "description": "Identifier unique among groups.",
+          "$ref": "#/$defs/Id"
+        },
+        "kind": { "title": "Kind", "description": "Kind of group.", "$ref": "#/$defs/GroupKind" },
+        "name": {
+          "title": "Name",
+          "description": "Display name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "parentId": {
+          "title": "Parent group",
+          "description": "Id of the enclosing group.",
+          "$ref": "#/$defs/Id"
+        },
+        "heightU": {
+          "title": "Height in units",
+          "description": "For racks: total number of rack units.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "address": {
+          "title": "Address",
+          "description": "Postal address or location text.",
+          "type": "string"
+        },
+        "notes": { "title": "Notes", "description": "Free-text notes.", "type": "string" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "Network": {
+      "title": "Network",
+      "description": "A VLAN and/or IP subnet.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "title": "Network id",
+          "description": "Identifier unique among networks.",
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "title": "Name",
+          "description": "Display name, for example 'mgmt'.",
+          "type": "string",
+          "minLength": 1
+        },
+        "vlanId": {
+          "title": "VLAN id",
+          "description": "802.1Q VLAN id (1 to 4094).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4094
+        },
+        "ipv4Cidr": {
+          "title": "IPv4 CIDR",
+          "description": "IPv4 subnet, for example 192.168.10.0/24.",
+          "type": "string",
+          "pattern": "^(?:\\d{1,3}\\.){3}\\d{1,3}/\\d{1,2}$"
+        },
+        "ipv6Cidr": {
+          "title": "IPv6 CIDR",
+          "description": "IPv6 subnet, for example fd00:10::/64.",
+          "type": "string",
+          "pattern": "^[0-9a-fA-F:]+/\\d{1,3}$"
+        },
+        "gatewayDeviceId": {
+          "title": "Gateway device",
+          "description": "Id of the device acting as default gateway.",
+          "$ref": "#/$defs/Id"
+        },
+        "color": {
+          "title": "Color",
+          "description": "Color used to draw the network.",
+          "$ref": "#/$defs/Color"
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free-text description.",
+          "type": "string"
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "ViewNode": {
+      "title": "ViewNode",
+      "description": "Placement of a device or group on the canvas.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "x", "y"],
+      "properties": {
+        "ref": {
+          "title": "Reference",
+          "description": "Id of the device or group drawn by this node.",
+          "$ref": "#/$defs/Id"
+        },
+        "x": { "title": "X", "description": "Canvas x coordinate in pixels.", "type": "number" },
+        "y": { "title": "Y", "description": "Canvas y coordinate in pixels.", "type": "number" },
+        "parentRef": {
+          "title": "Parent reference",
+          "description": "Id of the group or host device this node is visually nested inside in this view. The parent must also have a node in the same view. When set, x and y are relative to the parent node's top-left corner; otherwise they are absolute canvas coordinates.",
+          "$ref": "#/$defs/Id"
+        },
+        "width": {
+          "title": "Width",
+          "description": "Node width in pixels.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "title": "Height",
+          "description": "Node height in pixels.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "display": {
+          "title": "Display",
+          "description": "Rendering mode.",
+          "$ref": "#/$defs/ViewNodeDisplay"
+        },
+        "face": {
+          "title": "Face",
+          "description": "Which device face to draw.",
+          "$ref": "#/$defs/RackFace"
+        }
+      }
+    },
+    "ViewEdge": {
+      "title": "ViewEdge",
+      "description": "Presentation overrides for a link or logical link on the canvas.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref"],
+      "properties": {
+        "ref": {
+          "title": "Reference",
+          "description": "Id of the link or logical link.",
+          "$ref": "#/$defs/Id"
+        },
+        "routing": {
+          "title": "Routing",
+          "description": "Path style.",
+          "$ref": "#/$defs/EdgeRouting"
+        },
+        "color": { "title": "Color", "description": "Stroke color.", "$ref": "#/$defs/Color" }
+      }
+    },
+    "ViewLayers": {
+      "title": "ViewLayers",
+      "description": "Which layers are visible. Absent layers default to visible.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "physical": {
+          "title": "Physical",
+          "description": "Show physical links.",
+          "type": "boolean",
+          "default": true
+        },
+        "logical": {
+          "title": "Logical",
+          "description": "Show logical links.",
+          "type": "boolean",
+          "default": true
+        },
+        "hosting": {
+          "title": "Hosting",
+          "description": "Show host-to-guest relations.",
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "Viewport": {
+      "title": "Viewport",
+      "description": "Saved camera position.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "zoom"],
+      "properties": {
+        "x": { "title": "X", "description": "Pan offset x.", "type": "number" },
+        "y": { "title": "Y", "description": "Pan offset y.", "type": "number" },
+        "zoom": {
+          "title": "Zoom",
+          "description": "Zoom factor.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "View": {
+      "title": "View",
+      "description": "A canvas layout: where nodes are drawn. Contains no topology.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "nodes"],
+      "properties": {
+        "id": {
+          "title": "View id",
+          "description": "Identifier unique among views.",
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "title": "Name",
+          "description": "Display name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "nodes": {
+          "title": "Nodes",
+          "description": "Placed devices and groups.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ViewNode" }
+        },
+        "edges": {
+          "title": "Edges",
+          "description": "Per-edge presentation overrides.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ViewEdge" }
+        },
+        "layers": { "$ref": "#/$defs/ViewLayers" },
+        "viewport": { "$ref": "#/$defs/Viewport" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    }
+  }
+}

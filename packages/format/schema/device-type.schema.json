@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://netstack.example/schema/v1/device-type.schema.json",
+  "title": "DeviceType",
+  "description": "A device template (catalog entry). Instantiating it copies its ports and port groups into a Device of a netstack document. Branded entries (those with a vendor) must cite a source URL; generic entries need none.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalogId", "version", "name", "category", "ports", "portGroups"],
+  "properties": {
+    "$schema": {
+      "title": "Schema URL",
+      "description": "URL of the JSON Schema this entry conforms to.",
+      "type": "string",
+      "format": "uri"
+    },
+    "catalogId": {
+      "title": "Catalog id",
+      "description": "Stable identifier of the entry within its catalog, for example 'generic/switch-24-rj45-4-sfp+'. Copied into Device.catalogRef.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "title": "Entry version",
+      "description": "Version of this entry. Bump it whenever ports or port groups change.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "name": {
+      "title": "Name",
+      "description": "Display name shown in the palette.",
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "title": "Category",
+      "description": "Kind of device.",
+      "$ref": "netstack.schema.json#/$defs/DeviceCategory"
+    },
+    "vendor": {
+      "title": "Vendor",
+      "description": "Manufacturer. Omit for generic entries.",
+      "type": "string",
+      "minLength": 1
+    },
+    "model": { "title": "Model", "description": "Model name.", "type": "string" },
+    "partNumber": {
+      "title": "Part number",
+      "description": "Manufacturer part number.",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "description": "Free-text description.",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "description": "URL of the datasheet or product page the port data was taken from. Required when vendor is set.",
+      "type": "string",
+      "format": "uri"
+    },
+    "formFactor": { "$ref": "netstack.schema.json#/$defs/FormFactor" },
+    "capabilities": { "$ref": "netstack.schema.json#/$defs/Capabilities" },
+    "ports": {
+      "title": "Ports",
+      "description": "Data ports of the device.",
+      "type": "array",
+      "items": { "$ref": "netstack.schema.json#/$defs/Port" }
+    },
+    "portGroups": {
+      "title": "Port groups",
+      "description": "Faceplate layout of the ports.",
+      "type": "array",
+      "items": { "$ref": "netstack.schema.json#/$defs/PortGroup" }
+    },
+    "tags": {
+      "title": "Tags",
+      "description": "Free-form labels used for palette search.",
+      "$ref": "netstack.schema.json#/$defs/Tags"
+    },
+    "extensions": { "$ref": "netstack.schema.json#/$defs/Extensions" }
+  },
+  "if": { "properties": { "vendor": { "type": "string" } }, "required": ["vendor"] },
+  "then": { "properties": { "source": { "type": "string" } }, "required": ["source"] }
+}
