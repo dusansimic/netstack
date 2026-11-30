@@ -11,6 +11,7 @@ const PROMPTED = new Set([
   "generic/switch-poe",
   "generic/switch-l3",
   "generic/router",
+  "generic/firewall",
   "generic/patch-panel",
 ]);
 export const needsPlaceDialog = (catalogId: string) => PROMPTED.has(catalogId);
@@ -155,4 +156,65 @@ export async function groupOffsetFromCanvasCenter(page: Page, locators: Locator[
     dx: (left + right) / 2 - (canvas.x + canvas.width / 2),
     dy: (top + bottom) / 2 - (canvas.y + canvas.height / 2),
   };
+}
+
+export type Grp = Doc["groups"][number];
+type Pt = { x: number; y: number };
+
+/** Adds a group from the palette (double-click) and returns it (the newest group). */
+export async function addGroup(page: Page, kind: string): Promise<Grp> {
+  const before = (await getDoc(page)).groups.length;
+  await page.getByTestId(`palette-group-item-${kind}`).dblclick();
+  await expect.poll(async () => (await getDoc(page)).groups.length).toBe(before + 1);
+  const group = (await getDoc(page)).groups.at(-1);
+  if (!group) throw new Error("group missing");
+  await expect(page.getByTestId(`group-node-${group.id}`)).toBeVisible();
+  return group;
+}
+
+export const nodeOf = async (page: Page, ref: string) =>
+  (await getDoc(page)).views[0]?.nodes.find((n) => n.ref === ref);
+export const deviceById = async (page: Page, id: string) =>
+  (await getDoc(page)).devices.find((d) => d.id === id);
+export const groupById = async (page: Page, id: string) =>
+  (await getDoc(page)).groups.find((g) => g.id === id);
+
+export const box = async (locator: Locator) => {
+  const b = await locator.boundingBox();
+  if (!b) throw new Error("no bounding box");
+  return b;
+};
+
+/** Where a node is grabbed for dragging: inside its header / label, away from ports. */
+export const GRAB: Pt = { x: 14, y: 14 };
+
+/** Drags `node` (grabbed at `grab` relative to its top-left) by (dx, dy) screen pixels. */
+export async function dragNodeBy(
+  page: Page,
+  node: Locator,
+  dx: number,
+  dy: number,
+  grab: Pt = GRAB,
+) {
+  const b = await box(node);
+  const sx = b.x + grab.x;
+  const sy = b.y + grab.y;
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  await page.mouse.move(sx + dx / 2, sy + dy / 2, { steps: 6 });
+  await page.mouse.move(sx + dx, sy + dy, { steps: 10 });
+  await page.mouse.up();
+}
+
+/** Drags `node` so that its center lands on the center of `target`. */
+export async function dragNodeOnto(page: Page, node: Locator, target: Locator, grab: Pt = GRAB) {
+  const a = await box(node);
+  const b = await box(target);
+  await dragNodeBy(
+    page,
+    node,
+    b.x + b.width / 2 - (a.x + a.width / 2),
+    b.y + b.height / 2 - (a.y + a.height / 2),
+    grab,
+  );
 }

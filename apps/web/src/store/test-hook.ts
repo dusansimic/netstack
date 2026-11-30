@@ -6,13 +6,20 @@ export interface NetstackTestHook {
   getDocument(): NetstackDocument;
   getState(): {
     documentId: string;
-    selection: { deviceIds: string[]; linkIds: string[] };
+    selection: {
+      deviceIds: string[];
+      linkIds: string[];
+      logicalLinkIds: string[];
+      groupIds: string[];
+    };
     nodeCount: number;
     edgeCount: number;
     canUndo: boolean;
     canRedo: boolean;
     connectionMode: string;
     problemCodes: string[];
+    /** Codes of the problems with severity "error". */
+    errorCodes: string[];
     newLinkId: string | null;
     dirty: boolean;
     fileName: string | undefined;
@@ -42,6 +49,7 @@ export function installTestHook(): void {
         canRedo: s.canRedo(),
         connectionMode: s.ui.connectionMode,
         problemCodes: s.ui.problems.map((p) => p.code),
+        errorCodes: s.ui.problems.filter((p) => p.severity === "error").map((p) => p.code),
         newLinkId: s.ui.newLinkId,
         dirty: file.dirty,
         fileName: file.fileName,

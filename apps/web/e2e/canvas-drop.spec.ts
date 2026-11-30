@@ -109,7 +109,9 @@ test.describe("drop onto hosts and groups", () => {
     }
   });
 
-  test("dropping onto a group makes the device its child with groupId", async ({ page }) => {
+  test("dropping onto a rack group mounts the device in it (rack placement, child node)", async ({
+    page,
+  }) => {
     await page.goto("/edit/example-homelab");
     await expect(page.getByTestId("group-node-rack-a")).toBeVisible();
     const before = (await getDoc(page)).devices.length;
@@ -119,7 +121,11 @@ test.describe("drop onto hosts and groups", () => {
     await expect.poll(async () => (await getDoc(page)).devices.length).toBe(before + 1);
     const doc = await getDoc(page);
     const pc = doc.devices.at(-1);
-    expect(pc).toMatchObject({ category: "pc", groupId: "rack-a" });
+    expect(pc).toMatchObject({
+      category: "pc",
+      rack: { groupId: "rack-a", uStart: 8, uHeight: 1, face: "front" },
+    });
+    expect(pc?.groupId).toBeUndefined();
     const node = doc.views[0]?.nodes.find((n) => n.ref === pc?.id);
     expect(node?.parentRef).toBe("rack-a");
     const group = doc.views[0]?.nodes.find((n) => n.ref === "rack-a");

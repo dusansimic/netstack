@@ -11,6 +11,7 @@ import type {
 import type { Edge, Node } from "@xyflow/react";
 import { cableColor, linkSpeedMbps, strokeWidthForSpeed } from "@/canvas/cable-style";
 import { type Faceplate, faceplateFor } from "@/canvas/faceplate";
+import { LOGICAL_HANDLE, logicalStyle } from "@/canvas/logical-style";
 
 /** Pure document -> React Flow mapping. Only React Flow *types* are imported here. */
 
@@ -47,13 +48,55 @@ export type CableEdgeData = {
   label: string;
 };
 export type CableFlowEdge = Edge<CableEdgeData, "cable">;
-export type FlowEdge = CableFlowEdge;
+
+export type LogicalEdgeData = {
+  /** The logical link this edge draws (a star link has several edges). */
+  logicalLinkId: string;
+  kind: string;
+  color: string;
+  dash: string;
+  routing: EdgeRouting;
+  /** Link label, else "kind · protocol". */
+  label: string;
+};
+export type LogicalFlowEdge = Edge<LogicalEdgeData, "logical">;
+export type FlowEdge = CableFlowEdge | LogicalFlowEdge;
+
+/** The id of the document entity a flow edge stands for (physical link or logical link). */
+export const edgeEntity = (e: FlowEdge): { kind: "link" | "logical"; id: string } =>
+  e.type === "logical"
+    ? { kind: "logical", id: e.data?.logicalLinkId ?? e.id }
+    : { kind: "link", id: e.id };
+
+export type Layer = "physical" | "logical" | "hosting";
+export const LAYERS: readonly Layer[] = ["physical", "logical", "hosting"];
+
+/** Layers default to visible when the view does not say otherwise. */
+export const layerVisible = (view: Pick<View, "layers">, layer: Layer): boolean =>
+  view.layers?.[layer] !== false;
 
 /**
  * Stacking: groups (0) < cables (React Flow draws edges at 1) < devices (2). Devices cover the
  * cables that run behind them, so a cable never intercepts clicks on a device header.
  */
 export const DEVICE_Z = 2;
+/**
+ * Groups sit far below cables and devices; nested groups are one step above their parent so a
+ * nested group stays clickable. (React Flow adds 1000 to a selected node: it then lands at its
+ * depth, still not above devices, which are children or sit at DEVICE_Z.)
+ */
+export const GROUP_Z_BASE = -1000;
+
+/** Number of group view nodes above `ref` (0 for a top-level group). */
+function groupDepth(parents: ReadonlyMap<string, string | undefined>, ref: string): number {
+  let depth = 0;
+  const seen = new Set([ref]);
+  for (let p = parents.get(ref); p && !seen.has(p); p = parents.get(p)) {
+    seen.add(p);
+    depth++;
+  }
+  return depth;
+}
 
 export interface DocToNodesOptions {
   /** Render group view nodes (default true). */
@@ -125,12 +168,14 @@ export function docToNodes(
   const index = indexDocument(doc);
   const includeGroups = opts.includeGroups ?? true;
   const defaultDisplay = opts.defaultDisplay ?? "faceplate";
+  const hideHosted = !layerVisible(view, "hosting");
   const present = new Set(
     view.nodes
       .filter((n) => index.devices.has(n.ref) || (includeGroups && index.groups.has(n.ref)))
       .map((n) => n.ref),
   );
 
+  const parentOf = new Map(view.nodes.map((n) => [n.ref, n.parentRef]));
   const nodes: FlowNode[] = [];
   for (const vn of view.nodes) {
     const parentId = vn.parentRef && present.has(vn.parentRef) ? vn.parentRef : undefined;
@@ -149,7 +194,8 @@ export function docToNodes(
         zIndex: DEVICE_Z,
         position: { x: vn.x, y: vn.y },
         ...(parentId ? { parentId } : {}),
-        ...(parentId && device.hostId === parentId ? { extent: "parent" as const } : {}),
+        // Hosting layer off: guests (hosted, and drawn inside their host) disappear.
+        ...(hideHosted && parentId && device.hostId === parentId ? { hidden: true } : {}),
         ...size,
         // Known exactly from the faceplate layout: lets React Flow fit the view and cull nodes
         // before they have been measured.
@@ -171,6 +217,7 @@ export function docToNodes(
       nodes.push({
         id: group.id,
         type: "group",
+        zIndex: GROUP_Z_BASE + groupDepth(parentOf, group.id),
         position: { x: vn.x, y: vn.y },
         ...(parentId ? { parentId } : {}),
         ...size,
@@ -190,6 +237,17 @@ function cableLabel(index: DocIndex, link: NetstackDocument["links"][number]): s
   return text;
 }
 
+/** Devices hidden because the hosting layer is off (guests drawn inside their host). */
+function hiddenDevices(doc: NetstackDocument, view: View): Set<string> {
+  const out = new Set<string>();
+  if (layerVisible(view, "hosting")) return out;
+  const parents = new Map(view.nodes.map((n) => [n.ref, n.parentRef]));
+  for (const d of doc.devices) {
+    if (d.hostId && parents.get(d.id) === d.hostId) out.add(d.id);
+  }
+  return out;
+}
+
 export function docToEdges(
   doc: NetstackDocument,
   viewId?: string,
@@ -199,6 +257,8 @@ export function docToEdges(
   const index = indexDocument(doc);
   const inView = new Set(view.nodes.map((n) => n.ref));
   const viewEdges = new Map((view.edges ?? []).map((e) => [e.ref, e]));
+  const hidden = hiddenDevices(doc, view);
+  const showPhysical = layerVisible(view, "physical");
   const edges: CableFlowEdge[] = [];
   for (const link of doc.links) {
     if (!inView.has(link.a.deviceId) || !inView.has(link.b.deviceId)) continue;
@@ -216,6 +276,9 @@ export function docToEdges(
       sourceHandle: link.a.portId,
       target: link.b.deviceId,
       targetHandle: link.b.portId,
+      ...(!showPhysical || hidden.has(link.a.deviceId) || hidden.has(link.b.deviceId)
+        ? { hidden: true }
+        : {}),
       data: {
         linkId: link.id,
         cable: link.cable,
@@ -228,6 +291,70 @@ export function docToEdges(
     });
   }
   return edges;
+}
+
+/** Edge id for endpoint `i` of a logical link: the link id itself for the usual two endpoints. */
+export const logicalEdgeId = (linkId: string, i: number, endpoints: number) =>
+  endpoints <= 2 ? linkId : `${linkId}#${i}`;
+
+/**
+ * Logical links as edges between their devices (handle `__logical`). A link with more than two
+ * endpoints is drawn as a star from its first endpoint, one edge (`<id>#<i>`) per other endpoint.
+ */
+export function docToLogicalEdges(
+  doc: NetstackDocument,
+  viewId?: string,
+  opts: DocToEdgesOptions = {},
+): LogicalFlowEdge[] {
+  const view = getView(doc, viewId);
+  const index = indexDocument(doc);
+  const inView = new Set(view.nodes.map((n) => n.ref));
+  const viewEdges = new Map((view.edges ?? []).map((e) => [e.ref, e]));
+  const hidden = hiddenDevices(doc, view);
+  const showLogical = layerVisible(view, "logical");
+  const drawable = (id: string) => inView.has(id) && index.devices.has(id);
+  const edges: LogicalFlowEdge[] = [];
+  for (const link of doc.logicalLinks) {
+    const [first, ...rest] = link.endpoints;
+    if (!drawable(first.deviceId)) continue;
+    const ve = viewEdges.get(link.id);
+    const style = logicalStyle(link.kind);
+    const protocol = link.properties?.protocol;
+    const label =
+      link.label ?? (typeof protocol === "string" ? `${link.kind} · ${protocol}` : link.kind);
+    rest.forEach((end, i) => {
+      if (!drawable(end.deviceId)) return;
+      edges.push({
+        id: logicalEdgeId(link.id, i + 1, link.endpoints.length),
+        type: "logical",
+        source: first.deviceId,
+        sourceHandle: LOGICAL_HANDLE,
+        target: end.deviceId,
+        targetHandle: LOGICAL_HANDLE,
+        ...(!showLogical || hidden.has(first.deviceId) || hidden.has(end.deviceId)
+          ? { hidden: true }
+          : {}),
+        data: {
+          logicalLinkId: link.id,
+          kind: link.kind,
+          color: ve?.color ?? style.color,
+          dash: style.dash,
+          routing: ve?.routing ?? opts.defaultRouting ?? "bezier",
+          label,
+        },
+      });
+    });
+  }
+  return edges;
+}
+
+/** Cables then logical links (drawn above the cables). */
+export function docToFlowEdges(
+  doc: NetstackDocument,
+  viewId?: string,
+  opts: DocToEdgesOptions = {},
+): FlowEdge[] {
+  return [...docToEdges(doc, viewId, opts), ...docToLogicalEdges(doc, viewId, opts)];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -255,6 +382,8 @@ function sameNode(prev: FlowNode, next: FlowNode): boolean {
     prev.type !== next.type ||
     prev.parentId !== next.parentId ||
     prev.extent !== next.extent ||
+    prev.zIndex !== next.zIndex ||
+    !!prev.hidden !== !!next.hidden ||
     prev.position.x !== next.position.x ||
     prev.position.y !== next.position.y ||
     prev.width !== next.width ||
@@ -295,26 +424,51 @@ export function mergeNodes(prev: readonly FlowNode[], next: readonly FlowNode[])
   });
 }
 
+function sameEdgeData(a: FlowEdge, b: FlowEdge): boolean {
+  if (a.type === "cable" && b.type === "cable") {
+    const x = a.data;
+    const y = b.data;
+    return (
+      !!x &&
+      !!y &&
+      x.cable === y.cable &&
+      x.color === y.color &&
+      x.width === y.width &&
+      x.routing === y.routing &&
+      x.label === y.label
+    );
+  }
+  if (a.type === "logical" && b.type === "logical") {
+    const x = a.data;
+    const y = b.data;
+    return (
+      !!x &&
+      !!y &&
+      x.logicalLinkId === y.logicalLinkId &&
+      x.kind === y.kind &&
+      x.color === y.color &&
+      x.dash === y.dash &&
+      x.routing === y.routing &&
+      x.label === y.label
+    );
+  }
+  return false;
+}
+
 export function mergeEdges(prev: readonly FlowEdge[], next: readonly FlowEdge[]): FlowEdge[] {
   const byId = new Map(prev.map((e) => [e.id, e]));
   return next.map((e) => {
     const old = byId.get(e.id);
     if (!old) return e;
-    const a = old.data;
-    const b = e.data;
     const same =
+      old.type === e.type &&
       old.source === e.source &&
       old.target === e.target &&
       old.sourceHandle === e.sourceHandle &&
       old.targetHandle === e.targetHandle &&
-      !!a &&
-      !!b &&
-      a.cable === b.cable &&
-      a.color === b.color &&
-      a.width === b.width &&
-      a.routing === b.routing &&
-      a.label === b.label;
+      !!old.hidden === !!e.hidden &&
+      sameEdgeData(old, e);
     if (same) return old;
-    return { ...e, ...(old.selected !== undefined ? { selected: old.selected } : {}) };
+    return { ...e, ...(old.selected !== undefined ? { selected: old.selected } : {}) } as FlowEdge;
   });
 }

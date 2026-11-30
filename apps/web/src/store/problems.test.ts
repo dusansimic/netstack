@@ -59,6 +59,8 @@ describe("selectionForProblem", () => {
   const doc = {
     devices: [{ id: "d1" }, { id: "d2" }],
     links: [{ id: "l1" }],
+    logicalLinks: [{ id: "ll1" }],
+    groups: [{ id: "g1" }],
   } as unknown as Parameters<typeof selectionForProblem>[0];
   it("keeps device and link ids only, without duplicates", () => {
     expect(
@@ -66,8 +68,31 @@ describe("selectionForProblem", () => {
     ).toEqual({
       deviceIds: ["d1", "d2"],
       linkIds: ["l1"],
+      logicalLinkIds: [],
+      groupIds: [],
     });
-    expect(selectionForProblem(doc, { entityIds: [] })).toEqual({ deviceIds: [], linkIds: [] });
+    expect(selectionForProblem(doc, { entityIds: [] })).toEqual({
+      deviceIds: [],
+      linkIds: [],
+      logicalLinkIds: [],
+      groupIds: [],
+    });
+  });
+  it("resolves logical link ids", () => {
+    expect(selectionForProblem(doc, { entityIds: ["ll1", "d1"] })).toEqual({
+      deviceIds: ["d1"],
+      linkIds: [],
+      logicalLinkIds: ["ll1"],
+      groupIds: [],
+    });
+  });
+  it("resolves group ids (a rack named in a problem)", () => {
+    expect(selectionForProblem(doc, { entityIds: ["g1", "d2"] })).toEqual({
+      deviceIds: ["d2"],
+      linkIds: [],
+      logicalLinkIds: [],
+      groupIds: ["g1"],
+    });
   });
 });
 

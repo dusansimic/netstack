@@ -13,13 +13,17 @@ export function FocusController() {
     const req = editorStore.getState().ui.focusRequest;
     if (!req) return;
     const { doc } = editorStore.getState();
-    const ids = new Set(req.deviceIds);
+    const ids = new Set([...req.deviceIds, ...req.groupIds]);
     for (const id of req.linkIds) {
       const link = doc.links.find((l) => l.id === id);
       if (link) {
         ids.add(link.a.deviceId);
         ids.add(link.b.deviceId);
       }
+    }
+    for (const id of req.logicalLinkIds) {
+      const link = doc.logicalLinks.find((l) => l.id === id);
+      for (const e of link?.endpoints ?? []) ids.add(e.deviceId);
     }
     if (ids.size === 0) return;
     void fitView({ nodes: [...ids].map((id) => ({ id })), padding: 0.4, maxZoom: 1, duration: 0 });
