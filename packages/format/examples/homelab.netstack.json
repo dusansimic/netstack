@@ -1,6 +1,6 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/netstack.schema.json",
-  "formatVersion": "1.0.0",
+  "formatVersion": "1.1.0",
   "document": {
     "id": "example-homelab",
     "name": "Homelab",
@@ -1430,7 +1430,62 @@
       "vlanId": 10,
       "ipv4Cidr": "192.168.10.0/24",
       "gatewayDeviceId": "gw",
-      "color": "#ef4444"
+      "color": "#ef4444",
+      "addresses": [
+        {
+          "id": "ip-mgmt-gw",
+          "address": "192.168.10.1",
+          "deviceId": "gw",
+          "portId": "lan1",
+          "dnsName": "gw.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-mgmt-core",
+          "address": "192.168.10.2",
+          "deviceId": "core-sw",
+          "dnsName": "core-sw.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-mgmt-poe",
+          "address": "192.168.10.3",
+          "deviceId": "poe-sw",
+          "dnsName": "poe-sw.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-mgmt-ap1",
+          "address": "192.168.10.4",
+          "deviceId": "ap1",
+          "portId": "eth1",
+          "dnsName": "ap-hallway.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-mgmt-ap2",
+          "address": "192.168.10.5",
+          "deviceId": "ap2",
+          "portId": "eth1",
+          "dnsName": "ap-office.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-mgmt-pve01",
+          "address": "192.168.10.10",
+          "deviceId": "pve01",
+          "portId": "sfp1",
+          "dnsName": "pve01.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-mgmt-nas",
+          "address": "192.168.10.11",
+          "deviceId": "nas",
+          "dnsName": "nas.home.arpa",
+          "status": "active"
+        }
+      ]
     },
     {
       "id": "net-lan",
@@ -1438,7 +1493,32 @@
       "vlanId": 20,
       "ipv4Cidr": "192.168.20.0/24",
       "gatewayDeviceId": "gw",
-      "color": "#3b82f6"
+      "color": "#3b82f6",
+      "addresses": [
+        {
+          "id": "ip-lan-gw",
+          "address": "192.168.20.1",
+          "deviceId": "gw",
+          "portId": "lan1",
+          "dnsName": "gw.lan.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-lan-printer",
+          "address": "192.168.20.50",
+          "status": "reserved",
+          "description": "Reserved for the office printer"
+        }
+      ],
+      "ranges": [
+        {
+          "id": "rng-lan-dhcp",
+          "start": "192.168.20.100",
+          "end": "192.168.20.199",
+          "purpose": "dhcp",
+          "description": "DHCP pool for laptops and phones"
+        }
+      ]
     },
     {
       "id": "net-iot",
@@ -1446,7 +1526,26 @@
       "vlanId": 30,
       "ipv4Cidr": "192.168.30.0/24",
       "gatewayDeviceId": "gw",
-      "color": "#f59e0b"
+      "color": "#f59e0b",
+      "addresses": [
+        {
+          "id": "ip-iot-gw",
+          "address": "192.168.30.1",
+          "deviceId": "gw",
+          "portId": "lan1",
+          "dnsName": "gw.iot.home.arpa",
+          "status": "active"
+        }
+      ],
+      "ranges": [
+        {
+          "id": "rng-iot-dhcp",
+          "start": "192.168.30.100",
+          "end": "192.168.30.250",
+          "purpose": "dhcp",
+          "description": "DHCP pool for IoT devices"
+        }
+      ]
     },
     {
       "id": "net-lab",
@@ -1454,7 +1553,61 @@
       "vlanId": 40,
       "ipv4Cidr": "192.168.40.0/24",
       "gatewayDeviceId": "gw",
-      "color": "#10b981"
+      "color": "#10b981",
+      "addresses": [
+        {
+          "id": "ip-lab-gw",
+          "address": "192.168.40.1",
+          "deviceId": "gw",
+          "portId": "lan1",
+          "dnsName": "gw.lab.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-lab-ha",
+          "address": "192.168.40.20",
+          "deviceId": "vm-ha",
+          "dnsName": "ha.lab.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-lab-gitea",
+          "address": "192.168.40.21",
+          "deviceId": "vm-gitea",
+          "dnsName": "git.lab.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-lab-dns",
+          "address": "192.168.40.22",
+          "deviceId": "vm-dns",
+          "dnsName": "dns.lab.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-lab-grafana",
+          "address": "192.168.40.23",
+          "deviceId": "ct-grafana",
+          "dnsName": "grafana.lab.home.arpa",
+          "status": "active"
+        },
+        {
+          "id": "ip-lab-traefik",
+          "address": "192.168.40.24",
+          "deviceId": "ct-traefik",
+          "dnsName": "traefik.lab.home.arpa",
+          "status": "active"
+        }
+      ],
+      "ranges": [
+        {
+          "id": "rng-lab-reserved",
+          "start": "192.168.40.200",
+          "end": "192.168.40.254",
+          "purpose": "reserved",
+          "description": "Kept free for future guests"
+        }
+      ]
     }
   ],
   "views": [

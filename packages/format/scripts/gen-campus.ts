@@ -774,6 +774,30 @@ place("nas-1", 340, 40, { parentRef: "b1-srv", display: "compact" });
   }
 });
 
+// IPAM ----------------------------------------------------------------------------------------
+// One documented address per switch (its management address), plus DHCP pools for the user VLANs.
+const mgmtNet = nets.find((n) => n.id === "net-mgmt");
+if (mgmtNet) {
+  mgmtNet.addresses = [...devices.values()]
+    .filter(
+      (d) => d.category.startsWith("switch") && d.mgmt?.networkId === "net-mgmt" && d.mgmt.ipv4,
+    )
+    .map((d) => ({
+      id: `ip-${d.id}`,
+      address: d.mgmt?.ipv4 as string,
+      deviceId: d.id,
+      dnsName: `${d.id}.campus.example`,
+      status: "active",
+    }));
+}
+const dhcp = (netId: string, start: string, end: string, description: string) => {
+  const n = nets.find((x) => x.id === netId);
+  if (n) n.ranges = [{ id: `rng-${netId}-dhcp`, start, end, purpose: "dhcp", description }];
+};
+dhcp("net-staff", "10.10.8.1", "10.10.15.254", "DHCP pool for staff PCs and phones");
+dhcp("net-guest", "10.20.1.1", "10.20.15.254", "DHCP pool for guest Wi-Fi");
+dhcp("net-iot", "10.30.2.1", "10.30.3.254", "DHCP pool for IoT devices");
+
 // Assemble ------------------------------------------------------------------------------------
 doc.devices = [...devices.values()];
 doc.links = links;

@@ -212,6 +212,27 @@ export type GroupKind =
   | ("site" | "building" | "floor" | "room" | "rack" | "zone" | "custom")
   | `x-${string}`;
 /**
+ * A single IPv4 (dotted quad) or IPv6 address, without prefix length. The pattern is a coarse shape check; exact parsing is done by the semantic validator.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "IpAddressText".
+ */
+export type IpAddressText = string;
+/**
+ * Lifecycle state of a documented IP address. Custom values use the 'x-' prefix.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "IpAddressStatus".
+ */
+export type IpAddressStatus = ("active" | "reserved" | "dhcp" | "deprecated") | `x-${string}`;
+/**
+ * What an address range is used for. Custom values use the 'x-' prefix.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "IpRangePurpose".
+ */
+export type IpRangePurpose = ("dhcp" | "static" | "reserved") | `x-${string}`;
+/**
  * How a node is drawn on the canvas. Custom values use the 'x-' prefix.
  *
  * This interface was referenced by `NetstackDocument`'s JSON-Schema
@@ -748,6 +769,53 @@ export interface Network {
   ipv6Cidr?: string;
   gatewayDeviceId?: Id;
   color?: Color;
+  /**
+   * Free-text description.
+   */
+  description?: string;
+  /**
+   * IP addresses documented in this network (IPAM). Added in format 1.1.
+   */
+  addresses?: IpAddress[];
+  /**
+   * Address ranges of this network, for example DHCP pools or reserved blocks (IPAM). Added in format 1.1.
+   */
+  ranges?: IpRange[];
+  extensions?: Extensions;
+}
+/**
+ * An IP address documented in a network (IPAM), optionally assigned to a device and port.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "IpAddress".
+ */
+export interface IpAddress {
+  id: Id;
+  address: IpAddressText;
+  deviceId?: Id;
+  portId?: Id;
+  /**
+   * DNS name that resolves to this address.
+   */
+  dnsName?: string;
+  status?: IpAddressStatus;
+  /**
+   * Free-text description.
+   */
+  description?: string;
+  extensions?: Extensions;
+}
+/**
+ * A contiguous range of addresses inside a network, both ends inclusive.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "IpRange".
+ */
+export interface IpRange {
+  id: Id;
+  start: IpAddressText;
+  end: IpAddressText;
+  purpose: IpRangePurpose;
   /**
    * Free-text description.
    */

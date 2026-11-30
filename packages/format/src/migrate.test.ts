@@ -11,9 +11,18 @@ const step09: MigrationStep = {
 };
 
 describe("migrate", () => {
-  it("has no built-in steps for 1.0.x", () => {
-    expect(MIGRATIONS).toEqual([]);
-    const doc = { formatVersion: "1.0.0", devices: [] };
+  it("upgrades 1.0.x documents to 1.1.0 (IPAM) without touching content", () => {
+    expect(MIGRATIONS.map((s) => `${s.from} -> ${s.to}`)).toEqual(["1.0 -> 1.1.0"]);
+    const doc = { formatVersion: "1.0.3", devices: [] };
+    expect(migrate(doc)).toEqual({
+      doc: { formatVersion: "1.1.0", devices: [] },
+      applied: ["1.0.3 -> 1.1.0"],
+    });
+    expect(doc.formatVersion).toBe("1.0.3");
+  });
+
+  it("leaves 1.1.x documents alone", () => {
+    const doc = { formatVersion: "1.1.0", devices: [] };
     expect(migrate(doc)).toEqual({ doc, applied: [] });
   });
 

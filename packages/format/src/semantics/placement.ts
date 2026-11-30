@@ -1,6 +1,6 @@
 import type { Device } from "../generated/types";
+import { ipInCidr, normalizeIp } from "../ip";
 import type { Problem } from "../problems";
-import { ipv4InCidr } from "./cidr";
 import type { Ctx } from "./context";
 import { problem } from "./rules";
 
@@ -55,13 +55,14 @@ export function rackProblems(ctx: Ctx): Problem[] {
 /** SEM106: duplicate management addresses and addresses outside their network. */
 export function mgmtProblems(ctx: Ctx): Problem[] {
   const out: Problem[] = [];
-  // IPv6 limitation: addresses are compared as lowercase text, so "2001:db8::1" and
-  // "2001:0db8:0:0:0:0:0:1" are not recognised as the same address.
+  // Addresses are compared in canonical form ("2001:db8::1" equals "2001:0DB8:0:0:0:0:0:1");
+  // text that does not parse falls back to its trimmed lowercase form.
   const dup = (field: "ipv4" | "ipv6", label: string) => {
     const users = new Map<string, { index: number; device: Device }[]>();
     ctx.doc.devices.forEach((device, index) => {
-      const v = device.mgmt?.[field]?.trim().toLowerCase();
-      if (!v) return;
+      const raw = device.mgmt?.[field]?.trim();
+      if (!raw) return;
+      const v = normalizeIp(raw) ?? raw.toLowerCase();
       const list = users.get(v) ?? [];
       list.push({ index, device });
       users.set(v, list);
@@ -88,7 +89,7 @@ export function mgmtProblems(ctx: Ctx): Problem[] {
     if (!ip || !netId) return;
     const net = ctx.networks.get(netId);
     if (!net?.ipv4Cidr) return;
-    if (ipv4InCidr(ip, net.ipv4Cidr) === false) {
+    if (ipInCidr(ip, net.ipv4Cidr) === false) {
       out.push(
         problem(
           "SEM106",

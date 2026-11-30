@@ -10,4 +10,4 @@ export const SCHEMA_URL = `${SCHEMA_BASE_URL}/netstack.schema.json`;
 export const DEVICE_TYPE_SCHEMA_URL = `${SCHEMA_BASE_URL}/device-type.schema.json`;
 
 /** Format version written by this library. */
-export const FORMAT_VERSION = "1.0.0";
+export const FORMAT_VERSION = "1.1.0";

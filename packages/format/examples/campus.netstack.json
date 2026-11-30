@@ -1,6 +1,6 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/netstack.schema.json",
-  "formatVersion": "1.0.0",
+  "formatVersion": "1.1.0",
   "document": {
     "id": "example-campus",
     "name": "Campus",
@@ -54997,7 +54997,282 @@
       "vlanId": 10,
       "ipv4Cidr": "10.0.0.0/22",
       "gatewayDeviceId": "core-1",
-      "color": "#ef4444"
+      "color": "#ef4444",
+      "addresses": [
+        {
+          "id": "ip-core-1",
+          "address": "10.0.0.14",
+          "deviceId": "core-1",
+          "dnsName": "core-1.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-core-2",
+          "address": "10.0.0.15",
+          "deviceId": "core-2",
+          "dnsName": "core-2.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-srv",
+          "address": "10.0.0.16",
+          "deviceId": "b1-acc-srv",
+          "dnsName": "b1-acc-srv.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-dist-a",
+          "address": "10.0.0.24",
+          "deviceId": "b1-dist-a",
+          "dnsName": "b1-dist-a.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-dist-b",
+          "address": "10.0.0.25",
+          "deviceId": "b1-dist-b",
+          "dnsName": "b1-dist-b.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-01",
+          "address": "10.0.0.26",
+          "deviceId": "b1-acc-01",
+          "dnsName": "b1-acc-01.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-02",
+          "address": "10.0.0.27",
+          "deviceId": "b1-acc-02",
+          "dnsName": "b1-acc-02.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-03",
+          "address": "10.0.0.28",
+          "deviceId": "b1-acc-03",
+          "dnsName": "b1-acc-03.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-04",
+          "address": "10.0.0.29",
+          "deviceId": "b1-acc-04",
+          "dnsName": "b1-acc-04.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-05",
+          "address": "10.0.0.30",
+          "deviceId": "b1-acc-05",
+          "dnsName": "b1-acc-05.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-06",
+          "address": "10.0.0.31",
+          "deviceId": "b1-acc-06",
+          "dnsName": "b1-acc-06.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-07",
+          "address": "10.0.0.32",
+          "deviceId": "b1-acc-07",
+          "dnsName": "b1-acc-07.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-08",
+          "address": "10.0.0.33",
+          "deviceId": "b1-acc-08",
+          "dnsName": "b1-acc-08.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-09",
+          "address": "10.0.0.34",
+          "deviceId": "b1-acc-09",
+          "dnsName": "b1-acc-09.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b1-acc-10",
+          "address": "10.0.0.35",
+          "deviceId": "b1-acc-10",
+          "dnsName": "b1-acc-10.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-dist-a",
+          "address": "10.0.0.56",
+          "deviceId": "b2-dist-a",
+          "dnsName": "b2-dist-a.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-dist-b",
+          "address": "10.0.0.57",
+          "deviceId": "b2-dist-b",
+          "dnsName": "b2-dist-b.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-01",
+          "address": "10.0.0.58",
+          "deviceId": "b2-acc-01",
+          "dnsName": "b2-acc-01.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-02",
+          "address": "10.0.0.59",
+          "deviceId": "b2-acc-02",
+          "dnsName": "b2-acc-02.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-03",
+          "address": "10.0.0.60",
+          "deviceId": "b2-acc-03",
+          "dnsName": "b2-acc-03.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-04",
+          "address": "10.0.0.61",
+          "deviceId": "b2-acc-04",
+          "dnsName": "b2-acc-04.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-05",
+          "address": "10.0.0.62",
+          "deviceId": "b2-acc-05",
+          "dnsName": "b2-acc-05.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-06",
+          "address": "10.0.0.63",
+          "deviceId": "b2-acc-06",
+          "dnsName": "b2-acc-06.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-07",
+          "address": "10.0.0.64",
+          "deviceId": "b2-acc-07",
+          "dnsName": "b2-acc-07.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-08",
+          "address": "10.0.0.65",
+          "deviceId": "b2-acc-08",
+          "dnsName": "b2-acc-08.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-09",
+          "address": "10.0.0.66",
+          "deviceId": "b2-acc-09",
+          "dnsName": "b2-acc-09.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b2-acc-10",
+          "address": "10.0.0.67",
+          "deviceId": "b2-acc-10",
+          "dnsName": "b2-acc-10.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-dist-a",
+          "address": "10.0.0.88",
+          "deviceId": "b3-dist-a",
+          "dnsName": "b3-dist-a.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-dist-b",
+          "address": "10.0.0.89",
+          "deviceId": "b3-dist-b",
+          "dnsName": "b3-dist-b.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-01",
+          "address": "10.0.0.90",
+          "deviceId": "b3-acc-01",
+          "dnsName": "b3-acc-01.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-02",
+          "address": "10.0.0.91",
+          "deviceId": "b3-acc-02",
+          "dnsName": "b3-acc-02.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-03",
+          "address": "10.0.0.92",
+          "deviceId": "b3-acc-03",
+          "dnsName": "b3-acc-03.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-04",
+          "address": "10.0.0.93",
+          "deviceId": "b3-acc-04",
+          "dnsName": "b3-acc-04.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-05",
+          "address": "10.0.0.94",
+          "deviceId": "b3-acc-05",
+          "dnsName": "b3-acc-05.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-06",
+          "address": "10.0.0.95",
+          "deviceId": "b3-acc-06",
+          "dnsName": "b3-acc-06.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-07",
+          "address": "10.0.0.96",
+          "deviceId": "b3-acc-07",
+          "dnsName": "b3-acc-07.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-08",
+          "address": "10.0.0.97",
+          "deviceId": "b3-acc-08",
+          "dnsName": "b3-acc-08.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-09",
+          "address": "10.0.0.98",
+          "deviceId": "b3-acc-09",
+          "dnsName": "b3-acc-09.campus.example",
+          "status": "active"
+        },
+        {
+          "id": "ip-b3-acc-10",
+          "address": "10.0.0.99",
+          "deviceId": "b3-acc-10",
+          "dnsName": "b3-acc-10.campus.example",
+          "status": "active"
+        }
+      ]
     },
     {
       "id": "net-staff",
@@ -55005,7 +55280,16 @@
       "vlanId": 20,
       "ipv4Cidr": "10.10.0.0/20",
       "gatewayDeviceId": "core-1",
-      "color": "#3b82f6"
+      "color": "#3b82f6",
+      "ranges": [
+        {
+          "id": "rng-net-staff-dhcp",
+          "start": "10.10.8.1",
+          "end": "10.10.15.254",
+          "purpose": "dhcp",
+          "description": "DHCP pool for staff PCs and phones"
+        }
+      ]
     },
     {
       "id": "net-guest",
@@ -55013,7 +55297,16 @@
       "vlanId": 30,
       "ipv4Cidr": "10.20.0.0/20",
       "gatewayDeviceId": "core-1",
-      "color": "#a855f7"
+      "color": "#a855f7",
+      "ranges": [
+        {
+          "id": "rng-net-guest-dhcp",
+          "start": "10.20.1.1",
+          "end": "10.20.15.254",
+          "purpose": "dhcp",
+          "description": "DHCP pool for guest Wi-Fi"
+        }
+      ]
     },
     {
       "id": "net-iot",
@@ -55021,7 +55314,16 @@
       "vlanId": 40,
       "ipv4Cidr": "10.30.0.0/22",
       "gatewayDeviceId": "core-1",
-      "color": "#f59e0b"
+      "color": "#f59e0b",
+      "ranges": [
+        {
+          "id": "rng-net-iot-dhcp",
+          "start": "10.30.2.1",
+          "end": "10.30.3.254",
+          "purpose": "dhcp",
+          "description": "DHCP pool for IoT devices"
+        }
+      ]
     },
     {
       "id": "net-cameras",

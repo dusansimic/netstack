@@ -3,13 +3,18 @@ import { expect, test } from "@playwright/test";
 test("/format renders the documentation", async ({ page }) => {
   await page.goto("/format");
   await expect(page.getByRole("heading", { level: 1, name: "File format" })).toBeVisible();
-  await expect(page.getByTestId("format-version")).toHaveText("1.0.0");
+  await expect(page.getByTestId("format-version")).toHaveText("1.1.0");
   for (const name of ["Device", "Port", "Link"]) {
     const def = page.getByTestId(`format-def-${name}`);
     await expect(def).toBeVisible();
     expect(await def.locator("tbody tr").count()).toBeGreaterThan(2);
   }
   await expect(page.getByTestId("format-def-DeviceType")).toBeVisible();
+  for (const name of ["IpAddress", "IpRange"]) {
+    await expect(page.getByTestId(`format-def-${name}`)).toBeVisible();
+  }
+  await expect(page.getByTestId("format-rules")).toContainText("SEM109");
+  await expect(page.getByTestId("format-rules")).toContainText("SEM110");
   await expect(page.getByTestId("format-rules").locator("tbody tr").first()).toContainText(
     "SEM001",
   );
