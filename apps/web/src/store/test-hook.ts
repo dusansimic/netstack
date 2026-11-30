@@ -1,0 +1,40 @@
+import type { NetstackDocument } from "@netstack/format";
+import { editorStore } from "./index";
+
+export interface NetstackTestHook {
+  getDocument(): NetstackDocument;
+  getState(): {
+    documentId: string;
+    selection: { deviceIds: string[]; linkIds: string[] };
+    nodeCount: number;
+    edgeCount: number;
+    canUndo: boolean;
+    canRedo: boolean;
+    connectionMode: string;
+  };
+}
+
+declare global {
+  interface Window {
+    __netstack?: NetstackTestHook;
+  }
+}
+
+/** Read-only view of the editor for e2e tests (no secrets, always on). */
+export function installTestHook(): void {
+  window.__netstack = {
+    getDocument: () => editorStore.getState().doc,
+    getState: () => {
+      const s = editorStore.getState();
+      return {
+        documentId: s.doc.document.id,
+        selection: s.ui.selection,
+        nodeCount: s.flow.nodes.length,
+        edgeCount: s.flow.edges.length,
+        canUndo: s.canUndo(),
+        canRedo: s.canRedo(),
+        connectionMode: s.ui.connectionMode,
+      };
+    },
+  };
+}
