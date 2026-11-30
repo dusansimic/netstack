@@ -1,4 +1,5 @@
 import { instantiateTemplate } from "@netstack/catalog/instantiate";
+import { resolvePortSets } from "@netstack/catalog/port-sets";
 import type {
   Cable,
   Device,
@@ -14,7 +15,7 @@ import type { EdgeChangeset, NodeChangeset } from "@xyflow/react";
 import { produce } from "immer";
 import { temporal } from "zundo";
 import { createStore, type StoreApi } from "zustand/vanilla";
-import type { AddDeviceOptions, ConnectResult } from "./doc-ops";
+import type { AddDeviceOptions, ConnectResult, ResizePortsResult } from "./doc-ops";
 import * as ops from "./doc-ops";
 import {
   docToEdges,
@@ -43,6 +44,11 @@ export interface HoverPort {
 export interface FocusRequest extends Selection {
   nonce: number;
 }
+/** A pending device placement: the port-count dialog is shown before the device is added. */
+export interface PendingPlacement {
+  catalogId: string;
+  at: { kind: "point"; x: number; y: number } | { kind: "center" };
+}
 export interface UiState {
   selection: Selection;
   /** Semantic validation result for the current document. */
@@ -54,6 +60,10 @@ export interface UiState {
   connectionMode: "physical";
   panels: { palette: boolean; inspector: boolean; problems: boolean };
   hoverPort: HoverPort | null;
+  /** Placement waiting for the user to choose port counts (null: none). */
+  placement: PendingPlacement | null;
+  /** Last chosen port counts per catalog id and port set id, used as dialog defaults. */
+  lastPortCounts: Record<string, Record<string, number>>;
 }
 export interface FlowState {
   nodes: FlowNode[];
@@ -64,12 +74,21 @@ export interface EditorActions {
   // --- doc slice (history tracked) ---
   /** Replaces the document, clears history and rebuilds the flow. */
   loadDocument: (doc: NetstackDocument) => void;
-  /** Instantiates `template` (fresh ids, "switch-1" naming) and adds it; returns the device id. */
+  /**
+   * Instantiates `template` (fresh ids, "switch-1" naming) and adds it; returns the device id.
+   * `portCounts` maps port set ids to counts (see `instantiateTemplate`).
+   */
   addDevice: (
     template: DeviceType,
     position: { x: number; y: number },
     opts?: AddDeviceOptions,
+    portCounts?: Record<string, number>,
   ) => string;
+  /**
+   * Resizes an adjustable port set of a device to `count` (clamped to the set's range) as one
+   * history entry. Fails without changes when ports to remove are linked ("ports-in-use").
+   */
+  resizePortSet: (deviceId: string, setId: string, count: number) => ResizePortsResult;
   updateDevice: (id: string, patch: Partial<Omit<Device, "id">>) => void;
   /** Cascades: hosted devices, links, logical-link endpoints, view nodes/edges. */
   removeDevices: (ids: readonly string[]) => void;
@@ -119,6 +138,11 @@ export interface EditorActions {
   setNewLink: (id: string | null) => void;
   setHoverPort: (hover: HoverPort | null) => void;
   setPanel: (panel: keyof UiState["panels"], open: boolean) => void;
+  /** Asks the UI to collect port counts for placing `catalogId`. Not in history. */
+  requestPlacement: (placement: PendingPlacement) => void;
+  cancelPlacement: () => void;
+  /** Remembers the port counts chosen for a catalog id. Not in history. */
+  rememberPortCounts: (catalogId: string, counts: Record<string, number>) => void;
 }
 
 export interface EditorState extends EditorActions {
@@ -209,6 +233,8 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             connectionMode: "physical",
             panels: { palette: true, inspector: true, problems: true },
             hoverPort: null,
+            placement: null,
+            lastPortCounts: {},
           },
 
           loadDocument: (doc) => {
@@ -224,6 +250,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                 focusRequest: null,
                 newLinkId: null,
                 hoverPort: null,
+                placement: null,
               },
             }));
             get().syncFlowFromDoc();
@@ -231,13 +258,31 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             t.resume();
           },
 
-          addDevice: (template, position, opts) => {
+          addDevice: (template, position, opts, portCounts) => {
             const device = instantiateTemplate(template, {
               existingNames: get().doc.devices.map((d) => d.name),
               newId,
+              ...(portCounts ? { portCounts } : {}),
             });
             commit((d) => ops.addDevice(d, device, position, opts));
             return device.id;
+          },
+
+          resizePortSet: (deviceId, setId, count) => {
+            const device = get().doc.devices.find((d) => d.id === deviceId);
+            const set = device ? resolvePortSets(device).find((x) => x.id === setId) : undefined;
+            if (!set) return { ok: false, error: "unknown-group" };
+            const target = Math.min(set.max, Math.max(set.min, Math.floor(count)));
+            const resizes = set.groups.map(({ deviceGroupId, ...g }) => ({
+              ...g,
+              groupId: deviceGroupId,
+              count: target,
+            }));
+            let result: ResizePortsResult = { ok: false, error: "unknown-device" };
+            commit((d) => {
+              result = ops.resizePorts(d, deviceId, resizes, newId);
+            });
+            return result;
           },
 
           updateDevice: (id, patch) => {
@@ -449,6 +494,20 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           setPanel: (panel, open) => {
             set((s) => ({ ui: { ...s.ui, panels: { ...s.ui.panels, [panel]: open } } }));
+          },
+          requestPlacement: (placement) => {
+            set((s) => ({ ui: { ...s.ui, placement } }));
+          },
+          cancelPlacement: () => {
+            set((s) => ({ ui: { ...s.ui, placement: null } }));
+          },
+          rememberPortCounts: (catalogId, counts) => {
+            set((s) => ({
+              ui: {
+                ...s.ui,
+                lastPortCounts: { ...s.ui.lastPortCounts, [catalogId]: { ...counts } },
+              },
+            }));
           },
         };
       },

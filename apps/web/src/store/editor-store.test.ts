@@ -1,6 +1,8 @@
 import { genericTemplates, getTemplate, instantiateTemplate } from "@netstack/catalog";
+import { resolvePortSets } from "@netstack/catalog/port-sets";
 import {
   createDocument,
+  type Device,
   type DeviceType,
   type NetstackDocument,
   validateSchema,
@@ -423,5 +425,127 @@ describe("every generic template adds cleanly", () => {
     s().addDevice(t, { x: 0, y: 0 });
     expect(validateSchema(doc()).ok).toBe(true);
     expect(errors(doc())).toEqual([]);
+  });
+});
+
+describe("port sets and placement", () => {
+  const past = () => store.temporal.getState().pastStates.length;
+  const countOf = (id: string, name: string) =>
+    doc()
+      .devices.find((d) => d.id === id)
+      ?.ports.filter((p) => p.name.startsWith(name)).length;
+  const rj45Group = (id: string) => {
+    const d = doc().devices.find((x) => x.id === id);
+    const g = d?.portGroups.find((x) => x.portIds.length > 0 && x.id.includes("rj45"));
+    if (!g) throw new Error("no rj45 group");
+    return g;
+  };
+
+  it("grows a set and undo restores the exact previous document", () => {
+    const id = s().addDevice(SWITCH, { x: 0, y: 0 }, undefined, { rj45: 8 });
+    const before = structuredClone(doc());
+    const n = past();
+    const r = s().resizePortSet(id, "rj45", 12);
+    expect(r.ok).toBe(true);
+    expect(rj45Group(id).portIds).toHaveLength(12);
+    expect(past()).toBe(n + 1);
+    expect(errors(doc())).toEqual([]);
+    s().undo();
+    expect(doc()).toEqual(before);
+  });
+
+  it("blocks a shrink over a physical link without changing anything", () => {
+    const { a, b } = addTwo();
+    const g = rj45Group(a);
+    const last = g.portIds[g.portIds.length - 1] as string;
+    const first = doc().devices.find((d) => d.id === b)?.ports[0];
+    const res = s().connectPorts(
+      { deviceId: a, portId: last },
+      { deviceId: b, portId: first?.id as string },
+    );
+    expect(res.ok).toBe(true);
+    const before = doc();
+    const n = past();
+    const r = s().resizePortSet(a, "rj45", 1);
+    expect(r).toEqual({ ok: false, error: "ports-in-use", portIds: [last] });
+    expect(doc()).toBe(before);
+    expect(past()).toBe(n);
+  });
+
+  it("blocks a shrink over a logical link endpoint with a port id", () => {
+    const id = s().addDevice(SWITCH, { x: 0, y: 0 });
+    const other = s().addDevice(ROUTER, { x: 400, y: 0 });
+    const g = rj45Group(id);
+    const last = g.portIds[g.portIds.length - 1] as string;
+    const next = structuredClone(doc());
+    next.logicalLinks = [
+      {
+        id: "ll",
+        kind: "vpn",
+        endpoints: [{ deviceId: id, portId: last }, { deviceId: other }],
+      },
+    ];
+    s().loadDocument(next);
+    const n = past();
+    const r = s().resizePortSet(id, "rj45", 1);
+    expect(r).toEqual({ ok: false, error: "ports-in-use", portIds: [last] });
+    expect(past()).toBe(n);
+  });
+
+  it("shrinks free ports out of ports and group", () => {
+    const id = s().addDevice(SWITCH, { x: 0, y: 0 }, undefined, { rj45: 8 });
+    const removed = rj45Group(id).portIds.slice(4);
+    expect(s().resizePortSet(id, "rj45", 4).ok).toBe(true);
+    expect(rj45Group(id).portIds).toHaveLength(4);
+    const ids = new Set(
+      doc()
+        .devices.find((d) => d.id === id)
+        ?.ports.map((p) => p.id),
+    );
+    for (const p of removed) expect(ids.has(p)).toBe(false);
+    expect(errors(doc())).toEqual([]);
+  });
+
+  it("clamps the count to the set range and reports unknown sets", () => {
+    const id = s().addDevice(SWITCH, { x: 0, y: 0 });
+    const set = resolvePortSets(doc().devices[0] as Device).find((x) => x.id === "rj45");
+    if (!set) throw new Error("no set");
+    s().resizePortSet(id, "rj45", 100000);
+    expect(rj45Group(id).portIds).toHaveLength(set.max);
+    s().resizePortSet(id, "rj45", -5);
+    expect(rj45Group(id).portIds).toHaveLength(set.min);
+    expect(s().resizePortSet(id, "nope", 3)).toEqual({ ok: false, error: "unknown-group" });
+  });
+
+  it("duplicate keeps group ids and groups reference the copy's ports", () => {
+    const id = s().addDevice(SWITCH, { x: 0, y: 0 });
+    const [copyId] = s().duplicateDevices([id]);
+    const src = doc().devices.find((d) => d.id === id) as Device;
+    const copy = doc().devices.find((d) => d.id === copyId) as Device;
+    expect(copy.portGroups.map((g) => g.id)).toEqual(src.portGroups.map((g) => g.id));
+    const own = new Set(copy.ports.map((p) => p.id));
+    for (const g of copy.portGroups) for (const p of g.portIds) expect(own.has(p)).toBe(true);
+    expect(errors(doc())).toEqual([]);
+  });
+
+  it("addDevice with portCounts yields that many ports", () => {
+    const id = s().addDevice(SWITCH, { x: 0, y: 0 }, undefined, { rj45: 6, sfp: 0 });
+    expect(countOf(id, "")).toBe(doc().devices[0]?.ports.length);
+    expect(rj45Group(id).portIds).toHaveLength(6);
+  });
+
+  it("placement and lastPortCounts are not history", () => {
+    const n = past();
+    s().requestPlacement({ catalogId: "generic/switch", at: { kind: "center" } });
+    expect(s().ui.placement).toEqual({ catalogId: "generic/switch", at: { kind: "center" } });
+    s().rememberPortCounts("generic/switch", { rj45: 12 });
+    expect(s().ui.lastPortCounts).toEqual({ "generic/switch": { rj45: 12 } });
+    s().cancelPlacement();
+    expect(s().ui.placement).toBeNull();
+    expect(past()).toBe(n);
+    s().requestPlacement({ catalogId: "x", at: { kind: "point", x: 1, y: 2 } });
+    s().loadDocument(createDocument("Other"));
+    expect(s().ui.placement).toBeNull();
+    expect(s().ui.lastPortCounts).toEqual({ "generic/switch": { rj45: 12 } });
   });
 });
