@@ -369,6 +369,13 @@ var schema125 = {
       type: "array",
       items: { $ref: "netstack.schema.json#/$defs/PortGroup" },
     },
+    adjustablePorts: {
+      title: "Adjustable ports",
+      description:
+        "Port sets whose size the user can choose when placing the device or later in the inspector. Each set resizes one or more port groups of this template together. Additive hint only: the device stores its own resolved ports.",
+      type: "array",
+      items: { $ref: "#/$defs/AdjustablePortSet" },
+    },
     tags: {
       title: "Tags",
       description: "Free-form labels used for palette search.",
@@ -378,6 +385,165 @@ var schema125 = {
   },
   if: { properties: { vendor: { type: "string" } }, required: ["vendor"] },
   then: { properties: { source: { type: "string" } }, required: ["source"] },
+  $defs: {
+    AdjustablePortSet: {
+      title: "AdjustablePortSet",
+      description: "A set of port groups that are resized together to the same port count.",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "label", "min", "max", "groups"],
+      properties: {
+        id: {
+          title: "Set id",
+          description:
+            "Identifier unique within the template. Key of the port count in placement options.",
+          type: "string",
+          minLength: 1,
+          maxLength: 64,
+        },
+        label: {
+          title: "Label",
+          description: "Human-readable name of the set, for example 'RJ45 ports'.",
+          type: "string",
+          minLength: 1,
+        },
+        min: {
+          title: "Minimum",
+          description: "Smallest allowed port count per group.",
+          type: "integer",
+          minimum: 0,
+        },
+        max: {
+          title: "Maximum",
+          description: "Largest allowed port count per group. Must be at least min.",
+          type: "integer",
+          minimum: 1,
+          maximum: 256,
+        },
+        prompt: {
+          title: "Prompt on placement",
+          description: "When true, placing the device asks for this set's port count first.",
+          type: "boolean",
+          default: false,
+        },
+        groups: {
+          title: "Groups",
+          description: "Port groups resized together, all to the same count.",
+          type: "array",
+          minItems: 1,
+          items: { $ref: "#/$defs/AdjustableGroup" },
+        },
+        layout: {
+          title: "Layout",
+          description:
+            "Faceplate layout by port count. The entry with the largest minCount not above the count applies.",
+          type: "array",
+          items: { $ref: "#/$defs/LayoutBreakpoint" },
+        },
+      },
+    },
+    AdjustableGroup: {
+      title: "AdjustableGroup",
+      description: "How one port group of the template grows and shrinks.",
+      type: "object",
+      additionalProperties: false,
+      required: ["groupId", "port", "naming"],
+      properties: {
+        groupId: {
+          title: "Group id",
+          description: "Id of a portGroup of this template. A group belongs to at most one set.",
+          type: "string",
+          minLength: 1,
+        },
+        port: {
+          title: "Port prototype",
+          description: "Properties copied onto every port the set adds.",
+          $ref: "#/$defs/PortPrototype",
+        },
+        naming: {
+          title: "Naming",
+          description: "Port names are prefix + (start + index).",
+          type: "object",
+          additionalProperties: false,
+          required: ["prefix", "start"],
+          properties: {
+            prefix: {
+              title: "Prefix",
+              description: "Text before the number. May be empty.",
+              type: "string",
+            },
+            start: {
+              title: "Start",
+              description: "Number of the first port.",
+              type: "integer",
+              minimum: 0,
+            },
+          },
+        },
+      },
+    },
+    PortPrototype: {
+      title: "PortPrototype",
+      description:
+        "Port properties shared by every port a set generates: a Port without id and name.",
+      type: "object",
+      additionalProperties: false,
+      required: ["connector"],
+      properties: {
+        connector: {
+          title: "Connector",
+          description: "Connector type.",
+          $ref: "netstack.schema.json#/$defs/Connector",
+        },
+        medium: {
+          title: "Medium",
+          description: "Medium the port is intended for.",
+          $ref: "netstack.schema.json#/$defs/PortMedium",
+        },
+        speedsMbps: {
+          title: "Supported speeds",
+          description: "Supported link speeds in Mbps, for example [100, 1000, 2500].",
+          type: "array",
+          uniqueItems: true,
+          items: { type: "integer", minimum: 1 },
+        },
+        poe: { $ref: "netstack.schema.json#/$defs/PoeSpec" },
+        role: {
+          title: "Role",
+          description: "Intended function of the port.",
+          $ref: "netstack.schema.json#/$defs/PortRole",
+        },
+      },
+    },
+    LayoutBreakpoint: {
+      title: "LayoutBreakpoint",
+      description: "Faceplate layout applying from a given port count upwards.",
+      type: "object",
+      additionalProperties: false,
+      required: ["minCount", "rows"],
+      properties: {
+        minCount: {
+          title: "Minimum count",
+          description: "Smallest port count this entry applies to.",
+          type: "integer",
+          minimum: 0,
+        },
+        rows: {
+          title: "Rows",
+          description: "Number of grid rows (1 to 8).",
+          type: "integer",
+          minimum: 1,
+          maximum: 8,
+        },
+        gapEvery: {
+          title: "Gap every N columns",
+          description: "Insert a half-slot visual gap after every N columns. Omit for no gap.",
+          type: "integer",
+          minimum: 1,
+        },
+      },
+    },
+  },
 };
 var schema41 = {
   title: "DeviceCategory",
@@ -2762,6 +2928,1529 @@ function validate70(
   return errors === 0;
 }
 validate70.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate75(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate75.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = void 0;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = void 0;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.role === void 0) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "role" },
+        message: "must have required property 'role'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "role" || key0 === "standard" || key0 === "budgetW")) {
+        const err1 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err1];
+        } else {
+          vErrors.push(err1);
+        }
+        errors++;
+      }
+    }
+    if (data.role !== void 0) {
+      let data0 = data.role;
+      if (typeof data0 !== "string") {
+        const err2 = {
+          instancePath: instancePath + "/role",
+          schemaPath: "#/$defs/PoeRole/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+      if (!(data0 === "pse" || data0 === "pd")) {
+        const err3 = {
+          instancePath: instancePath + "/role",
+          schemaPath: "#/$defs/PoeRole/enum",
+          keyword: "enum",
+          params: { allowedValues: schema47.enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
+    if (data.standard !== void 0) {
+      let data1 = data.standard;
+      const _errs7 = errors;
+      let valid3 = false;
+      const _errs8 = errors;
+      if (
+        !(
+          data1 === "802.3af" ||
+          data1 === "802.3at" ||
+          data1 === "802.3bt-type3" ||
+          data1 === "802.3bt-type4" ||
+          data1 === "passive-24v" ||
+          data1 === "passive-48v"
+        )
+      ) {
+        const err4 = {
+          instancePath: instancePath + "/standard",
+          schemaPath: "#/$defs/PoeStandard/anyOf/0/enum",
+          keyword: "enum",
+          params: { allowedValues: schema48.anyOf[0].enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+      var _valid0 = _errs8 === errors;
+      valid3 = valid3 || _valid0;
+      const _errs9 = errors;
+      if (typeof data1 === "string") {
+        if (!pattern8.test(data1)) {
+          const err5 = {
+            instancePath: instancePath + "/standard",
+            schemaPath: "#/$defs/PoeStandard/anyOf/1/pattern",
+            keyword: "pattern",
+            params: { pattern: "^x-[a-z0-9-]+$" },
+            message: 'must match pattern "^x-[a-z0-9-]+$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err5];
+          } else {
+            vErrors.push(err5);
+          }
+          errors++;
+        }
+      } else {
+        const err6 = {
+          instancePath: instancePath + "/standard",
+          schemaPath: "#/$defs/PoeStandard/anyOf/1/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+      var _valid0 = _errs9 === errors;
+      valid3 = valid3 || _valid0;
+      if (!valid3) {
+        const err7 = {
+          instancePath: instancePath + "/standard",
+          schemaPath: "#/$defs/PoeStandard/anyOf",
+          keyword: "anyOf",
+          params: {},
+          message: "must match a schema in anyOf",
+        };
+        if (vErrors === null) {
+          vErrors = [err7];
+        } else {
+          vErrors.push(err7);
+        }
+        errors++;
+      } else {
+        errors = _errs7;
+        if (vErrors !== null) {
+          if (_errs7) {
+            vErrors.length = _errs7;
+          } else {
+            vErrors = null;
+          }
+        }
+      }
+    }
+    if (data.budgetW !== void 0) {
+      let data2 = data.budgetW;
+      if (typeof data2 == "number" && isFinite(data2)) {
+        if (data2 < 0 || isNaN(data2)) {
+          const err8 = {
+            instancePath: instancePath + "/budgetW",
+            schemaPath: "#/properties/budgetW/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err8];
+          } else {
+            vErrors.push(err8);
+          }
+          errors++;
+        }
+      } else {
+        const err9 = {
+          instancePath: instancePath + "/budgetW",
+          schemaPath: "#/properties/budgetW/type",
+          keyword: "type",
+          params: { type: "number" },
+          message: "must be number",
+        };
+        if (vErrors === null) {
+          vErrors = [err9];
+        } else {
+          vErrors.push(err9);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err10 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err10];
+    } else {
+      vErrors.push(err10);
+    }
+    errors++;
+  }
+  validate75.errors = vErrors;
+  return errors === 0;
+}
+validate75.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate74(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate74.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = void 0;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = void 0;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.connector === void 0) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "connector" },
+        message: "must have required property 'connector'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (
+        !(
+          key0 === "connector" ||
+          key0 === "medium" ||
+          key0 === "speedsMbps" ||
+          key0 === "poe" ||
+          key0 === "role"
+        )
+      ) {
+        const err1 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err1];
+        } else {
+          vErrors.push(err1);
+        }
+        errors++;
+      }
+    }
+    if (data.connector !== void 0) {
+      let data0 = data.connector;
+      const _errs4 = errors;
+      let valid2 = false;
+      const _errs5 = errors;
+      if (
+        !(
+          data0 === "rj45" ||
+          data0 === "sfp" ||
+          data0 === "sfp+" ||
+          data0 === "sfp28" ||
+          data0 === "sfp56" ||
+          data0 === "qsfp+" ||
+          data0 === "qsfp28" ||
+          data0 === "qsfp56" ||
+          data0 === "qsfp-dd" ||
+          data0 === "lc" ||
+          data0 === "sc" ||
+          data0 === "st" ||
+          data0 === "usb-a" ||
+          data0 === "usb-c" ||
+          data0 === "rj45-console" ||
+          data0 === "coax-f" ||
+          data0 === "wireless" ||
+          data0 === "virtual" ||
+          data0 === "none"
+        )
+      ) {
+        const err2 = {
+          instancePath: instancePath + "/connector",
+          schemaPath: "netstack.schema.json#/$defs/Connector/anyOf/0/enum",
+          keyword: "enum",
+          params: { allowedValues: schema44.anyOf[0].enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+      var _valid0 = _errs5 === errors;
+      valid2 = valid2 || _valid0;
+      const _errs6 = errors;
+      if (typeof data0 === "string") {
+        if (!pattern8.test(data0)) {
+          const err3 = {
+            instancePath: instancePath + "/connector",
+            schemaPath: "netstack.schema.json#/$defs/Connector/anyOf/1/pattern",
+            keyword: "pattern",
+            params: { pattern: "^x-[a-z0-9-]+$" },
+            message: 'must match pattern "^x-[a-z0-9-]+$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err3];
+          } else {
+            vErrors.push(err3);
+          }
+          errors++;
+        }
+      } else {
+        const err4 = {
+          instancePath: instancePath + "/connector",
+          schemaPath: "netstack.schema.json#/$defs/Connector/anyOf/1/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+      var _valid0 = _errs6 === errors;
+      valid2 = valid2 || _valid0;
+      if (!valid2) {
+        const err5 = {
+          instancePath: instancePath + "/connector",
+          schemaPath: "netstack.schema.json#/$defs/Connector/anyOf",
+          keyword: "anyOf",
+          params: {},
+          message: "must match a schema in anyOf",
+        };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      } else {
+        errors = _errs4;
+        if (vErrors !== null) {
+          if (_errs4) {
+            vErrors.length = _errs4;
+          } else {
+            vErrors = null;
+          }
+        }
+      }
+    }
+    if (data.medium !== void 0) {
+      let data1 = data.medium;
+      const _errs10 = errors;
+      let valid4 = false;
+      const _errs11 = errors;
+      if (
+        !(
+          data1 === "copper" ||
+          data1 === "fiber" ||
+          data1 === "dac" ||
+          data1 === "wireless" ||
+          data1 === "virtual" ||
+          data1 === "console"
+        )
+      ) {
+        const err6 = {
+          instancePath: instancePath + "/medium",
+          schemaPath: "netstack.schema.json#/$defs/PortMedium/anyOf/0/enum",
+          keyword: "enum",
+          params: { allowedValues: schema45.anyOf[0].enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+      var _valid1 = _errs11 === errors;
+      valid4 = valid4 || _valid1;
+      const _errs12 = errors;
+      if (typeof data1 === "string") {
+        if (!pattern8.test(data1)) {
+          const err7 = {
+            instancePath: instancePath + "/medium",
+            schemaPath: "netstack.schema.json#/$defs/PortMedium/anyOf/1/pattern",
+            keyword: "pattern",
+            params: { pattern: "^x-[a-z0-9-]+$" },
+            message: 'must match pattern "^x-[a-z0-9-]+$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+      } else {
+        const err8 = {
+          instancePath: instancePath + "/medium",
+          schemaPath: "netstack.schema.json#/$defs/PortMedium/anyOf/1/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err8];
+        } else {
+          vErrors.push(err8);
+        }
+        errors++;
+      }
+      var _valid1 = _errs12 === errors;
+      valid4 = valid4 || _valid1;
+      if (!valid4) {
+        const err9 = {
+          instancePath: instancePath + "/medium",
+          schemaPath: "netstack.schema.json#/$defs/PortMedium/anyOf",
+          keyword: "anyOf",
+          params: {},
+          message: "must match a schema in anyOf",
+        };
+        if (vErrors === null) {
+          vErrors = [err9];
+        } else {
+          vErrors.push(err9);
+        }
+        errors++;
+      } else {
+        errors = _errs10;
+        if (vErrors !== null) {
+          if (_errs10) {
+            vErrors.length = _errs10;
+          } else {
+            vErrors = null;
+          }
+        }
+      }
+    }
+    if (data.speedsMbps !== void 0) {
+      let data2 = data.speedsMbps;
+      if (Array.isArray(data2)) {
+        const len0 = data2.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          let data3 = data2[i0];
+          if (!(typeof data3 == "number" && !(data3 % 1) && !isNaN(data3) && isFinite(data3))) {
+            const err10 = {
+              instancePath: instancePath + "/speedsMbps/" + i0,
+              schemaPath: "#/properties/speedsMbps/items/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err10];
+            } else {
+              vErrors.push(err10);
+            }
+            errors++;
+          }
+          if (typeof data3 == "number" && isFinite(data3)) {
+            if (data3 < 1 || isNaN(data3)) {
+              const err11 = {
+                instancePath: instancePath + "/speedsMbps/" + i0,
+                schemaPath: "#/properties/speedsMbps/items/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 1 },
+                message: "must be >= 1",
+              };
+              if (vErrors === null) {
+                vErrors = [err11];
+              } else {
+                vErrors.push(err11);
+              }
+              errors++;
+            }
+          }
+        }
+        let i1 = data2.length;
+        let j0;
+        if (i1 > 1) {
+          const indices0 = {};
+          for (; i1--; ) {
+            let item0 = data2[i1];
+            if (!(typeof item0 == "number" && !(item0 % 1) && !isNaN(item0) && isFinite(item0))) {
+              continue;
+            }
+            if (typeof indices0[item0] == "number") {
+              j0 = indices0[item0];
+              const err12 = {
+                instancePath: instancePath + "/speedsMbps",
+                schemaPath: "#/properties/speedsMbps/uniqueItems",
+                keyword: "uniqueItems",
+                params: { i: i1, j: j0 },
+                message:
+                  "must NOT have duplicate items (items ## " +
+                  j0 +
+                  " and " +
+                  i1 +
+                  " are identical)",
+              };
+              if (vErrors === null) {
+                vErrors = [err12];
+              } else {
+                vErrors.push(err12);
+              }
+              errors++;
+              break;
+            }
+            indices0[item0] = i1;
+          }
+        }
+      } else {
+        const err13 = {
+          instancePath: instancePath + "/speedsMbps",
+          schemaPath: "#/properties/speedsMbps/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err13];
+        } else {
+          vErrors.push(err13);
+        }
+        errors++;
+      }
+    }
+    if (data.poe !== void 0) {
+      if (
+        !validate75(data.poe, {
+          instancePath: instancePath + "/poe",
+          parentData: data,
+          parentDataProperty: "poe",
+          rootData,
+          dynamicAnchors,
+        })
+      ) {
+        vErrors = vErrors === null ? validate75.errors : vErrors.concat(validate75.errors);
+        errors = vErrors.length;
+      }
+    }
+    if (data.role !== void 0) {
+      let data5 = data.role;
+      const _errs21 = errors;
+      let valid9 = false;
+      const _errs22 = errors;
+      if (
+        !(
+          data5 === "wan" ||
+          data5 === "lan" ||
+          data5 === "uplink" ||
+          data5 === "access" ||
+          data5 === "mgmt" ||
+          data5 === "console" ||
+          data5 === "stack" ||
+          data5 === "any"
+        )
+      ) {
+        const err14 = {
+          instancePath: instancePath + "/role",
+          schemaPath: "netstack.schema.json#/$defs/PortRole/anyOf/0/enum",
+          keyword: "enum",
+          params: { allowedValues: schema49.anyOf[0].enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err14];
+        } else {
+          vErrors.push(err14);
+        }
+        errors++;
+      }
+      var _valid2 = _errs22 === errors;
+      valid9 = valid9 || _valid2;
+      const _errs23 = errors;
+      if (typeof data5 === "string") {
+        if (!pattern8.test(data5)) {
+          const err15 = {
+            instancePath: instancePath + "/role",
+            schemaPath: "netstack.schema.json#/$defs/PortRole/anyOf/1/pattern",
+            keyword: "pattern",
+            params: { pattern: "^x-[a-z0-9-]+$" },
+            message: 'must match pattern "^x-[a-z0-9-]+$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err15];
+          } else {
+            vErrors.push(err15);
+          }
+          errors++;
+        }
+      } else {
+        const err16 = {
+          instancePath: instancePath + "/role",
+          schemaPath: "netstack.schema.json#/$defs/PortRole/anyOf/1/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err16];
+        } else {
+          vErrors.push(err16);
+        }
+        errors++;
+      }
+      var _valid2 = _errs23 === errors;
+      valid9 = valid9 || _valid2;
+      if (!valid9) {
+        const err17 = {
+          instancePath: instancePath + "/role",
+          schemaPath: "netstack.schema.json#/$defs/PortRole/anyOf",
+          keyword: "anyOf",
+          params: {},
+          message: "must match a schema in anyOf",
+        };
+        if (vErrors === null) {
+          vErrors = [err17];
+        } else {
+          vErrors.push(err17);
+        }
+        errors++;
+      } else {
+        errors = _errs21;
+        if (vErrors !== null) {
+          if (_errs21) {
+            vErrors.length = _errs21;
+          } else {
+            vErrors = null;
+          }
+        }
+      }
+    }
+  } else {
+    const err18 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err18];
+    } else {
+      vErrors.push(err18);
+    }
+    errors++;
+  }
+  validate74.errors = vErrors;
+  return errors === 0;
+}
+validate74.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate73(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate73.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = void 0;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = void 0;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.groupId === void 0) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "groupId" },
+        message: "must have required property 'groupId'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.port === void 0) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "port" },
+        message: "must have required property 'port'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.naming === void 0) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "naming" },
+        message: "must have required property 'naming'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "groupId" || key0 === "port" || key0 === "naming")) {
+        const err3 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
+    if (data.groupId !== void 0) {
+      let data0 = data.groupId;
+      if (typeof data0 === "string") {
+        if (func2(data0) < 1) {
+          const err4 = {
+            instancePath: instancePath + "/groupId",
+            schemaPath: "#/properties/groupId/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err4];
+          } else {
+            vErrors.push(err4);
+          }
+          errors++;
+        }
+      } else {
+        const err5 = {
+          instancePath: instancePath + "/groupId",
+          schemaPath: "#/properties/groupId/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      }
+    }
+    if (data.port !== void 0) {
+      if (
+        !validate74(data.port, {
+          instancePath: instancePath + "/port",
+          parentData: data,
+          parentDataProperty: "port",
+          rootData,
+          dynamicAnchors,
+        })
+      ) {
+        vErrors = vErrors === null ? validate74.errors : vErrors.concat(validate74.errors);
+        errors = vErrors.length;
+      }
+    }
+    if (data.naming !== void 0) {
+      let data2 = data.naming;
+      if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
+        if (data2.prefix === void 0) {
+          const err6 = {
+            instancePath: instancePath + "/naming",
+            schemaPath: "#/properties/naming/required",
+            keyword: "required",
+            params: { missingProperty: "prefix" },
+            message: "must have required property 'prefix'",
+          };
+          if (vErrors === null) {
+            vErrors = [err6];
+          } else {
+            vErrors.push(err6);
+          }
+          errors++;
+        }
+        if (data2.start === void 0) {
+          const err7 = {
+            instancePath: instancePath + "/naming",
+            schemaPath: "#/properties/naming/required",
+            keyword: "required",
+            params: { missingProperty: "start" },
+            message: "must have required property 'start'",
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+        for (const key1 in data2) {
+          if (!(key1 === "prefix" || key1 === "start")) {
+            const err8 = {
+              instancePath: instancePath + "/naming",
+              schemaPath: "#/properties/naming/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key1 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err8];
+            } else {
+              vErrors.push(err8);
+            }
+            errors++;
+          }
+        }
+        if (data2.prefix !== void 0) {
+          if (typeof data2.prefix !== "string") {
+            const err9 = {
+              instancePath: instancePath + "/naming/prefix",
+              schemaPath: "#/properties/naming/properties/prefix/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err9];
+            } else {
+              vErrors.push(err9);
+            }
+            errors++;
+          }
+        }
+        if (data2.start !== void 0) {
+          let data4 = data2.start;
+          if (!(typeof data4 == "number" && !(data4 % 1) && !isNaN(data4) && isFinite(data4))) {
+            const err10 = {
+              instancePath: instancePath + "/naming/start",
+              schemaPath: "#/properties/naming/properties/start/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err10];
+            } else {
+              vErrors.push(err10);
+            }
+            errors++;
+          }
+          if (typeof data4 == "number" && isFinite(data4)) {
+            if (data4 < 0 || isNaN(data4)) {
+              const err11 = {
+                instancePath: instancePath + "/naming/start",
+                schemaPath: "#/properties/naming/properties/start/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 0 },
+                message: "must be >= 0",
+              };
+              if (vErrors === null) {
+                vErrors = [err11];
+              } else {
+                vErrors.push(err11);
+              }
+              errors++;
+            }
+          }
+        }
+      } else {
+        const err12 = {
+          instancePath: instancePath + "/naming",
+          schemaPath: "#/properties/naming/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err12];
+        } else {
+          vErrors.push(err12);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err13 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err13];
+    } else {
+      vErrors.push(err13);
+    }
+    errors++;
+  }
+  validate73.errors = vErrors;
+  return errors === 0;
+}
+validate73.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate72(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate72.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = void 0;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = void 0;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.id === void 0) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "id" },
+        message: "must have required property 'id'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.label === void 0) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "label" },
+        message: "must have required property 'label'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.min === void 0) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "min" },
+        message: "must have required property 'min'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    if (data.max === void 0) {
+      const err3 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "max" },
+        message: "must have required property 'max'",
+      };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    if (data.groups === void 0) {
+      const err4 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "groups" },
+        message: "must have required property 'groups'",
+      };
+      if (vErrors === null) {
+        vErrors = [err4];
+      } else {
+        vErrors.push(err4);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (
+        !(
+          key0 === "id" ||
+          key0 === "label" ||
+          key0 === "min" ||
+          key0 === "max" ||
+          key0 === "prompt" ||
+          key0 === "groups" ||
+          key0 === "layout"
+        )
+      ) {
+        const err5 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      }
+    }
+    if (data.id !== void 0) {
+      let data0 = data.id;
+      if (typeof data0 === "string") {
+        if (func2(data0) > 64) {
+          const err6 = {
+            instancePath: instancePath + "/id",
+            schemaPath: "#/properties/id/maxLength",
+            keyword: "maxLength",
+            params: { limit: 64 },
+            message: "must NOT have more than 64 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err6];
+          } else {
+            vErrors.push(err6);
+          }
+          errors++;
+        }
+        if (func2(data0) < 1) {
+          const err7 = {
+            instancePath: instancePath + "/id",
+            schemaPath: "#/properties/id/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+      } else {
+        const err8 = {
+          instancePath: instancePath + "/id",
+          schemaPath: "#/properties/id/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err8];
+        } else {
+          vErrors.push(err8);
+        }
+        errors++;
+      }
+    }
+    if (data.label !== void 0) {
+      let data1 = data.label;
+      if (typeof data1 === "string") {
+        if (func2(data1) < 1) {
+          const err9 = {
+            instancePath: instancePath + "/label",
+            schemaPath: "#/properties/label/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+      } else {
+        const err10 = {
+          instancePath: instancePath + "/label",
+          schemaPath: "#/properties/label/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err10];
+        } else {
+          vErrors.push(err10);
+        }
+        errors++;
+      }
+    }
+    if (data.min !== void 0) {
+      let data2 = data.min;
+      if (!(typeof data2 == "number" && !(data2 % 1) && !isNaN(data2) && isFinite(data2))) {
+        const err11 = {
+          instancePath: instancePath + "/min",
+          schemaPath: "#/properties/min/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err11];
+        } else {
+          vErrors.push(err11);
+        }
+        errors++;
+      }
+      if (typeof data2 == "number" && isFinite(data2)) {
+        if (data2 < 0 || isNaN(data2)) {
+          const err12 = {
+            instancePath: instancePath + "/min",
+            schemaPath: "#/properties/min/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err12];
+          } else {
+            vErrors.push(err12);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.max !== void 0) {
+      let data3 = data.max;
+      if (!(typeof data3 == "number" && !(data3 % 1) && !isNaN(data3) && isFinite(data3))) {
+        const err13 = {
+          instancePath: instancePath + "/max",
+          schemaPath: "#/properties/max/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err13];
+        } else {
+          vErrors.push(err13);
+        }
+        errors++;
+      }
+      if (typeof data3 == "number" && isFinite(data3)) {
+        if (data3 > 256 || isNaN(data3)) {
+          const err14 = {
+            instancePath: instancePath + "/max",
+            schemaPath: "#/properties/max/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 256 },
+            message: "must be <= 256",
+          };
+          if (vErrors === null) {
+            vErrors = [err14];
+          } else {
+            vErrors.push(err14);
+          }
+          errors++;
+        }
+        if (data3 < 1 || isNaN(data3)) {
+          const err15 = {
+            instancePath: instancePath + "/max",
+            schemaPath: "#/properties/max/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 1 },
+            message: "must be >= 1",
+          };
+          if (vErrors === null) {
+            vErrors = [err15];
+          } else {
+            vErrors.push(err15);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.prompt !== void 0) {
+      if (typeof data.prompt !== "boolean") {
+        const err16 = {
+          instancePath: instancePath + "/prompt",
+          schemaPath: "#/properties/prompt/type",
+          keyword: "type",
+          params: { type: "boolean" },
+          message: "must be boolean",
+        };
+        if (vErrors === null) {
+          vErrors = [err16];
+        } else {
+          vErrors.push(err16);
+        }
+        errors++;
+      }
+    }
+    if (data.groups !== void 0) {
+      let data5 = data.groups;
+      if (Array.isArray(data5)) {
+        if (data5.length < 1) {
+          const err17 = {
+            instancePath: instancePath + "/groups",
+            schemaPath: "#/properties/groups/minItems",
+            keyword: "minItems",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err17];
+          } else {
+            vErrors.push(err17);
+          }
+          errors++;
+        }
+        const len0 = data5.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          if (
+            !validate73(data5[i0], {
+              instancePath: instancePath + "/groups/" + i0,
+              parentData: data5,
+              parentDataProperty: i0,
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate73.errors : vErrors.concat(validate73.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err18 = {
+          instancePath: instancePath + "/groups",
+          schemaPath: "#/properties/groups/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err18];
+        } else {
+          vErrors.push(err18);
+        }
+        errors++;
+      }
+    }
+    if (data.layout !== void 0) {
+      let data7 = data.layout;
+      if (Array.isArray(data7)) {
+        const len1 = data7.length;
+        for (let i1 = 0; i1 < len1; i1++) {
+          let data8 = data7[i1];
+          if (data8 && typeof data8 == "object" && !Array.isArray(data8)) {
+            if (data8.minCount === void 0) {
+              const err19 = {
+                instancePath: instancePath + "/layout/" + i1,
+                schemaPath: "#/$defs/LayoutBreakpoint/required",
+                keyword: "required",
+                params: { missingProperty: "minCount" },
+                message: "must have required property 'minCount'",
+              };
+              if (vErrors === null) {
+                vErrors = [err19];
+              } else {
+                vErrors.push(err19);
+              }
+              errors++;
+            }
+            if (data8.rows === void 0) {
+              const err20 = {
+                instancePath: instancePath + "/layout/" + i1,
+                schemaPath: "#/$defs/LayoutBreakpoint/required",
+                keyword: "required",
+                params: { missingProperty: "rows" },
+                message: "must have required property 'rows'",
+              };
+              if (vErrors === null) {
+                vErrors = [err20];
+              } else {
+                vErrors.push(err20);
+              }
+              errors++;
+            }
+            for (const key1 in data8) {
+              if (!(key1 === "minCount" || key1 === "rows" || key1 === "gapEvery")) {
+                const err21 = {
+                  instancePath: instancePath + "/layout/" + i1,
+                  schemaPath: "#/$defs/LayoutBreakpoint/additionalProperties",
+                  keyword: "additionalProperties",
+                  params: { additionalProperty: key1 },
+                  message: "must NOT have additional properties",
+                };
+                if (vErrors === null) {
+                  vErrors = [err21];
+                } else {
+                  vErrors.push(err21);
+                }
+                errors++;
+              }
+            }
+            if (data8.minCount !== void 0) {
+              let data9 = data8.minCount;
+              if (!(typeof data9 == "number" && !(data9 % 1) && !isNaN(data9) && isFinite(data9))) {
+                const err22 = {
+                  instancePath: instancePath + "/layout/" + i1 + "/minCount",
+                  schemaPath: "#/$defs/LayoutBreakpoint/properties/minCount/type",
+                  keyword: "type",
+                  params: { type: "integer" },
+                  message: "must be integer",
+                };
+                if (vErrors === null) {
+                  vErrors = [err22];
+                } else {
+                  vErrors.push(err22);
+                }
+                errors++;
+              }
+              if (typeof data9 == "number" && isFinite(data9)) {
+                if (data9 < 0 || isNaN(data9)) {
+                  const err23 = {
+                    instancePath: instancePath + "/layout/" + i1 + "/minCount",
+                    schemaPath: "#/$defs/LayoutBreakpoint/properties/minCount/minimum",
+                    keyword: "minimum",
+                    params: { comparison: ">=", limit: 0 },
+                    message: "must be >= 0",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err23];
+                  } else {
+                    vErrors.push(err23);
+                  }
+                  errors++;
+                }
+              }
+            }
+            if (data8.rows !== void 0) {
+              let data10 = data8.rows;
+              if (
+                !(typeof data10 == "number" && !(data10 % 1) && !isNaN(data10) && isFinite(data10))
+              ) {
+                const err24 = {
+                  instancePath: instancePath + "/layout/" + i1 + "/rows",
+                  schemaPath: "#/$defs/LayoutBreakpoint/properties/rows/type",
+                  keyword: "type",
+                  params: { type: "integer" },
+                  message: "must be integer",
+                };
+                if (vErrors === null) {
+                  vErrors = [err24];
+                } else {
+                  vErrors.push(err24);
+                }
+                errors++;
+              }
+              if (typeof data10 == "number" && isFinite(data10)) {
+                if (data10 > 8 || isNaN(data10)) {
+                  const err25 = {
+                    instancePath: instancePath + "/layout/" + i1 + "/rows",
+                    schemaPath: "#/$defs/LayoutBreakpoint/properties/rows/maximum",
+                    keyword: "maximum",
+                    params: { comparison: "<=", limit: 8 },
+                    message: "must be <= 8",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err25];
+                  } else {
+                    vErrors.push(err25);
+                  }
+                  errors++;
+                }
+                if (data10 < 1 || isNaN(data10)) {
+                  const err26 = {
+                    instancePath: instancePath + "/layout/" + i1 + "/rows",
+                    schemaPath: "#/$defs/LayoutBreakpoint/properties/rows/minimum",
+                    keyword: "minimum",
+                    params: { comparison: ">=", limit: 1 },
+                    message: "must be >= 1",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err26];
+                  } else {
+                    vErrors.push(err26);
+                  }
+                  errors++;
+                }
+              }
+            }
+            if (data8.gapEvery !== void 0) {
+              let data11 = data8.gapEvery;
+              if (
+                !(typeof data11 == "number" && !(data11 % 1) && !isNaN(data11) && isFinite(data11))
+              ) {
+                const err27 = {
+                  instancePath: instancePath + "/layout/" + i1 + "/gapEvery",
+                  schemaPath: "#/$defs/LayoutBreakpoint/properties/gapEvery/type",
+                  keyword: "type",
+                  params: { type: "integer" },
+                  message: "must be integer",
+                };
+                if (vErrors === null) {
+                  vErrors = [err27];
+                } else {
+                  vErrors.push(err27);
+                }
+                errors++;
+              }
+              if (typeof data11 == "number" && isFinite(data11)) {
+                if (data11 < 1 || isNaN(data11)) {
+                  const err28 = {
+                    instancePath: instancePath + "/layout/" + i1 + "/gapEvery",
+                    schemaPath: "#/$defs/LayoutBreakpoint/properties/gapEvery/minimum",
+                    keyword: "minimum",
+                    params: { comparison: ">=", limit: 1 },
+                    message: "must be >= 1",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err28];
+                  } else {
+                    vErrors.push(err28);
+                  }
+                  errors++;
+                }
+              }
+            }
+          } else {
+            const err29 = {
+              instancePath: instancePath + "/layout/" + i1,
+              schemaPath: "#/$defs/LayoutBreakpoint/type",
+              keyword: "type",
+              params: { type: "object" },
+              message: "must be object",
+            };
+            if (vErrors === null) {
+              vErrors = [err29];
+            } else {
+              vErrors.push(err29);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err30 = {
+          instancePath: instancePath + "/layout",
+          schemaPath: "#/properties/layout/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err30];
+        } else {
+          vErrors.push(err30);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err31 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err31];
+    } else {
+      vErrors.push(err31);
+    }
+    errors++;
+  }
+  validate72.errors = vErrors;
+  return errors === 0;
+}
+validate72.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 function validate62(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
@@ -3563,80 +5252,114 @@ function validate62(
         errors++;
       }
     }
-    if (data.tags !== void 0) {
-      let data21 = data.tags;
+    if (data.adjustablePorts !== void 0) {
+      let data21 = data.adjustablePorts;
       if (Array.isArray(data21)) {
         const len2 = data21.length;
         for (let i2 = 0; i2 < len2; i2++) {
-          let data22 = data21[i2];
-          if (typeof data22 === "string") {
-            if (func2(data22) < 1) {
-              const err41 = {
-                instancePath: instancePath + "/tags/" + i2,
+          if (
+            !validate72(data21[i2], {
+              instancePath: instancePath + "/adjustablePorts/" + i2,
+              parentData: data21,
+              parentDataProperty: i2,
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate72.errors : vErrors.concat(validate72.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err41 = {
+          instancePath: instancePath + "/adjustablePorts",
+          schemaPath: "#/properties/adjustablePorts/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err41];
+        } else {
+          vErrors.push(err41);
+        }
+        errors++;
+      }
+    }
+    if (data.tags !== void 0) {
+      let data23 = data.tags;
+      if (Array.isArray(data23)) {
+        const len3 = data23.length;
+        for (let i3 = 0; i3 < len3; i3++) {
+          let data24 = data23[i3];
+          if (typeof data24 === "string") {
+            if (func2(data24) < 1) {
+              const err42 = {
+                instancePath: instancePath + "/tags/" + i3,
                 schemaPath: "netstack.schema.json#/$defs/Tags/items/minLength",
                 keyword: "minLength",
                 params: { limit: 1 },
                 message: "must NOT have fewer than 1 characters",
               };
               if (vErrors === null) {
-                vErrors = [err41];
+                vErrors = [err42];
               } else {
-                vErrors.push(err41);
+                vErrors.push(err42);
               }
               errors++;
             }
           } else {
-            const err42 = {
-              instancePath: instancePath + "/tags/" + i2,
+            const err43 = {
+              instancePath: instancePath + "/tags/" + i3,
               schemaPath: "netstack.schema.json#/$defs/Tags/items/type",
               keyword: "type",
               params: { type: "string" },
               message: "must be string",
             };
             if (vErrors === null) {
-              vErrors = [err42];
+              vErrors = [err43];
             } else {
-              vErrors.push(err42);
+              vErrors.push(err43);
             }
             errors++;
           }
         }
-        let i3 = data21.length;
+        let i4 = data23.length;
         let j0;
-        if (i3 > 1) {
+        if (i4 > 1) {
           const indices0 = {};
-          for (; i3--; ) {
-            let item0 = data21[i3];
+          for (; i4--; ) {
+            let item0 = data23[i4];
             if (typeof item0 !== "string") {
               continue;
             }
             if (typeof indices0[item0] == "number") {
               j0 = indices0[item0];
-              const err43 = {
+              const err44 = {
                 instancePath: instancePath + "/tags",
                 schemaPath: "netstack.schema.json#/$defs/Tags/uniqueItems",
                 keyword: "uniqueItems",
-                params: { i: i3, j: j0 },
+                params: { i: i4, j: j0 },
                 message:
                   "must NOT have duplicate items (items ## " +
                   j0 +
                   " and " +
-                  i3 +
+                  i4 +
                   " are identical)",
               };
               if (vErrors === null) {
-                vErrors = [err43];
+                vErrors = [err44];
               } else {
-                vErrors.push(err43);
+                vErrors.push(err44);
               }
               errors++;
               break;
             }
-            indices0[item0] = i3;
+            indices0[item0] = i4;
           }
         }
       } else {
-        const err44 = {
+        const err45 = {
           instancePath: instancePath + "/tags",
           schemaPath: "netstack.schema.json#/$defs/Tags/type",
           keyword: "type",
@@ -3644,21 +5367,21 @@ function validate62(
           message: "must be array",
         };
         if (vErrors === null) {
-          vErrors = [err44];
+          vErrors = [err45];
         } else {
-          vErrors.push(err44);
+          vErrors.push(err45);
         }
         errors++;
       }
     }
     if (data.extensions !== void 0) {
-      let data23 = data.extensions;
-      if (data23 && typeof data23 == "object" && !Array.isArray(data23)) {
-        for (const key2 in data23) {
-          const _errs58 = errors;
+      let data25 = data.extensions;
+      if (data25 && typeof data25 == "object" && !Array.isArray(data25)) {
+        for (const key2 in data25) {
+          const _errs61 = errors;
           if (typeof key2 === "string") {
             if (!pattern6.test(key2)) {
-              const err45 = {
+              const err46 = {
                 instancePath: instancePath + "/extensions",
                 schemaPath: "netstack.schema.json#/$defs/Extensions/propertyNames/pattern",
                 keyword: "pattern",
@@ -3667,16 +5390,16 @@ function validate62(
                 propertyName: key2,
               };
               if (vErrors === null) {
-                vErrors = [err45];
+                vErrors = [err46];
               } else {
-                vErrors.push(err45);
+                vErrors.push(err46);
               }
               errors++;
             }
           }
-          var valid17 = _errs58 === errors;
-          if (!valid17) {
-            const err46 = {
+          var valid19 = _errs61 === errors;
+          if (!valid19) {
+            const err47 = {
               instancePath: instancePath + "/extensions",
               schemaPath: "netstack.schema.json#/$defs/Extensions/propertyNames",
               keyword: "propertyNames",
@@ -3684,15 +5407,15 @@ function validate62(
               message: "property name must be valid",
             };
             if (vErrors === null) {
-              vErrors = [err46];
+              vErrors = [err47];
             } else {
-              vErrors.push(err46);
+              vErrors.push(err47);
             }
             errors++;
           }
         }
       } else {
-        const err47 = {
+        const err48 = {
           instancePath: instancePath + "/extensions",
           schemaPath: "netstack.schema.json#/$defs/Extensions/type",
           keyword: "type",
@@ -3700,15 +5423,15 @@ function validate62(
           message: "must be object",
         };
         if (vErrors === null) {
-          vErrors = [err47];
+          vErrors = [err48];
         } else {
-          vErrors.push(err47);
+          vErrors.push(err48);
         }
         errors++;
       }
     }
   } else {
-    const err48 = {
+    const err49 = {
       instancePath,
       schemaPath: "#/type",
       keyword: "type",
@@ -3716,9 +5439,9 @@ function validate62(
       message: "must be object",
     };
     if (vErrors === null) {
-      vErrors = [err48];
+      vErrors = [err49];
     } else {
-      vErrors.push(err48);
+      vErrors.push(err49);
     }
     errors++;
   }

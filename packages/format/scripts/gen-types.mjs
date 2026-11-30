@@ -47,7 +47,11 @@ const dt = structuredClone(deviceType);
 delete dt.$id;
 delete dt.$schema;
 const text = JSON.stringify(dt).replaceAll('"netstack.schema.json#/$defs/', '"#/$defs/');
-combined.$defs.DeviceType = JSON.parse(text);
+const { $defs: localDefs, ...deviceTypeRoot } = JSON.parse(text);
+// DeviceType's own $defs (AdjustablePortSet, ...) are hoisted next to the netstack ones, where the
+// rewritten "#/$defs/..." references resolve.
+Object.assign(combined.$defs, localDefs);
+combined.$defs.DeviceType = deviceTypeRoot;
 delete combined.$id;
 delete combined.$schema;
 annotateCustomBranches(combined);

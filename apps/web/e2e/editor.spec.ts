@@ -1,7 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-
-const SWITCH = "generic/switch-8-rj45";
-const ROUTER = "generic/router-5-rj45";
+import { confirmPlaceDialog, placeWithCounts, ROUTER, SWITCH } from "./helpers";
 
 type Doc = NonNullable<ReturnType<NonNullable<Window["__netstack"]>["getDocument"]>>;
 
@@ -24,15 +22,10 @@ async function newDocument(page: Page) {
   await expect(page.getByTestId("canvas")).toBeVisible();
 }
 
-const addFromPalette = (page: Page, templateId: string) =>
-  page.getByTestId(`palette-item-${templateId}`).dblclick();
-
 /** Adds a switch and a router; returns their device ids. */
 async function addSwitchAndRouter(page: Page) {
-  await addFromPalette(page, SWITCH);
-  await expect.poll(async () => (await getDoc(page)).devices.length).toBe(1);
-  await addFromPalette(page, ROUTER);
-  await expect.poll(async () => (await getDoc(page)).devices.length).toBe(2);
+  await placeWithCounts(page, SWITCH);
+  await placeWithCounts(page, ROUTER);
   const doc = await getDoc(page);
   const sw = doc.devices.find((d) => d.category === "switch-l2");
   const rt = doc.devices.find((d) => d.category === "router");
@@ -96,19 +89,19 @@ test.describe("editor", () => {
   test("palette filter narrows the list", async ({ page }) => {
     await newDocument(page);
     await expect(page.getByTestId(`palette-item-${SWITCH}`)).toBeVisible();
-    await page.getByTestId("palette-filter").fill("sfp");
+    await page.getByTestId("palette-filter").fill("poe");
     await expect(page.getByTestId(`palette-item-${SWITCH}`)).toHaveCount(0);
-    await expect(page.getByTestId("palette-item-generic/switch-24-rj45-4-sfp")).toBeVisible();
+    await expect(page.getByTestId("palette-item-generic/switch-poe")).toBeVisible();
     await page.getByTestId("palette-filter").fill("zzzz");
     await expect(page.getByText("No devices match")).toBeVisible();
   });
 
   test("double-click and Enter add devices from the palette", async ({ page }) => {
     await newDocument(page);
-    await addFromPalette(page, SWITCH);
-    await expect.poll(async () => (await getDoc(page)).devices.length).toBe(1);
+    await placeWithCounts(page, SWITCH);
     await page.getByTestId(`palette-item-${ROUTER}`).focus();
     await page.keyboard.press("Enter");
+    await confirmPlaceDialog(page);
     await expect.poll(async () => (await getDoc(page)).devices.length).toBe(2);
     const doc = await getDoc(page);
     expect(doc.devices.map((d) => d.name)).toEqual(["switch-1", "router-1"]);
@@ -134,6 +127,7 @@ test.describe("editor", () => {
     await page.getByTestId(`palette-item-${ROUTER}`).dragTo(canvas, {
       targetPosition: { x: box.width / 2, y: box.height / 2 },
     });
+    await confirmPlaceDialog(page);
     await expect.poll(async () => (await getDoc(page)).devices.length).toBe(1);
     const doc = await getDoc(page);
     expect(doc.devices[0]).toMatchObject({ name: "router-1", category: "router" });

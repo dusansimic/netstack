@@ -1,19 +1,18 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
-  "catalogId": "generic/switch-8-rj45-2-sfp-poe",
+  "catalogId": "generic/switch",
   "version": "1.0.0",
-  "name": "Switch 8×RJ45 PoE + 2×SFP+",
+  "name": "Switch",
   "category": "switch-l2",
   "formFactor": {
     "rackUnits": 1,
-    "width": "desktop"
+    "width": "19in"
   },
   "capabilities": {
     "managed": false,
-    "layer3": false,
-    "poeBudgetW": 120
+    "layer3": false
   },
-  "tags": ["switch", "8-port", "poe", "sfp+"],
+  "tags": ["switch", "rj45", "sfp+"],
   "ports": [
     {
       "id": "p1",
@@ -21,11 +20,7 @@
       "connector": "rj45",
       "medium": "copper",
       "speedsMbps": [10, 100, 1000],
-      "role": "access",
-      "poe": {
-        "role": "pse",
-        "standard": "802.3at"
-      }
+      "role": "access"
     },
     {
       "id": "p2",
@@ -33,11 +28,7 @@
       "connector": "rj45",
       "medium": "copper",
       "speedsMbps": [10, 100, 1000],
-      "role": "access",
-      "poe": {
-        "role": "pse",
-        "standard": "802.3at"
-      }
+      "role": "access"
     },
     {
       "id": "p3",
@@ -45,11 +36,7 @@
       "connector": "rj45",
       "medium": "copper",
       "speedsMbps": [10, 100, 1000],
-      "role": "access",
-      "poe": {
-        "role": "pse",
-        "standard": "802.3at"
-      }
+      "role": "access"
     },
     {
       "id": "p4",
@@ -57,11 +44,7 @@
       "connector": "rj45",
       "medium": "copper",
       "speedsMbps": [10, 100, 1000],
-      "role": "access",
-      "poe": {
-        "role": "pse",
-        "standard": "802.3at"
-      }
+      "role": "access"
     },
     {
       "id": "p5",
@@ -69,11 +52,7 @@
       "connector": "rj45",
       "medium": "copper",
       "speedsMbps": [10, 100, 1000],
-      "role": "access",
-      "poe": {
-        "role": "pse",
-        "standard": "802.3at"
-      }
+      "role": "access"
     },
     {
       "id": "p6",
@@ -81,11 +60,7 @@
       "connector": "rj45",
       "medium": "copper",
       "speedsMbps": [10, 100, 1000],
-      "role": "access",
-      "poe": {
-        "role": "pse",
-        "standard": "802.3at"
-      }
+      "role": "access"
     },
     {
       "id": "p7",
@@ -93,11 +68,7 @@
       "connector": "rj45",
       "medium": "copper",
       "speedsMbps": [10, 100, 1000],
-      "role": "access",
-      "poe": {
-        "role": "pse",
-        "standard": "802.3at"
-      }
+      "role": "access"
     },
     {
       "id": "p8",
@@ -105,27 +76,7 @@
       "connector": "rj45",
       "medium": "copper",
       "speedsMbps": [10, 100, 1000],
-      "role": "access",
-      "poe": {
-        "role": "pse",
-        "standard": "802.3at"
-      }
-    },
-    {
-      "id": "s1",
-      "name": "SFP+1",
-      "connector": "sfp+",
-      "medium": "fiber",
-      "speedsMbps": [1000, 10000],
-      "role": "uplink"
-    },
-    {
-      "id": "s2",
-      "name": "SFP+2",
-      "connector": "sfp+",
-      "medium": "fiber",
-      "speedsMbps": [1000, 10000],
-      "role": "uplink"
+      "role": "access"
     }
   ],
   "portGroups": [
@@ -153,7 +104,74 @@
       "numbering": "column-major",
       "shape": "sfp",
       "label": "SFP+",
-      "portIds": ["s1", "s2"]
+      "portIds": []
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "rj45",
+      "label": "RJ45 ports",
+      "min": 1,
+      "max": 48,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-rj45",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [10, 100, 1000],
+            "role": "access"
+          },
+          "naming": {
+            "prefix": "",
+            "start": 1
+          }
+        }
+      ],
+      "layout": [
+        {
+          "minCount": 0,
+          "rows": 1
+        },
+        {
+          "minCount": 13,
+          "rows": 2,
+          "gapEvery": 6
+        }
+      ]
+    },
+    {
+      "id": "sfp",
+      "label": "SFP+ ports",
+      "min": 0,
+      "max": 8,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-sfp",
+          "port": {
+            "connector": "sfp+",
+            "medium": "fiber",
+            "speedsMbps": [1000, 10000],
+            "role": "uplink"
+          },
+          "naming": {
+            "prefix": "SFP+",
+            "start": 1
+          }
+        }
+      ],
+      "layout": [
+        {
+          "minCount": 0,
+          "rows": 1
+        },
+        {
+          "minCount": 3,
+          "rows": 2
+        }
+      ]
     }
   ]
 }

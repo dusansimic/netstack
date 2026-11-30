@@ -1,13 +1,12 @@
-import { instantiateTemplate } from "@netstack/catalog";
 import type { DeviceType } from "@netstack/format";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { useCallback, useRef, useState } from "react";
 import { Canvas } from "@/canvas/canvas";
-import { faceplateFor } from "@/canvas/faceplate";
-import { findFreePosition } from "@/canvas/placement";
-import { editorStore, useEditorStore } from "@/store";
+import { useEditorStore } from "@/store";
 import { Inspector } from "./inspector/inspector";
 import { Palette } from "./palette";
+import { requestOrPlace } from "./place";
+import { PlaceDeviceDialog } from "./place-device-dialog";
 import { ProblemsPanel } from "./problems-panel";
 import { focusSearch } from "./search-box";
 import { ShortcutsDialog } from "./shortcuts-dialog";
@@ -24,29 +23,19 @@ function EditorLayout() {
   const focusSearchBox = useCallback(() => focusSearch(searchRef.current), []);
   useShortcuts({ focusSearch: focusSearchBox, showHelp });
 
-  /** Adds `template` at the middle of the visible canvas, on a free spot. */
+  /** Middle of the visible canvas in flow coordinates, resolved when called (also at dialog confirm). */
+  const viewportCenter = useCallback(() => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    return screenToFlowPosition({
+      x: rect ? rect.left + rect.width / 2 : window.innerWidth / 2,
+      y: rect ? rect.top + rect.height / 2 : window.innerHeight / 2,
+    });
+  }, [screenToFlowPosition]);
+
+  /** Adds `template` at the middle of the visible canvas, after asking for port counts if needed. */
   const addAtViewportCenter = useCallback(
-    (template: DeviceType) => {
-      const rect = canvasRef.current?.getBoundingClientRect();
-      const center = screenToFlowPosition({
-        x: rect ? rect.left + rect.width / 2 : window.innerWidth / 2,
-        y: rect ? rect.top + rect.height / 2 : window.innerHeight / 2,
-      });
-      const state = editorStore.getState();
-      const size = faceplateFor(instantiateTemplate(template), "faceplate", new Set());
-      const occupied = state.flow.nodes
-        .filter((n) => !n.parentId && n.type === "device")
-        .map((n) => ({
-          x: n.position.x,
-          y: n.position.y,
-          w: n.measured?.width ?? n.width ?? 160,
-          h: n.measured?.height ?? n.height ?? 80,
-        }));
-      const position = findFreePosition(occupied, center, { w: size.width, h: size.height });
-      const id = state.addDevice(template, position);
-      state.select({ deviceIds: [id], linkIds: [] });
-    },
-    [screenToFlowPosition],
+    (template: DeviceType) => requestOrPlace(template, { kind: "center" }, viewportCenter),
+    [viewportCenter],
   );
 
   return (
@@ -70,6 +59,7 @@ function EditorLayout() {
         </aside>
       </div>
       <ProblemsPanel />
+      <PlaceDeviceDialog viewportCenter={viewportCenter} />
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );

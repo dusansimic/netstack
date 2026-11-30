@@ -1,8 +1,8 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   "catalogId": "generic/hypervisor",
-  "version": "1.0.0",
-  "name": "Hypervisor 2×SFP+ + 2×RJ45 + IPMI",
+  "version": "1.1.0",
+  "name": "Hypervisor",
   "category": "hypervisor",
   "formFactor": {
     "rackUnits": 2,
@@ -90,6 +90,50 @@
       "shape": "rj45",
       "label": "IPMI",
       "portIds": ["ipmi"]
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "sfp",
+      "label": "SFP+ ports",
+      "min": 0,
+      "max": 8,
+      "groups": [
+        {
+          "groupId": "g-sfp",
+          "port": {
+            "connector": "sfp+",
+            "medium": "fiber",
+            "speedsMbps": [1000, 10000],
+            "role": "lan"
+          },
+          "naming": {
+            "prefix": "SFP+",
+            "start": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "rj45",
+      "label": "RJ45 ports (eth0…)",
+      "min": 0,
+      "max": 8,
+      "groups": [
+        {
+          "groupId": "g-rj45",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [100, 1000, 2500],
+            "role": "lan"
+          },
+          "naming": {
+            "prefix": "eth",
+            "start": 0
+          }
+        }
+      ]
     }
   ]
 }

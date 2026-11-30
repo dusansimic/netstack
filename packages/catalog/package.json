@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./instantiate": "./src/instantiate.ts"
+    "./instantiate": "./src/instantiate.ts",
+    "./port-sets": "./src/port-sets.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -11,17 +11,13 @@ import laptop from "../generic/laptop.json";
 import modem from "../generic/modem.json";
 import nas from "../generic/nas.json";
 import ont from "../generic/ont.json";
-import patchPanel24 from "../generic/patch-panel-24.json";
+import patchPanel from "../generic/patch-panel.json";
 import pc from "../generic/pc.json";
-import router5Rj45 from "../generic/router-5-rj45.json";
+import router from "../generic/router.json";
 import server from "../generic/server.json";
-import switch5Rj45 from "../generic/switch-5-rj45.json";
-import switch8Rj45 from "../generic/switch-8-rj45.json";
-import switch8Rj452SfpPoe from "../generic/switch-8-rj45-2-sfp-poe.json";
-import switch16Rj45 from "../generic/switch-16-rj45.json";
-import switch24Rj454Sfp from "../generic/switch-24-rj45-4-sfp.json";
-import switch48Rj454Sfp from "../generic/switch-48-rj45-4-sfp.json";
-import switchL324Rj454Sfp from "../generic/switch-l3-24-rj45-4-sfp.json";
+import switchBase from "../generic/switch.json";
+import switchL3 from "../generic/switch-l3.json";
+import switchPoe from "../generic/switch-poe.json";
 import vm from "../generic/vm.json";
 
 export {
@@ -30,6 +26,7 @@ export {
   instantiateTemplate,
   nextName,
 } from "./instantiate";
+export { type ResolvedPortSet, resolvePortSets, templatePortSets } from "./port-sets";
 
 export interface TemplateGroup {
   id: string;
@@ -49,17 +46,13 @@ const raw: unknown[] = [
   modem,
   nas,
   ont,
-  patchPanel24,
+  patchPanel,
   pc,
-  router5Rj45,
+  router,
   server,
-  switch16Rj45,
-  switch24Rj454Sfp,
-  switch48Rj454Sfp,
-  switch5Rj45,
-  switch8Rj452SfpPoe,
-  switch8Rj45,
-  switchL324Rj454Sfp,
+  switchBase,
+  switchL3,
+  switchPoe,
   vm,
 ];
 
@@ -125,4 +118,43 @@ const byId = new Map(genericTemplates.map((t) => [t.catalogId, t]));
 
 export function getTemplate(catalogId: string): DeviceType | undefined {
   return byId.get(catalogId);
+}
+
+/** Pre-merge catalog ids and the current preset + port counts that reproduce them. */
+export const LEGACY_ALIASES: Record<
+  string,
+  { catalogId: string; portCounts: Record<string, number> }
+> = {
+  "generic/switch-5-rj45": { catalogId: "generic/switch", portCounts: { rj45: 5, sfp: 0 } },
+  "generic/switch-8-rj45": { catalogId: "generic/switch", portCounts: { rj45: 8, sfp: 0 } },
+  "generic/switch-16-rj45": { catalogId: "generic/switch", portCounts: { rj45: 16, sfp: 0 } },
+  "generic/switch-24-rj45-4-sfp": {
+    catalogId: "generic/switch",
+    portCounts: { rj45: 24, sfp: 4 },
+  },
+  "generic/switch-48-rj45-4-sfp": {
+    catalogId: "generic/switch",
+    portCounts: { rj45: 48, sfp: 4 },
+  },
+  "generic/switch-8-rj45-2-sfp-poe": {
+    catalogId: "generic/switch-poe",
+    portCounts: { rj45: 8, sfp: 2 },
+  },
+  "generic/switch-l3-24-rj45-4-sfp": {
+    catalogId: "generic/switch-l3",
+    portCounts: { rj45: 24, sfp: 4 },
+  },
+  "generic/router-5-rj45": { catalogId: "generic/router", portCounts: { lan: 4 } },
+  "generic/patch-panel-24": { catalogId: "generic/patch-panel", portCounts: { ports: 24 } },
+};
+
+/** Resolves a current or legacy catalog id; `portCounts` is set only for legacy ids. */
+export function resolveCatalogId(
+  catalogId: string,
+): { template: DeviceType; portCounts?: Record<string, number> } | undefined {
+  const direct = byId.get(catalogId);
+  if (direct) return { template: direct };
+  const alias = LEGACY_ALIASES[catalogId];
+  const template = alias ? byId.get(alias.catalogId) : undefined;
+  return alias && template ? { template, portCounts: { ...alias.portCounts } } : undefined;
 }

@@ -15,10 +15,9 @@ import { TEMPLATE_MIME } from "@/editor/palette";
 import { connectError, editorStore, type FlowEdge, type FlowNode, useEditorStore } from "@/store";
 import { CableEdge } from "./cable-edge";
 import "./canvas.css";
-import { getTemplate, instantiateTemplate } from "@netstack/catalog";
+import { getTemplate } from "@netstack/catalog";
+import { requestOrPlace } from "@/editor/place";
 import { DeviceNode } from "./device-node";
-import { dropNodesFrom, planDrop } from "./drop";
-import { faceplateFor } from "./faceplate";
 import { FocusController } from "./focus-controller";
 import { GroupNode } from "./group-node";
 import { PortTooltip } from "./port-tooltip";
@@ -81,20 +80,8 @@ export function Canvas() {
       if (!template) return;
       e.preventDefault();
       const p = screenToFlowPosition({ x: e.clientX, y: e.clientY });
-      const guest = template.category === "vm" || template.category === "container";
-      const fp = faceplateFor(
-        instantiateTemplate(template),
-        guest ? "compact" : "faceplate",
-        new Set(),
-      );
-      const plan = planDrop(
-        dropNodesFrom(actions().flow.nodes),
-        template.category,
-        { w: fp.width, h: fp.height },
-        p,
-      );
-      const id = actions().addDevice(template, plan.position, plan.opts);
-      actions().select({ deviceIds: [id], linkIds: [] });
+      // The point is captured now; the count dialog (if any) places there on confirm.
+      requestOrPlace(template, { kind: "point", x: p.x, y: p.y }, () => p);
     },
     [screenToFlowPosition],
   );

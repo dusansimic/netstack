@@ -6,8 +6,10 @@ import {
   getState,
   groupOffsetFromCanvasCenter,
   newDocument,
+  placeWithCounts,
   ROUTER,
-  SWITCH_SFP,
+  SW_24_4,
+  SWITCH,
 } from "./helpers";
 
 const GROUP_ITEM = '[data-testid="problem-item"]';
@@ -29,7 +31,7 @@ async function panAway(page: Page, deviceId: string) {
 
 /** A router (rj45) cabled to an SFP+ cage without module: SEM101. */
 async function mismatchedLink(page: Page) {
-  const sw = await addDevice(page, SWITCH_SFP);
+  const sw = await placeWithCounts(page, SWITCH, SW_24_4);
   const rt = await addDevice(page, ROUTER);
   const link = await connect(page, rt, "LAN1", sw, "SFP+1");
   return { sw, rt, link };
@@ -77,7 +79,7 @@ test.describe("problems panel", () => {
 
   test("problems are recomputed after edits, not on every keystroke", async ({ page }) => {
     await newDocument(page);
-    await addDevice(page, SWITCH_SFP);
+    await placeWithCounts(page, SWITCH, SW_24_4);
     // a lone device is an info (SEM201) right after the debounce
     await expect.poll(async () => (await getState(page)).problemCodes).toEqual(["SEM201"]);
     await expect(page.getByTestId("count-info")).toHaveText("1 info");

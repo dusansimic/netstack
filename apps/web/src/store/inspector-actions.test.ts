@@ -10,8 +10,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createEditorStore, type EditorStore } from "./editor-store";
 
 const tpl = (id: string) => getTemplate(`generic/${id}`) as DeviceType;
-const SWITCH = tpl("switch-8-rj45");
-const ROUTER = tpl("router-5-rj45");
+const SWITCH = tpl("switch");
+const ROUTER = tpl("router");
 
 let store: EditorStore;
 const s = () => store.getState();

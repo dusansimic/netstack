@@ -1,8 +1,8 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
-  "catalogId": "generic/patch-panel-24",
+  "catalogId": "generic/patch-panel",
   "version": "1.0.0",
-  "name": "Patch panel 24",
+  "name": "Patch panel",
   "category": "patch-panel",
   "formFactor": {
     "rackUnits": 1,
@@ -400,6 +400,52 @@
         "r22",
         "r23",
         "r24"
+      ]
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "ports",
+      "label": "Ports",
+      "min": 1,
+      "max": 48,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-front",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [10, 100, 1000, 2500, 5000, 10000]
+          },
+          "naming": {
+            "prefix": "",
+            "start": 1
+          }
+        },
+        {
+          "groupId": "g-rear",
+          "port": {
+            "connector": "x-punchdown",
+            "medium": "copper"
+          },
+          "naming": {
+            "prefix": "R",
+            "start": 1
+          }
+        }
+      ],
+      "layout": [
+        {
+          "minCount": 0,
+          "rows": 1,
+          "gapEvery": 6
+        },
+        {
+          "minCount": 25,
+          "rows": 2,
+          "gapEvery": 6
+        }
       ]
     }
   ]

@@ -1,12 +1,15 @@
 import type {
   Cable,
   Device,
+  GroupResize,
   Link,
   NetstackDocument,
   PortRef,
+  ResizeError,
   View,
   ViewNodeDisplay,
 } from "@netstack/format";
+import { portsInUse, resizePortGroups } from "@netstack/format";
 import { inferCable } from "@/canvas/cable-style";
 import { portKey } from "./mapping";
 
@@ -135,11 +138,45 @@ export function copyName(name: string, taken: ReadonlySet<string>): string {
 }
 
 /**
- * Duplicates devices (not their links): fresh ids for device, ports and port groups, a free
+ * Duplicates devices (not their links): fresh ids for device and ports (port groups keep their
+ * ids, which are only unique per device and match template group ids), a free
  * "-copy" name, and a view node offset by `offset` px. Identity-like data that would collide with
  * the original (hostname, mgmt addresses, serial, asset tag, rack placement) is not copied.
  * Returns the new device ids in the order of `ids`.
  */
+export type ResizePortsResult =
+  | { ok: true }
+  | { ok: false; error: "unknown-device" | ResizeError; portIds?: string[] };
+
+/**
+ * Resizes port groups of a device (see `resizePortGroups`). Writes `ports` and `portGroups` only on
+ * success, so a failure leaves the draft untouched.
+ */
+export function resizePorts(
+  doc: NetstackDocument,
+  deviceId: string,
+  resizes: readonly GroupResize[],
+  newId: () => string,
+): ResizePortsResult {
+  const device = doc.devices.find((d) => d.id === deviceId);
+  if (!device) return { ok: false, error: "unknown-device" };
+  const inUse = portsInUse(doc, deviceId);
+  const result = resizePortGroups(
+    { ports: clone(device.ports), portGroups: clone(device.portGroups) },
+    resizes,
+    newId,
+    inUse,
+  );
+  if (!result.ok) {
+    return result.portIds
+      ? { ok: false, error: result.error, portIds: result.portIds }
+      : { ok: false, error: result.error };
+  }
+  device.ports = result.ports;
+  device.portGroups = result.portGroups;
+  return { ok: true };
+}
+
 export function duplicateDevices(
   doc: NetstackDocument,
   ids: readonly string[],
@@ -164,7 +201,6 @@ export function duplicateDevices(
     }
     const portGroups = src.portGroups.map((g) => ({
       ...clone(g),
-      id: newId(),
       portIds: g.portIds.map((pid) => portIds.get(pid) ?? pid),
     }));
     const device: Device = {
