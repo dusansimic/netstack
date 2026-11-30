@@ -15,6 +15,7 @@ import {
   editorStore,
   LAYERS,
   layerVisible,
+  type MainView,
   useEditorStore,
   useHistory,
 } from "@/store";
@@ -173,6 +174,35 @@ function ArrangeButton() {
   );
 }
 
+/** "Canvas | Tables": what fills the main area. */
+function ViewToggle() {
+  const view = useEditorStore((s) => s.ui.mainView);
+  return (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      spacing={0}
+      aria-label="Main view"
+      value={view}
+      onValueChange={(v) => {
+        if (v) editorStore.getState().setMainView(v as MainView);
+      }}
+    >
+      <ToggleGroupItem value="canvas" data-testid="view-canvas" title="Diagram canvas">
+        Canvas
+      </ToggleGroupItem>
+      <ToggleGroupItem
+        value="tables"
+        data-testid="view-tables"
+        title="Devices, cables and ports as tables"
+      >
+        Tables
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+
 export interface ToolbarProps {
   onHelp: () => void;
   onOpen: () => void;
@@ -186,6 +216,7 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
 ) {
   const { canUndo, canRedo } = useHistory();
   const { fitView } = useReactFlow();
+  const tablesShown = useEditorStore((s) => s.ui.mainView === "tables");
   return (
     <>
       <div
@@ -253,6 +284,8 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
           <Maximize aria-hidden /> Fit view
         </Button>
         <ArrangeButton />
+        <div className="mx-1 h-5 w-px bg-border" aria-hidden />
+        <ViewToggle />
         <span className="ml-auto" />
         <SearchBox ref={searchRef} />
         <ProblemStatusButton />
@@ -267,15 +300,17 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
           <Keyboard aria-hidden />
         </Button>
       </div>
-      <div
-        role="toolbar"
-        aria-label="Canvas"
-        className="flex h-9 shrink-0 items-center gap-4 border-b px-3"
-      >
-        <ConnectionModeToggle />
-        <div className="h-5 w-px bg-border" aria-hidden />
-        <LayerToggles />
-      </div>
+      {!tablesShown && (
+        <div
+          role="toolbar"
+          aria-label="Canvas"
+          className="flex h-9 shrink-0 items-center gap-4 border-b px-3"
+        >
+          <ConnectionModeToggle />
+          <div className="h-5 w-px bg-border" aria-hidden />
+          <LayerToggles />
+        </div>
+      )}
     </>
   );
 });

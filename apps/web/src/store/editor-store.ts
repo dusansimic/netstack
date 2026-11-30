@@ -67,6 +67,8 @@ export interface PendingPlacement {
   at: { kind: "point"; x: number; y: number } | { kind: "center" };
 }
 export type ConnectionMode = "physical" | "logical";
+/** What fills the main area of the editor: the diagram or the tables. */
+export type MainView = "canvas" | "tables";
 /** A logical connection drawn on the canvas, waiting for the dialog to choose its details. */
 export interface PendingLogical {
   a: string;
@@ -96,6 +98,10 @@ export interface UiState {
   pendingLogical: PendingLogical | null;
   /** Drag out of a host waiting for confirmation (null: none). */
   pendingDetach: PendingDetach | null;
+  /** Canvas or tables in the main area (the canvas stays mounted while tables show). */
+  mainView: MainView;
+  /** Active tab of the tables view (id of a `TableDef`). */
+  tablesTab: string;
 }
 export interface FlowState {
   nodes: FlowNode[];
@@ -232,6 +238,9 @@ export interface EditorActions {
   /** Opens the logical link dialog for a connection between two devices. Not in history. */
   requestLogical: (pending: PendingLogical) => void;
   cancelLogical: () => void;
+  /** Switches between the canvas and the tables. Not in history. */
+  setMainView: (view: MainView) => void;
+  setTablesTab: (tab: string) => void;
 }
 
 export interface EditorState extends EditorActions {
@@ -421,6 +430,8 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             lastPortCounts: {},
             pendingLogical: null,
             pendingDetach: null,
+            mainView: "canvas",
+            tablesTab: "devices",
           },
 
           loadDocument: (doc) => {
@@ -439,6 +450,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                 placement: null,
                 pendingLogical: null,
                 pendingDetach: null,
+                mainView: "canvas",
               },
             }));
             get().syncFlowFromDoc();
@@ -868,6 +880,12 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           cancelLogical: () => {
             set((s) => ({ ui: { ...s.ui, pendingLogical: null } }));
+          },
+          setMainView: (mainView) => {
+            set((s) => (s.ui.mainView === mainView ? s : { ui: { ...s.ui, mainView } }));
+          },
+          setTablesTab: (tablesTab) => {
+            set((s) => (s.ui.tablesTab === tablesTab ? s : { ui: { ...s.ui, tablesTab } }));
           },
           rememberPortCounts: (catalogId, counts) => {
             set((s) => ({

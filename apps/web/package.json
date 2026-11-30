@@ -16,6 +16,7 @@
     "@netstack/catalog": "workspace:*",
     "@netstack/format": "workspace:*",
     "@tanstack/react-form": "1.33.6",
+    "@tanstack/react-virtual": "3.14.26",
     "@xyflow/react": "13.0.3",
     "browser-fs-access": "0.39.0",
     "class-variance-authority": "0.7.1",
