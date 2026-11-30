@@ -44,7 +44,11 @@
       "type": "string",
       "minLength": 1
     },
-    "model": { "title": "Model", "description": "Model name.", "type": "string" },
+    "model": {
+      "title": "Model",
+      "description": "Model name.",
+      "type": "string"
+    },
     "partNumber": {
       "title": "Part number",
       "description": "Manufacturer part number.",
@@ -61,27 +65,224 @@
       "type": "string",
       "format": "uri"
     },
-    "formFactor": { "$ref": "netstack.schema.json#/$defs/FormFactor" },
-    "capabilities": { "$ref": "netstack.schema.json#/$defs/Capabilities" },
+    "formFactor": {
+      "$ref": "netstack.schema.json#/$defs/FormFactor"
+    },
+    "capabilities": {
+      "$ref": "netstack.schema.json#/$defs/Capabilities"
+    },
     "ports": {
       "title": "Ports",
       "description": "Data ports of the device.",
       "type": "array",
-      "items": { "$ref": "netstack.schema.json#/$defs/Port" }
+      "items": {
+        "$ref": "netstack.schema.json#/$defs/Port"
+      }
     },
     "portGroups": {
       "title": "Port groups",
       "description": "Faceplate layout of the ports.",
       "type": "array",
-      "items": { "$ref": "netstack.schema.json#/$defs/PortGroup" }
+      "items": {
+        "$ref": "netstack.schema.json#/$defs/PortGroup"
+      }
+    },
+    "adjustablePorts": {
+      "title": "Adjustable ports",
+      "description": "Port sets whose size the user can choose when placing the device or later in the inspector. Each set resizes one or more port groups of this template together. Additive hint only: the device stores its own resolved ports.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AdjustablePortSet"
+      }
     },
     "tags": {
       "title": "Tags",
       "description": "Free-form labels used for palette search.",
       "$ref": "netstack.schema.json#/$defs/Tags"
     },
-    "extensions": { "$ref": "netstack.schema.json#/$defs/Extensions" }
+    "extensions": {
+      "$ref": "netstack.schema.json#/$defs/Extensions"
+    }
   },
-  "if": { "properties": { "vendor": { "type": "string" } }, "required": ["vendor"] },
-  "then": { "properties": { "source": { "type": "string" } }, "required": ["source"] }
+  "if": {
+    "properties": {
+      "vendor": {
+        "type": "string"
+      }
+    },
+    "required": ["vendor"]
+  },
+  "then": {
+    "properties": {
+      "source": {
+        "type": "string"
+      }
+    },
+    "required": ["source"]
+  },
+  "$defs": {
+    "AdjustablePortSet": {
+      "title": "AdjustablePortSet",
+      "description": "A set of port groups that are resized together to the same port count.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "min", "max", "groups"],
+      "properties": {
+        "id": {
+          "title": "Set id",
+          "description": "Identifier unique within the template. Key of the port count in placement options.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "title": "Label",
+          "description": "Human-readable name of the set, for example 'RJ45 ports'.",
+          "type": "string",
+          "minLength": 1
+        },
+        "min": {
+          "title": "Minimum",
+          "description": "Smallest allowed port count per group.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "title": "Maximum",
+          "description": "Largest allowed port count per group. Must be at least min.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "prompt": {
+          "title": "Prompt on placement",
+          "description": "When true, placing the device asks for this set's port count first.",
+          "type": "boolean",
+          "default": false
+        },
+        "groups": {
+          "title": "Groups",
+          "description": "Port groups resized together, all to the same count.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/AdjustableGroup"
+          }
+        },
+        "layout": {
+          "title": "Layout",
+          "description": "Faceplate layout by port count. The entry with the largest minCount not above the count applies.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LayoutBreakpoint"
+          }
+        }
+      }
+    },
+    "AdjustableGroup": {
+      "title": "AdjustableGroup",
+      "description": "How one port group of the template grows and shrinks.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groupId", "port", "naming"],
+      "properties": {
+        "groupId": {
+          "title": "Group id",
+          "description": "Id of a portGroup of this template. A group belongs to at most one set.",
+          "type": "string",
+          "minLength": 1
+        },
+        "port": {
+          "title": "Port prototype",
+          "description": "Properties copied onto every port the set adds.",
+          "$ref": "#/$defs/PortPrototype"
+        },
+        "naming": {
+          "title": "Naming",
+          "description": "Port names are prefix + (start + index).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prefix", "start"],
+          "properties": {
+            "prefix": {
+              "title": "Prefix",
+              "description": "Text before the number. May be empty.",
+              "type": "string"
+            },
+            "start": {
+              "title": "Start",
+              "description": "Number of the first port.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "PortPrototype": {
+      "title": "PortPrototype",
+      "description": "Port properties shared by every port a set generates: a Port without id and name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["connector"],
+      "properties": {
+        "connector": {
+          "title": "Connector",
+          "description": "Connector type.",
+          "$ref": "netstack.schema.json#/$defs/Connector"
+        },
+        "medium": {
+          "title": "Medium",
+          "description": "Medium the port is intended for.",
+          "$ref": "netstack.schema.json#/$defs/PortMedium"
+        },
+        "speedsMbps": {
+          "title": "Supported speeds",
+          "description": "Supported link speeds in Mbps, for example [100, 1000, 2500].",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "poe": {
+          "$ref": "netstack.schema.json#/$defs/PoeSpec"
+        },
+        "role": {
+          "title": "Role",
+          "description": "Intended function of the port.",
+          "$ref": "netstack.schema.json#/$defs/PortRole"
+        }
+      }
+    },
+    "LayoutBreakpoint": {
+      "title": "LayoutBreakpoint",
+      "description": "Faceplate layout applying from a given port count upwards.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minCount", "rows"],
+      "properties": {
+        "minCount": {
+          "title": "Minimum count",
+          "description": "Smallest port count this entry applies to.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows": {
+          "title": "Rows",
+          "description": "Number of grid rows (1 to 8).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "gapEvery": {
+          "title": "Gap every N columns",
+          "description": "Insert a half-slot visual gap after every N columns. Omit for no gap.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
 }

@@ -9,6 +9,14 @@ export type { MigrationStep } from "./migrate";
 export { MIGRATIONS, migrate } from "./migrate";
 export type { ParseResult } from "./parse";
 export { parseDocument } from "./parse";
+export type { GroupResize, ResizeError, ResizeResult } from "./ports";
+export {
+  groupSpan,
+  INFERRED_MAX_PORTS,
+  inferGroupResize,
+  portsInUse,
+  resizePortGroups,
+} from "./ports";
 export type { Problem, ProblemSeverity, SchemaError } from "./problems";
 export type { SemanticRule } from "./semantics";
 export { SEMANTIC_RULES, validateSemantics } from "./semantics";

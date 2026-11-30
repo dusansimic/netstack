@@ -214,4 +214,52 @@ describe("validateDeviceType", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[0]?.path).toBe("/ports/0/connector");
   });
+
+  describe("adjustablePorts", () => {
+    const adjustable = () => ({
+      ...generic(),
+      adjustablePorts: [
+        {
+          id: "rj45",
+          label: "RJ45 ports",
+          min: 1,
+          max: 48,
+          prompt: true,
+          groups: [
+            {
+              groupId: "g",
+              naming: { prefix: "", start: 1 },
+              port: {
+                connector: "rj45",
+                medium: "copper",
+                speedsMbps: [10, 100, 1000],
+                role: "access",
+              },
+            },
+          ],
+          layout: [
+            { minCount: 0, rows: 1 },
+            { minCount: 13, rows: 2, gapEvery: 6 },
+          ],
+        },
+      ],
+    });
+
+    it("accepts the adjustable port shape", () => {
+      const r = validateDeviceType(adjustable());
+      expect(r.ok).toBe(true);
+    });
+
+    it("rejects unknown keys inside adjustablePorts", () => {
+      const bad = adjustable();
+      (bad.adjustablePorts[0] as Record<string, unknown>).bogus = 1;
+      const r = validateDeviceType(bad);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors[0]?.path).toBe("/adjustablePorts/0/bogus");
+
+      const nested = adjustable();
+      (nested.adjustablePorts[0]?.groups[0]?.port as Record<string, unknown>).id = "p1";
+      expect(validateDeviceType(nested).ok).toBe(false);
+    });
+  });
 });
