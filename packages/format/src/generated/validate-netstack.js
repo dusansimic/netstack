@@ -1310,6 +1310,127 @@ var schema31 = {
           description: "Free-text description.",
           type: "string",
         },
+        addresses: {
+          title: "IP addresses",
+          description: "IP addresses documented in this network (IPAM). Added in format 1.1.",
+          type: "array",
+          items: { $ref: "#/$defs/IpAddress" },
+        },
+        ranges: {
+          title: "IP ranges",
+          description:
+            "Address ranges of this network, for example DHCP pools or reserved blocks (IPAM). Added in format 1.1.",
+          type: "array",
+          items: { $ref: "#/$defs/IpRange" },
+        },
+        extensions: { $ref: "#/$defs/Extensions" },
+      },
+    },
+    IpAddressText: {
+      title: "IpAddressText",
+      description:
+        "A single IPv4 (dotted quad) or IPv6 address, without prefix length. The pattern is a coarse shape check; exact parsing is done by the semantic validator.",
+      type: "string",
+      pattern: "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+    },
+    IpAddressStatus: {
+      title: "IpAddressStatus",
+      description: "Lifecycle state of a documented IP address. Custom values use the 'x-' prefix.",
+      anyOf: [
+        { enum: ["active", "reserved", "dhcp", "deprecated"] },
+        { type: "string", pattern: "^x-[a-z0-9-]+$" },
+      ],
+    },
+    IpRangePurpose: {
+      title: "IpRangePurpose",
+      description: "What an address range is used for. Custom values use the 'x-' prefix.",
+      anyOf: [
+        { enum: ["dhcp", "static", "reserved"] },
+        { type: "string", pattern: "^x-[a-z0-9-]+$" },
+      ],
+    },
+    IpAddress: {
+      title: "IpAddress",
+      description:
+        "An IP address documented in a network (IPAM), optionally assigned to a device and port.",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "address"],
+      dependentRequired: { portId: ["deviceId"] },
+      properties: {
+        id: {
+          title: "Address id",
+          description: "Identifier unique among IP addresses and ranges.",
+          $ref: "#/$defs/Id",
+        },
+        address: {
+          title: "Address",
+          description:
+            "IPv4 or IPv6 address without prefix length, for example 192.168.10.5 or fd00:10::5.",
+          $ref: "#/$defs/IpAddressText",
+        },
+        deviceId: {
+          title: "Device",
+          description: "Id of the device this address is assigned to.",
+          $ref: "#/$defs/Id",
+        },
+        portId: {
+          title: "Port",
+          description:
+            "Id of the port (of the device given by deviceId) this address is assigned to. Requires deviceId.",
+          $ref: "#/$defs/Id",
+        },
+        dnsName: {
+          title: "DNS name",
+          description: "DNS name that resolves to this address.",
+          type: "string",
+        },
+        status: {
+          title: "Status",
+          description: "Lifecycle state of the address.",
+          $ref: "#/$defs/IpAddressStatus",
+        },
+        description: {
+          title: "Description",
+          description: "Free-text description.",
+          type: "string",
+        },
+        extensions: { $ref: "#/$defs/Extensions" },
+      },
+    },
+    IpRange: {
+      title: "IpRange",
+      description: "A contiguous range of addresses inside a network, both ends inclusive.",
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "start", "end", "purpose"],
+      properties: {
+        id: {
+          title: "Range id",
+          description: "Identifier unique among IP addresses and ranges.",
+          $ref: "#/$defs/Id",
+        },
+        start: {
+          title: "Start",
+          description: "First address of the range (inclusive).",
+          $ref: "#/$defs/IpAddressText",
+        },
+        end: {
+          title: "End",
+          description:
+            "Last address of the range (inclusive). Must be of the same family as start and not lower than it.",
+          $ref: "#/$defs/IpAddressText",
+        },
+        purpose: {
+          title: "Purpose",
+          description: "What the range is used for.",
+          $ref: "#/$defs/IpRangePurpose",
+        },
+        description: {
+          title: "Description",
+          description: "Free-text description.",
+          type: "string",
+        },
         extensions: { $ref: "#/$defs/Extensions" },
       },
     },
@@ -8000,11 +8121,850 @@ var schema105 = {
       $ref: "#/$defs/Color",
     },
     description: { title: "Description", description: "Free-text description.", type: "string" },
+    addresses: {
+      title: "IP addresses",
+      description: "IP addresses documented in this network (IPAM). Added in format 1.1.",
+      type: "array",
+      items: { $ref: "#/$defs/IpAddress" },
+    },
+    ranges: {
+      title: "IP ranges",
+      description:
+        "Address ranges of this network, for example DHCP pools or reserved blocks (IPAM). Added in format 1.1.",
+      type: "array",
+      items: { $ref: "#/$defs/IpRange" },
+    },
     extensions: { $ref: "#/$defs/Extensions" },
   },
 };
 var pattern48 = new RegExp("^(?:\\d{1,3}\\.){3}\\d{1,3}/\\d{1,2}$", "u");
 var pattern49 = new RegExp("^[0-9a-fA-F:]+/\\d{1,3}$", "u");
+var schema114 = {
+  title: "IpAddressStatus",
+  description: "Lifecycle state of a documented IP address. Custom values use the 'x-' prefix.",
+  anyOf: [
+    { enum: ["active", "reserved", "dhcp", "deprecated"] },
+    { type: "string", pattern: "^x-[a-z0-9-]+$" },
+  ],
+};
+var pattern53 = new RegExp(
+  "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+  "u",
+);
+function validate55(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate55.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = void 0;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = void 0;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.id === void 0) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "id" },
+        message: "must have required property 'id'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.address === void 0) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "address" },
+        message: "must have required property 'address'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (
+        !(
+          key0 === "id" ||
+          key0 === "address" ||
+          key0 === "deviceId" ||
+          key0 === "portId" ||
+          key0 === "dnsName" ||
+          key0 === "status" ||
+          key0 === "description" ||
+          key0 === "extensions"
+        )
+      ) {
+        const err2 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+    }
+    if (data.id !== void 0) {
+      let data0 = data.id;
+      if (typeof data0 === "string") {
+        if (!pattern5.test(data0)) {
+          const err3 = {
+            instancePath: instancePath + "/id",
+            schemaPath: "#/$defs/Id/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[A-Za-z0-9._:-]{1,128}$" },
+            message: 'must match pattern "^[A-Za-z0-9._:-]{1,128}$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err3];
+          } else {
+            vErrors.push(err3);
+          }
+          errors++;
+        }
+      } else {
+        const err4 = {
+          instancePath: instancePath + "/id",
+          schemaPath: "#/$defs/Id/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+    }
+    if (data.address !== void 0) {
+      let data1 = data.address;
+      if (typeof data1 === "string") {
+        if (!pattern53.test(data1)) {
+          const err5 = {
+            instancePath: instancePath + "/address",
+            schemaPath: "#/$defs/IpAddressText/pattern",
+            keyword: "pattern",
+            params: {
+              pattern:
+                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+            },
+            message:
+              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err5];
+          } else {
+            vErrors.push(err5);
+          }
+          errors++;
+        }
+      } else {
+        const err6 = {
+          instancePath: instancePath + "/address",
+          schemaPath: "#/$defs/IpAddressText/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+    }
+    if (data.deviceId !== void 0) {
+      let data2 = data.deviceId;
+      if (typeof data2 === "string") {
+        if (!pattern5.test(data2)) {
+          const err7 = {
+            instancePath: instancePath + "/deviceId",
+            schemaPath: "#/$defs/Id/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[A-Za-z0-9._:-]{1,128}$" },
+            message: 'must match pattern "^[A-Za-z0-9._:-]{1,128}$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+      } else {
+        const err8 = {
+          instancePath: instancePath + "/deviceId",
+          schemaPath: "#/$defs/Id/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err8];
+        } else {
+          vErrors.push(err8);
+        }
+        errors++;
+      }
+    }
+    if (data.portId !== void 0) {
+      let data3 = data.portId;
+      if (typeof data3 === "string") {
+        if (!pattern5.test(data3)) {
+          const err9 = {
+            instancePath: instancePath + "/portId",
+            schemaPath: "#/$defs/Id/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[A-Za-z0-9._:-]{1,128}$" },
+            message: 'must match pattern "^[A-Za-z0-9._:-]{1,128}$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+      } else {
+        const err10 = {
+          instancePath: instancePath + "/portId",
+          schemaPath: "#/$defs/Id/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err10];
+        } else {
+          vErrors.push(err10);
+        }
+        errors++;
+      }
+    }
+    if (data.dnsName !== void 0) {
+      if (typeof data.dnsName !== "string") {
+        const err11 = {
+          instancePath: instancePath + "/dnsName",
+          schemaPath: "#/properties/dnsName/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err11];
+        } else {
+          vErrors.push(err11);
+        }
+        errors++;
+      }
+    }
+    if (data.status !== void 0) {
+      let data5 = data.status;
+      const _errs18 = errors;
+      let valid6 = false;
+      const _errs19 = errors;
+      if (
+        !(data5 === "active" || data5 === "reserved" || data5 === "dhcp" || data5 === "deprecated")
+      ) {
+        const err12 = {
+          instancePath: instancePath + "/status",
+          schemaPath: "#/$defs/IpAddressStatus/anyOf/0/enum",
+          keyword: "enum",
+          params: { allowedValues: schema114.anyOf[0].enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err12];
+        } else {
+          vErrors.push(err12);
+        }
+        errors++;
+      }
+      var _valid0 = _errs19 === errors;
+      valid6 = valid6 || _valid0;
+      const _errs20 = errors;
+      if (typeof data5 === "string") {
+        if (!pattern8.test(data5)) {
+          const err13 = {
+            instancePath: instancePath + "/status",
+            schemaPath: "#/$defs/IpAddressStatus/anyOf/1/pattern",
+            keyword: "pattern",
+            params: { pattern: "^x-[a-z0-9-]+$" },
+            message: 'must match pattern "^x-[a-z0-9-]+$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err13];
+          } else {
+            vErrors.push(err13);
+          }
+          errors++;
+        }
+      } else {
+        const err14 = {
+          instancePath: instancePath + "/status",
+          schemaPath: "#/$defs/IpAddressStatus/anyOf/1/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err14];
+        } else {
+          vErrors.push(err14);
+        }
+        errors++;
+      }
+      var _valid0 = _errs20 === errors;
+      valid6 = valid6 || _valid0;
+      if (!valid6) {
+        const err15 = {
+          instancePath: instancePath + "/status",
+          schemaPath: "#/$defs/IpAddressStatus/anyOf",
+          keyword: "anyOf",
+          params: {},
+          message: "must match a schema in anyOf",
+        };
+        if (vErrors === null) {
+          vErrors = [err15];
+        } else {
+          vErrors.push(err15);
+        }
+        errors++;
+      } else {
+        errors = _errs18;
+        if (vErrors !== null) {
+          if (_errs18) {
+            vErrors.length = _errs18;
+          } else {
+            vErrors = null;
+          }
+        }
+      }
+    }
+    if (data.description !== void 0) {
+      if (typeof data.description !== "string") {
+        const err16 = {
+          instancePath: instancePath + "/description",
+          schemaPath: "#/properties/description/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err16];
+        } else {
+          vErrors.push(err16);
+        }
+        errors++;
+      }
+    }
+    if (data.extensions !== void 0) {
+      let data7 = data.extensions;
+      if (data7 && typeof data7 == "object" && !Array.isArray(data7)) {
+        for (const key1 in data7) {
+          const _errs27 = errors;
+          if (typeof key1 === "string") {
+            if (!pattern6.test(key1)) {
+              const err17 = {
+                instancePath: instancePath + "/extensions",
+                schemaPath: "#/$defs/Extensions/propertyNames/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+                message: 'must match pattern "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"',
+                propertyName: key1,
+              };
+              if (vErrors === null) {
+                vErrors = [err17];
+              } else {
+                vErrors.push(err17);
+              }
+              errors++;
+            }
+          }
+          var valid8 = _errs27 === errors;
+          if (!valid8) {
+            const err18 = {
+              instancePath: instancePath + "/extensions",
+              schemaPath: "#/$defs/Extensions/propertyNames",
+              keyword: "propertyNames",
+              params: { propertyName: key1 },
+              message: "property name must be valid",
+            };
+            if (vErrors === null) {
+              vErrors = [err18];
+            } else {
+              vErrors.push(err18);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err19 = {
+          instancePath: instancePath + "/extensions",
+          schemaPath: "#/$defs/Extensions/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err19];
+        } else {
+          vErrors.push(err19);
+        }
+        errors++;
+      }
+    }
+    if (data.portId !== void 0) {
+      if (data.deviceId === void 0) {
+        const err20 = {
+          instancePath,
+          schemaPath: "#/dependentRequired",
+          keyword: "dependentRequired",
+          params: {
+            property: "portId",
+            missingProperty: "deviceId",
+            depsCount: 1,
+            deps: "deviceId",
+          },
+          message: "must have property deviceId when property portId is present",
+        };
+        if (vErrors === null) {
+          vErrors = [err20];
+        } else {
+          vErrors.push(err20);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err21 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err21];
+    } else {
+      vErrors.push(err21);
+    }
+    errors++;
+  }
+  validate55.errors = vErrors;
+  return errors === 0;
+}
+validate55.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+var schema120 = {
+  title: "IpRangePurpose",
+  description: "What an address range is used for. Custom values use the 'x-' prefix.",
+  anyOf: [{ enum: ["dhcp", "static", "reserved"] }, { type: "string", pattern: "^x-[a-z0-9-]+$" }],
+};
+function validate57(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate57.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = void 0;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = void 0;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.id === void 0) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "id" },
+        message: "must have required property 'id'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.start === void 0) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "start" },
+        message: "must have required property 'start'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.end === void 0) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "end" },
+        message: "must have required property 'end'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    if (data.purpose === void 0) {
+      const err3 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "purpose" },
+        message: "must have required property 'purpose'",
+      };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (
+        !(
+          key0 === "id" ||
+          key0 === "start" ||
+          key0 === "end" ||
+          key0 === "purpose" ||
+          key0 === "description" ||
+          key0 === "extensions"
+        )
+      ) {
+        const err4 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+    }
+    if (data.id !== void 0) {
+      let data0 = data.id;
+      if (typeof data0 === "string") {
+        if (!pattern5.test(data0)) {
+          const err5 = {
+            instancePath: instancePath + "/id",
+            schemaPath: "#/$defs/Id/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[A-Za-z0-9._:-]{1,128}$" },
+            message: 'must match pattern "^[A-Za-z0-9._:-]{1,128}$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err5];
+          } else {
+            vErrors.push(err5);
+          }
+          errors++;
+        }
+      } else {
+        const err6 = {
+          instancePath: instancePath + "/id",
+          schemaPath: "#/$defs/Id/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+    }
+    if (data.start !== void 0) {
+      let data1 = data.start;
+      if (typeof data1 === "string") {
+        if (!pattern53.test(data1)) {
+          const err7 = {
+            instancePath: instancePath + "/start",
+            schemaPath: "#/$defs/IpAddressText/pattern",
+            keyword: "pattern",
+            params: {
+              pattern:
+                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+            },
+            message:
+              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+      } else {
+        const err8 = {
+          instancePath: instancePath + "/start",
+          schemaPath: "#/$defs/IpAddressText/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err8];
+        } else {
+          vErrors.push(err8);
+        }
+        errors++;
+      }
+    }
+    if (data.end !== void 0) {
+      let data2 = data.end;
+      if (typeof data2 === "string") {
+        if (!pattern53.test(data2)) {
+          const err9 = {
+            instancePath: instancePath + "/end",
+            schemaPath: "#/$defs/IpAddressText/pattern",
+            keyword: "pattern",
+            params: {
+              pattern:
+                "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$",
+            },
+            message:
+              'must match pattern "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+      } else {
+        const err10 = {
+          instancePath: instancePath + "/end",
+          schemaPath: "#/$defs/IpAddressText/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err10];
+        } else {
+          vErrors.push(err10);
+        }
+        errors++;
+      }
+    }
+    if (data.purpose !== void 0) {
+      let data3 = data.purpose;
+      const _errs13 = errors;
+      let valid5 = false;
+      const _errs14 = errors;
+      if (!(data3 === "dhcp" || data3 === "static" || data3 === "reserved")) {
+        const err11 = {
+          instancePath: instancePath + "/purpose",
+          schemaPath: "#/$defs/IpRangePurpose/anyOf/0/enum",
+          keyword: "enum",
+          params: { allowedValues: schema120.anyOf[0].enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err11];
+        } else {
+          vErrors.push(err11);
+        }
+        errors++;
+      }
+      var _valid0 = _errs14 === errors;
+      valid5 = valid5 || _valid0;
+      const _errs15 = errors;
+      if (typeof data3 === "string") {
+        if (!pattern8.test(data3)) {
+          const err12 = {
+            instancePath: instancePath + "/purpose",
+            schemaPath: "#/$defs/IpRangePurpose/anyOf/1/pattern",
+            keyword: "pattern",
+            params: { pattern: "^x-[a-z0-9-]+$" },
+            message: 'must match pattern "^x-[a-z0-9-]+$"',
+          };
+          if (vErrors === null) {
+            vErrors = [err12];
+          } else {
+            vErrors.push(err12);
+          }
+          errors++;
+        }
+      } else {
+        const err13 = {
+          instancePath: instancePath + "/purpose",
+          schemaPath: "#/$defs/IpRangePurpose/anyOf/1/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err13];
+        } else {
+          vErrors.push(err13);
+        }
+        errors++;
+      }
+      var _valid0 = _errs15 === errors;
+      valid5 = valid5 || _valid0;
+      if (!valid5) {
+        const err14 = {
+          instancePath: instancePath + "/purpose",
+          schemaPath: "#/$defs/IpRangePurpose/anyOf",
+          keyword: "anyOf",
+          params: {},
+          message: "must match a schema in anyOf",
+        };
+        if (vErrors === null) {
+          vErrors = [err14];
+        } else {
+          vErrors.push(err14);
+        }
+        errors++;
+      } else {
+        errors = _errs13;
+        if (vErrors !== null) {
+          if (_errs13) {
+            vErrors.length = _errs13;
+          } else {
+            vErrors = null;
+          }
+        }
+      }
+    }
+    if (data.description !== void 0) {
+      if (typeof data.description !== "string") {
+        const err15 = {
+          instancePath: instancePath + "/description",
+          schemaPath: "#/properties/description/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err15];
+        } else {
+          vErrors.push(err15);
+        }
+        errors++;
+      }
+    }
+    if (data.extensions !== void 0) {
+      let data5 = data.extensions;
+      if (data5 && typeof data5 == "object" && !Array.isArray(data5)) {
+        for (const key1 in data5) {
+          const _errs22 = errors;
+          if (typeof key1 === "string") {
+            if (!pattern6.test(key1)) {
+              const err16 = {
+                instancePath: instancePath + "/extensions",
+                schemaPath: "#/$defs/Extensions/propertyNames/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+                message: 'must match pattern "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"',
+                propertyName: key1,
+              };
+              if (vErrors === null) {
+                vErrors = [err16];
+              } else {
+                vErrors.push(err16);
+              }
+              errors++;
+            }
+          }
+          var valid7 = _errs22 === errors;
+          if (!valid7) {
+            const err17 = {
+              instancePath: instancePath + "/extensions",
+              schemaPath: "#/$defs/Extensions/propertyNames",
+              keyword: "propertyNames",
+              params: { propertyName: key1 },
+              message: "property name must be valid",
+            };
+            if (vErrors === null) {
+              vErrors = [err17];
+            } else {
+              vErrors.push(err17);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err18 = {
+          instancePath: instancePath + "/extensions",
+          schemaPath: "#/$defs/Extensions/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err18];
+        } else {
+          vErrors.push(err18);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err19 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err19];
+    } else {
+      vErrors.push(err19);
+    }
+    errors++;
+  }
+  validate57.errors = vErrors;
+  return errors === 0;
+}
+validate57.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 function validate54(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
@@ -8337,14 +9297,82 @@ function validate54(
         errors++;
       }
     }
+    if (data.addresses !== void 0) {
+      let data8 = data.addresses;
+      if (Array.isArray(data8)) {
+        const len0 = data8.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          if (
+            !validate55(data8[i0], {
+              instancePath: instancePath + "/addresses/" + i0,
+              parentData: data8,
+              parentDataProperty: i0,
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate55.errors : vErrors.concat(validate55.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err19 = {
+          instancePath: instancePath + "/addresses",
+          schemaPath: "#/properties/addresses/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err19];
+        } else {
+          vErrors.push(err19);
+        }
+        errors++;
+      }
+    }
+    if (data.ranges !== void 0) {
+      let data10 = data.ranges;
+      if (Array.isArray(data10)) {
+        const len1 = data10.length;
+        for (let i1 = 0; i1 < len1; i1++) {
+          if (
+            !validate57(data10[i1], {
+              instancePath: instancePath + "/ranges/" + i1,
+              parentData: data10,
+              parentDataProperty: i1,
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate57.errors : vErrors.concat(validate57.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err20 = {
+          instancePath: instancePath + "/ranges",
+          schemaPath: "#/properties/ranges/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err20];
+        } else {
+          vErrors.push(err20);
+        }
+        errors++;
+      }
+    }
     if (data.extensions !== void 0) {
-      let data8 = data.extensions;
-      if (data8 && typeof data8 == "object" && !Array.isArray(data8)) {
-        for (const key1 in data8) {
-          const _errs24 = errors;
+      let data12 = data.extensions;
+      if (data12 && typeof data12 == "object" && !Array.isArray(data12)) {
+        for (const key1 in data12) {
+          const _errs30 = errors;
           if (typeof key1 === "string") {
             if (!pattern6.test(key1)) {
-              const err19 = {
+              const err21 = {
                 instancePath: instancePath + "/extensions",
                 schemaPath: "#/$defs/Extensions/propertyNames/pattern",
                 keyword: "pattern",
@@ -8353,16 +9381,16 @@ function validate54(
                 propertyName: key1,
               };
               if (vErrors === null) {
-                vErrors = [err19];
+                vErrors = [err21];
               } else {
-                vErrors.push(err19);
+                vErrors.push(err21);
               }
               errors++;
             }
           }
-          var valid5 = _errs24 === errors;
-          if (!valid5) {
-            const err20 = {
+          var valid9 = _errs30 === errors;
+          if (!valid9) {
+            const err22 = {
               instancePath: instancePath + "/extensions",
               schemaPath: "#/$defs/Extensions/propertyNames",
               keyword: "propertyNames",
@@ -8370,15 +9398,15 @@ function validate54(
               message: "property name must be valid",
             };
             if (vErrors === null) {
-              vErrors = [err20];
+              vErrors = [err22];
             } else {
-              vErrors.push(err20);
+              vErrors.push(err22);
             }
             errors++;
           }
         }
       } else {
-        const err21 = {
+        const err23 = {
           instancePath: instancePath + "/extensions",
           schemaPath: "#/$defs/Extensions/type",
           keyword: "type",
@@ -8386,15 +9414,15 @@ function validate54(
           message: "must be object",
         };
         if (vErrors === null) {
-          vErrors = [err21];
+          vErrors = [err23];
         } else {
-          vErrors.push(err21);
+          vErrors.push(err23);
         }
         errors++;
       }
     }
   } else {
-    const err22 = {
+    const err24 = {
       instancePath,
       schemaPath: "#/type",
       keyword: "type",
@@ -8402,9 +9430,9 @@ function validate54(
       message: "must be object",
     };
     if (vErrors === null) {
-      vErrors = [err22];
+      vErrors = [err24];
     } else {
-      vErrors.push(err22);
+      vErrors.push(err24);
     }
     errors++;
   }
@@ -8412,7 +9440,7 @@ function validate54(
   return errors === 0;
 }
 validate54.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-var schema115 = {
+var schema128 = {
   title: "ViewNodeDisplay",
   description: "How a node is drawn on the canvas. Custom values use the 'x-' prefix.",
   anyOf: [
@@ -8420,13 +9448,13 @@ var schema115 = {
     { type: "string", pattern: "^x-[a-z0-9-]+$" },
   ],
 };
-function validate57(
+function validate61(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate57.evaluated;
+  const evaluated0 = validate61.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -8689,7 +9717,7 @@ function validate57(
           instancePath: instancePath + "/display",
           schemaPath: "#/$defs/ViewNodeDisplay/anyOf/0/enum",
           keyword: "enum",
-          params: { allowedValues: schema115.anyOf[0].enum },
+          params: { allowedValues: schema128.anyOf[0].enum },
           message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
@@ -8808,11 +9836,11 @@ function validate57(
     }
     errors++;
   }
-  validate57.errors = vErrors;
+  validate61.errors = vErrors;
   return errors === 0;
 }
-validate57.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-var schema119 = {
+validate61.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+var schema132 = {
   title: "EdgeRouting",
   description: "Edge path style on the canvas. Custom values use the 'x-' prefix.",
   anyOf: [
@@ -8820,13 +9848,13 @@ var schema119 = {
     { type: "string", pattern: "^x-[a-z0-9-]+$" },
   ],
 };
-function validate59(
+function validate63(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate59.evaluated;
+  const evaluated0 = validate63.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -8910,7 +9938,7 @@ function validate59(
           instancePath: instancePath + "/routing",
           schemaPath: "#/$defs/EdgeRouting/anyOf/0/enum",
           keyword: "enum",
-          params: { allowedValues: schema119.anyOf[0].enum },
+          params: { allowedValues: schema132.anyOf[0].enum },
           message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
@@ -9030,17 +10058,17 @@ function validate59(
     }
     errors++;
   }
-  validate59.errors = vErrors;
+  validate63.errors = vErrors;
   return errors === 0;
 }
-validate59.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate56(
+validate63.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate60(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate56.evaluated;
+  const evaluated0 = validate60.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -9194,7 +10222,7 @@ function validate56(
         const len0 = data2.length;
         for (let i0 = 0; i0 < len0; i0++) {
           if (
-            !validate57(data2[i0], {
+            !validate61(data2[i0], {
               instancePath: instancePath + "/nodes/" + i0,
               parentData: data2,
               parentDataProperty: i0,
@@ -9202,7 +10230,7 @@ function validate56(
               dynamicAnchors,
             })
           ) {
-            vErrors = vErrors === null ? validate57.errors : vErrors.concat(validate57.errors);
+            vErrors = vErrors === null ? validate61.errors : vErrors.concat(validate61.errors);
             errors = vErrors.length;
           }
         }
@@ -9228,7 +10256,7 @@ function validate56(
         const len1 = data4.length;
         for (let i1 = 0; i1 < len1; i1++) {
           if (
-            !validate59(data4[i1], {
+            !validate63(data4[i1], {
               instancePath: instancePath + "/edges/" + i1,
               parentData: data4,
               parentDataProperty: i1,
@@ -9236,7 +10264,7 @@ function validate56(
               dynamicAnchors,
             })
           ) {
-            vErrors = vErrors === null ? validate59.errors : vErrors.concat(validate59.errors);
+            vErrors = vErrors === null ? validate63.errors : vErrors.concat(validate63.errors);
             errors = vErrors.length;
           }
         }
@@ -9565,10 +10593,10 @@ function validate56(
     }
     errors++;
   }
-  validate56.errors = vErrors;
+  validate60.errors = vErrors;
   return errors === 0;
 }
-validate56.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+validate60.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 function validate20(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
@@ -9993,7 +11021,7 @@ function validate20(
         const len5 = data13.length;
         for (let i5 = 0; i5 < len5; i5++) {
           if (
-            !validate56(data13[i5], {
+            !validate60(data13[i5], {
               instancePath: instancePath + "/views/" + i5,
               parentData: data13,
               parentDataProperty: i5,
@@ -10001,7 +11029,7 @@ function validate20(
               dynamicAnchors,
             })
           ) {
-            vErrors = vErrors === null ? validate56.errors : vErrors.concat(validate56.errors);
+            vErrors = vErrors === null ? validate60.errors : vErrors.concat(validate60.errors);
             errors = vErrors.length;
           }
         }

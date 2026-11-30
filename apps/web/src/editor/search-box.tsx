@@ -2,8 +2,8 @@ import { Search } from "lucide-react";
 import { forwardRef, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { type SearchHit, searchDocument, useEditorStore } from "@/store";
-import { selectDevice } from "./inspector/navigation";
+import { hitKey, type SearchHit, searchDocument, useEditorStore } from "@/store";
+import { activateHit } from "./inspector/navigation";
 
 /** Device / port search (Ctrl+F). Enter picks the highlighted hit: select it and center on it. */
 export const SearchBox = forwardRef<HTMLInputElement>(function SearchBox(_, ref) {
@@ -16,7 +16,7 @@ export const SearchBox = forwardRef<HTMLInputElement>(function SearchBox(_, ref)
 
   const pick = (hit: SearchHit | undefined, input: HTMLInputElement) => {
     if (!hit) return;
-    selectDevice(hit.deviceId);
+    activateHit(hit);
     setQuery("");
     input.blur();
   };
@@ -32,7 +32,7 @@ export const SearchBox = forwardRef<HTMLInputElement>(function SearchBox(_, ref)
         role="combobox"
         aria-expanded={open}
         aria-controls="search-results"
-        aria-label="Search devices and ports"
+        aria-label="Search devices, networks and addresses"
         data-testid="search-input"
         placeholder="Search…  Ctrl+F"
         autoComplete="off"
@@ -73,11 +73,12 @@ export const SearchBox = forwardRef<HTMLInputElement>(function SearchBox(_, ref)
             // Keyboard use goes through the combobox input (arrows + Enter), as in the ARIA pattern.
             // biome-ignore lint/a11y/useKeyWithClickEvents: see above
             <div
-              key={`${hit.deviceId}:${hit.portId ?? ""}`}
+              key={hitKey(hit)}
               role="option"
               tabIndex={-1}
               aria-selected={i === active}
               data-testid="search-hit"
+              data-hit-kind={hit.kind}
               className={cn(
                 "flex cursor-pointer items-baseline gap-2 rounded px-2 py-1",
                 i === active && "bg-accent",
@@ -85,7 +86,7 @@ export const SearchBox = forwardRef<HTMLInputElement>(function SearchBox(_, ref)
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
               onClick={() => {
-                selectDevice(hit.deviceId);
+                activateHit(hit);
                 setQuery("");
                 (document.activeElement as HTMLElement | null)?.blur();
               }}

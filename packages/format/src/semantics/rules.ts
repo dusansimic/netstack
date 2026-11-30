@@ -14,14 +14,14 @@ export const SEMANTIC_RULES: readonly SemanticRule[] = [
     severity: "error",
     title: "Duplicate id",
     description:
-      "Ids must be unique within devices, links, logical links, groups, networks and views; port ids and port group ids within a device; node refs within a view.",
+      "Ids must be unique within devices, links, logical links, groups, networks and views; IP address and range ids across the whole document; port ids and port group ids within a device; node refs within a view.",
   },
   {
     code: "SEM002",
     severity: "error",
     title: "Unresolved reference",
     description:
-      "A reference points to an entity that does not exist (link and logical link endpoints, member links, host, group, rack, management network, VLAN networks, parent group, gateway, port groups, view nodes and edges). View node parentRef must be a group or device that also has a node in the same view; rack.groupId must be a group of kind rack.",
+      "A reference points to an entity that does not exist (link and logical link endpoints, member links, host, group, rack, management network, VLAN networks, parent group, gateway, port groups, view nodes and edges, the device and port an IP address is assigned to). View node parentRef must be a group or device that also has a node in the same view; rack.groupId must be a group of kind rack.",
   },
   {
     code: "SEM003",
@@ -88,7 +88,21 @@ export const SEMANTIC_RULES: readonly SemanticRule[] = [
     severity: "warning",
     title: "Management address problem",
     description:
-      "A management IP address is used by several devices, or lies outside the CIDR of its management network.",
+      "A management IP address is used by several devices (compared in canonical form, so equivalent IPv6 spellings match), or lies outside the CIDR of its management network.",
+  },
+  {
+    code: "SEM109",
+    severity: "warning",
+    title: "IPAM address or range outside network",
+    description:
+      "An IP address or range of a network cannot be parsed, its address family has no CIDR on the network, or it lies outside that CIDR. A range must not start after it ends or mix IPv4 and IPv6, and ranges of one network must not overlap. (SEM107 and SEM108 are reserved for power.)",
+  },
+  {
+    code: "SEM110",
+    severity: "warning",
+    title: "IPAM address conflict",
+    description:
+      "The same IP address is documented more than once in the document, equals the management address of a different device than the one it is assigned to, or has a status other than dhcp inside a dhcp range of its network.",
   },
   {
     code: "SEM201",

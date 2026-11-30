@@ -6,9 +6,11 @@ import { Canvas } from "@/canvas/canvas";
 import { openFile, saveDocument } from "@/persistence/file-actions";
 import { useFileState } from "@/persistence/file-state";
 import { useEditorStore } from "@/store";
+import { TablesView } from "@/tables/tables-view";
 import { DetachDialog } from "./detach-dialog";
 import { Inspector } from "./inspector/inspector";
 import { LogicalLinkDialog } from "./logical-link-dialog";
+import { NetworksDialog } from "./networks/networks-dialog";
 import { Palette, type PaletteGroupKind } from "./palette";
 import { requestOrPlace } from "./place";
 import { PlaceDeviceDialog } from "./place-device-dialog";
@@ -17,6 +19,7 @@ import { ProblemsPanel } from "./problems-panel";
 import { focusSearch } from "./search-box";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { Toolbar } from "./toolbar";
+import { useClipboard } from "./use-clipboard";
 import { useShortcuts } from "./use-shortcuts";
 
 /** `• name — Netstack` while there are unsaved changes. */
@@ -34,6 +37,7 @@ function useDocumentTitle() {
 
 function EditorLayout() {
   const docId = useEditorStore((s) => s.doc.document.id);
+  const tablesShown = useEditorStore((s) => s.ui.mainView === "tables");
   const { screenToFlowPosition } = useReactFlow();
   const canvasRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -52,7 +56,9 @@ function EditorLayout() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     void saveDocument({ saveAs: true });
   }, []);
+  const clipboard = useClipboard(canvasRef);
   useShortcuts({
+    ...clipboard,
     focusSearch: focusSearchBox,
     showHelp,
     openFile: onOpen,
@@ -94,9 +100,19 @@ function EditorLayout() {
         onSaveAs={onSaveAs}
       />
       <div className="flex min-h-0 flex-1">
-        <Palette onAdd={addAtViewportCenter} onAddGroup={addGroupAtViewportCenter} />
+        {!tablesShown && (
+          <Palette onAdd={addAtViewportCenter} onAddGroup={addGroupAtViewportCenter} />
+        )}
         <div ref={canvasRef} className="relative min-w-0 flex-1">
-          <Canvas />
+          {/* Stays mounted while the tables show: viewport, export and focus requests keep working. */}
+          <div className={tablesShown ? "invisible h-full" : "h-full"} inert={tablesShown}>
+            <Canvas />
+          </div>
+          {tablesShown && (
+            <div className="absolute inset-0">
+              <TablesView />
+            </div>
+          )}
         </div>
         <aside
           aria-label="Inspector"
@@ -109,6 +125,7 @@ function EditorLayout() {
       <ProblemsPanel />
       <PlaceDeviceDialog viewportCenter={viewportCenter} />
       <LogicalLinkDialog />
+      <NetworksDialog />
       <DetachDialog />
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>

@@ -1040,6 +1040,121 @@
           "description": "Free-text description.",
           "type": "string"
         },
+        "addresses": {
+          "title": "IP addresses",
+          "description": "IP addresses documented in this network (IPAM). Added in format 1.1.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/IpAddress" }
+        },
+        "ranges": {
+          "title": "IP ranges",
+          "description": "Address ranges of this network, for example DHCP pools or reserved blocks (IPAM). Added in format 1.1.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/IpRange" }
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "IpAddressText": {
+      "title": "IpAddressText",
+      "description": "A single IPv4 (dotted quad) or IPv6 address, without prefix length. The pattern is a coarse shape check; exact parsing is done by the semantic validator.",
+      "type": "string",
+      "pattern": "^(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9a-fA-F:]{2,39}(?:\\d{1,3}(?:\\.\\d{1,3}){3})?)$"
+    },
+    "IpAddressStatus": {
+      "title": "IpAddressStatus",
+      "description": "Lifecycle state of a documented IP address. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["active", "reserved", "dhcp", "deprecated"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "IpRangePurpose": {
+      "title": "IpRangePurpose",
+      "description": "What an address range is used for. Custom values use the 'x-' prefix.",
+      "anyOf": [
+        { "enum": ["dhcp", "static", "reserved"] },
+        { "type": "string", "pattern": "^x-[a-z0-9-]+$" }
+      ]
+    },
+    "IpAddress": {
+      "title": "IpAddress",
+      "description": "An IP address documented in a network (IPAM), optionally assigned to a device and port.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "address"],
+      "dependentRequired": { "portId": ["deviceId"] },
+      "properties": {
+        "id": {
+          "title": "Address id",
+          "description": "Identifier unique among IP addresses and ranges.",
+          "$ref": "#/$defs/Id"
+        },
+        "address": {
+          "title": "Address",
+          "description": "IPv4 or IPv6 address without prefix length, for example 192.168.10.5 or fd00:10::5.",
+          "$ref": "#/$defs/IpAddressText"
+        },
+        "deviceId": {
+          "title": "Device",
+          "description": "Id of the device this address is assigned to.",
+          "$ref": "#/$defs/Id"
+        },
+        "portId": {
+          "title": "Port",
+          "description": "Id of the port (of the device given by deviceId) this address is assigned to. Requires deviceId.",
+          "$ref": "#/$defs/Id"
+        },
+        "dnsName": {
+          "title": "DNS name",
+          "description": "DNS name that resolves to this address.",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "description": "Lifecycle state of the address.",
+          "$ref": "#/$defs/IpAddressStatus"
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free-text description.",
+          "type": "string"
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      }
+    },
+    "IpRange": {
+      "title": "IpRange",
+      "description": "A contiguous range of addresses inside a network, both ends inclusive.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start", "end", "purpose"],
+      "properties": {
+        "id": {
+          "title": "Range id",
+          "description": "Identifier unique among IP addresses and ranges.",
+          "$ref": "#/$defs/Id"
+        },
+        "start": {
+          "title": "Start",
+          "description": "First address of the range (inclusive).",
+          "$ref": "#/$defs/IpAddressText"
+        },
+        "end": {
+          "title": "End",
+          "description": "Last address of the range (inclusive). Must be of the same family as start and not lower than it.",
+          "$ref": "#/$defs/IpAddressText"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "description": "What the range is used for.",
+          "$ref": "#/$defs/IpRangePurpose"
+        },
+        "description": {
+          "title": "Description",
+          "description": "Free-text description.",
+          "type": "string"
+        },
         "extensions": { "$ref": "#/$defs/Extensions" }
       }
     },

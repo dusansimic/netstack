@@ -295,9 +295,9 @@ var require_equal = __commonJS({
 });
 
 // <stdin>
-var validate = validate62;
-var stdin_default = validate62;
-var schema125 = {
+var validate = validate66;
+var stdin_default = validate66;
+var schema138 = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   title: "DeviceType",
@@ -598,13 +598,13 @@ var schema77 = {
     { type: "string", pattern: "^x-[a-z0-9-]+$" },
   ],
 };
-function validate63(
+function validate67(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate63.evaluated;
+  const evaluated0 = validate67.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -760,10 +760,10 @@ function validate63(
     }
     errors++;
   }
-  validate63.errors = vErrors;
+  validate67.errors = vErrors;
   return errors === 0;
 }
-validate63.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+validate67.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 var schema42 = {
   title: "Port",
   description:
@@ -1483,13 +1483,13 @@ function validate29(
   return errors === 0;
 }
 validate29.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate65(
+function validate69(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate65.evaluated;
+  const evaluated0 = validate69.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -2199,10 +2199,10 @@ function validate65(
     }
     errors++;
   }
-  validate65.errors = vErrors;
+  validate69.errors = vErrors;
   return errors === 0;
 }
-validate65.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+validate69.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 var schema57 = {
   title: "PortGroup",
   description:
@@ -2276,13 +2276,13 @@ var schema62 = {
   type: "string",
   enum: ["rj45", "sfp", "qsfp", "round", "generic"],
 };
-function validate70(
+function validate74(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate70.evaluated;
+  const evaluated0 = validate74.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -2924,17 +2924,17 @@ function validate70(
     }
     errors++;
   }
-  validate70.errors = vErrors;
+  validate74.errors = vErrors;
   return errors === 0;
 }
-validate70.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate75(
+validate74.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate79(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate75.evaluated;
+  const evaluated0 = validate79.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -3146,17 +3146,17 @@ function validate75(
     }
     errors++;
   }
-  validate75.errors = vErrors;
+  validate79.errors = vErrors;
   return errors === 0;
 }
-validate75.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate74(
+validate79.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate78(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate74.evaluated;
+  const evaluated0 = validate78.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -3488,7 +3488,7 @@ function validate74(
     }
     if (data.poe !== void 0) {
       if (
-        !validate75(data.poe, {
+        !validate79(data.poe, {
           instancePath: instancePath + "/poe",
           parentData: data,
           parentDataProperty: "poe",
@@ -3496,7 +3496,7 @@ function validate74(
           dynamicAnchors,
         })
       ) {
-        vErrors = vErrors === null ? validate75.errors : vErrors.concat(validate75.errors);
+        vErrors = vErrors === null ? validate79.errors : vErrors.concat(validate79.errors);
         errors = vErrors.length;
       }
     }
@@ -3607,17 +3607,17 @@ function validate74(
     }
     errors++;
   }
-  validate74.errors = vErrors;
+  validate78.errors = vErrors;
   return errors === 0;
 }
-validate74.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate73(
+validate78.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate77(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate73.evaluated;
+  const evaluated0 = validate77.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -3723,7 +3723,7 @@ function validate73(
     }
     if (data.port !== void 0) {
       if (
-        !validate74(data.port, {
+        !validate78(data.port, {
           instancePath: instancePath + "/port",
           parentData: data,
           parentDataProperty: "port",
@@ -3731,7 +3731,7 @@ function validate73(
           dynamicAnchors,
         })
       ) {
-        vErrors = vErrors === null ? validate74.errors : vErrors.concat(validate74.errors);
+        vErrors = vErrors === null ? validate78.errors : vErrors.concat(validate78.errors);
         errors = vErrors.length;
       }
     }
@@ -3868,17 +3868,17 @@ function validate73(
     }
     errors++;
   }
-  validate73.errors = vErrors;
+  validate77.errors = vErrors;
   return errors === 0;
 }
-validate73.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate72(
+validate77.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate76(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate72.evaluated;
+  const evaluated0 = validate76.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -4194,7 +4194,7 @@ function validate72(
         const len0 = data5.length;
         for (let i0 = 0; i0 < len0; i0++) {
           if (
-            !validate73(data5[i0], {
+            !validate77(data5[i0], {
               instancePath: instancePath + "/groups/" + i0,
               parentData: data5,
               parentDataProperty: i0,
@@ -4202,7 +4202,7 @@ function validate72(
               dynamicAnchors,
             })
           ) {
-            vErrors = vErrors === null ? validate73.errors : vErrors.concat(validate73.errors);
+            vErrors = vErrors === null ? validate77.errors : vErrors.concat(validate77.errors);
             errors = vErrors.length;
           }
         }
@@ -4447,17 +4447,17 @@ function validate72(
     }
     errors++;
   }
-  validate72.errors = vErrors;
+  validate76.errors = vErrors;
   return errors === 0;
 }
-validate72.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate62(
+validate76.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate66(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate62.evaluated;
+  const evaluated0 = validate66.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = void 0;
   }
@@ -4651,7 +4651,7 @@ function validate62(
       errors++;
     }
     for (const key0 in data) {
-      if (!func1.call(schema125.properties, key0)) {
+      if (!func1.call(schema138.properties, key0)) {
         const err11 = {
           instancePath,
           schemaPath: "#/additionalProperties",
@@ -5067,7 +5067,7 @@ function validate62(
     }
     if (data.formFactor !== void 0) {
       if (
-        !validate63(data.formFactor, {
+        !validate67(data.formFactor, {
           instancePath: instancePath + "/formFactor",
           parentData: data,
           parentDataProperty: "formFactor",
@@ -5075,7 +5075,7 @@ function validate62(
           dynamicAnchors,
         })
       ) {
-        vErrors = vErrors === null ? validate63.errors : vErrors.concat(validate63.errors);
+        vErrors = vErrors === null ? validate67.errors : vErrors.concat(validate67.errors);
         errors = vErrors.length;
       }
     }
@@ -5190,7 +5190,7 @@ function validate62(
         const len0 = data17.length;
         for (let i0 = 0; i0 < len0; i0++) {
           if (
-            !validate65(data17[i0], {
+            !validate69(data17[i0], {
               instancePath: instancePath + "/ports/" + i0,
               parentData: data17,
               parentDataProperty: i0,
@@ -5198,7 +5198,7 @@ function validate62(
               dynamicAnchors,
             })
           ) {
-            vErrors = vErrors === null ? validate65.errors : vErrors.concat(validate65.errors);
+            vErrors = vErrors === null ? validate69.errors : vErrors.concat(validate69.errors);
             errors = vErrors.length;
           }
         }
@@ -5224,7 +5224,7 @@ function validate62(
         const len1 = data19.length;
         for (let i1 = 0; i1 < len1; i1++) {
           if (
-            !validate70(data19[i1], {
+            !validate74(data19[i1], {
               instancePath: instancePath + "/portGroups/" + i1,
               parentData: data19,
               parentDataProperty: i1,
@@ -5232,7 +5232,7 @@ function validate62(
               dynamicAnchors,
             })
           ) {
-            vErrors = vErrors === null ? validate70.errors : vErrors.concat(validate70.errors);
+            vErrors = vErrors === null ? validate74.errors : vErrors.concat(validate74.errors);
             errors = vErrors.length;
           }
         }
@@ -5258,7 +5258,7 @@ function validate62(
         const len2 = data21.length;
         for (let i2 = 0; i2 < len2; i2++) {
           if (
-            !validate72(data21[i2], {
+            !validate76(data21[i2], {
               instancePath: instancePath + "/adjustablePorts/" + i2,
               parentData: data21,
               parentDataProperty: i2,
@@ -5266,7 +5266,7 @@ function validate62(
               dynamicAnchors,
             })
           ) {
-            vErrors = vErrors === null ? validate72.errors : vErrors.concat(validate72.errors);
+            vErrors = vErrors === null ? validate76.errors : vErrors.concat(validate76.errors);
             errors = vErrors.length;
           }
         }
@@ -5445,8 +5445,8 @@ function validate62(
     }
     errors++;
   }
-  validate62.errors = vErrors;
+  validate66.errors = vErrors;
   return errors === 0;
 }
-validate62.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+validate66.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 export { stdin_default as default, validate };

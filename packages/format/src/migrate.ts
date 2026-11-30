@@ -7,8 +7,13 @@ export interface MigrationStep {
   up(doc: Record<string, unknown>): Record<string, unknown>;
 }
 
-/** Steps for released format versions. 1.0.x needs none; minors are additive. */
-export const MIGRATIONS: readonly MigrationStep[] = [];
+/**
+ * Steps for released format versions. Minors are additive, so 1.0.x -> 1.1.0 (IPAM: network
+ * `addresses` and `ranges`) only bumps the version.
+ */
+export const MIGRATIONS: readonly MigrationStep[] = [
+  { from: "1.0", to: "1.1.0", up: (doc) => doc },
+];
 
 const MAX_STEPS = 100;
 

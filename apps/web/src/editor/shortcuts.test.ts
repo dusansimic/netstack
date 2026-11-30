@@ -37,6 +37,16 @@ describe("shortcutFor", () => {
     expect(shortcutFor(ev("?", { shiftKey: true }))).toBe("help");
   });
 
+  it("copy, cut and paste need a modifier and are left to text fields", () => {
+    expect(shortcutFor(ctrl("c"))).toBe("copy");
+    expect(shortcutFor(meta("X"))).toBe("cut");
+    expect(shortcutFor(ctrl("v"))).toBe("paste");
+    expect(shortcutFor(ev("c"))).toBeNull();
+    expect(shortcutFor(ctrl("c", { shiftKey: true }))).toBeNull();
+    expect(shortcutFor(ctrl("v", { altKey: true }))).toBeNull();
+    for (const k of ["c", "x", "v"]) expect(shortcutFor(ctrl(k, { typing: true }))).toBeNull();
+  });
+
   it("L toggles the connection mode, but not while typing or with modifiers", () => {
     expect(shortcutFor(ev("l"))).toBe("toggle-connection-mode");
     expect(shortcutFor(ev("L", { shiftKey: true }))).toBe("toggle-connection-mode");

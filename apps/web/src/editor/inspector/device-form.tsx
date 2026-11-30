@@ -1,8 +1,10 @@
 import type { Device, ViewNodeDisplay } from "@netstack/format";
 import { useForm } from "@tanstack/react-form";
 import { Copy, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { categoryIcon, categoryLabel } from "@/canvas/category-icon";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -11,7 +13,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { editorStore, indexDocument, useEditorStore } from "@/store";
+import { PickSelect } from "../networks/ipam-cells";
+import { networkTag, portVlanLabel } from "../networks/model";
+import { DeviceAddressesSection } from "./device-addresses";
 import { type Option, Section, SelectRow, TextRow } from "./field-rows";
 import {
   DEVICE_CATEGORIES,
@@ -25,6 +31,7 @@ import {
 import { selectDevice, selectLogicalLink } from "./navigation";
 import { PlacementSection } from "./placement-section";
 import { PortCountControls } from "./port-count-controls";
+import { VlanPopover } from "./vlan-popover";
 
 const DISPLAY_OPTIONS: Option[] = DISPLAY_MODES.map((m) => ({ value: m, label: m }));
 
@@ -48,52 +55,140 @@ function commitDevice(deviceId: string, field: DeviceTextField | "category", raw
 function PortsTable({ device }: { device: Device }) {
   const doc = useEditorStore((s) => s.doc);
   const linked = indexDocument(doc).linked.get(device.id) ?? {};
+  const networks = new Map(doc.networks.map((n) => [n.id, n]));
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   if (device.ports.length === 0) {
     return <p className="text-xs text-muted-foreground">This device has no ports.</p>;
   }
+  // Ports that were removed meanwhile (resize, undo) drop out of the selection.
+  const selected = device.ports.filter((p) => checked.has(p.id)).map((p) => p.id);
+  const allChecked = selected.length === device.ports.length;
+  const toggle = (id: string, on: boolean) => {
+    const next = new Set(checked);
+    if (on) next.add(id);
+    else next.delete(id);
+    setChecked(next);
+  };
   return (
-    <Table data-testid="ports-table" className="text-xs">
-      <TableHeader>
-        <TableRow>
-          <TableHead className="h-7 px-1">Port</TableHead>
-          <TableHead className="h-7 px-1">Type</TableHead>
-          <TableHead className="h-7 px-1">Speed</TableHead>
-          <TableHead className="h-7 px-1">PoE</TableHead>
-          <TableHead className="h-7 px-1">Peer</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {device.ports.map((p) => {
-          const peer = linked[p.id];
-          return (
-            <TableRow key={p.id} data-testid={`port-row-${p.id}`}>
-              <TableCell className="px-1 py-1 font-medium">{p.name}</TableCell>
-              <TableCell className="px-1 py-1 text-muted-foreground">{p.connector}</TableCell>
-              <TableCell className="px-1 py-1 text-muted-foreground">
-                {p.speedsMbps?.length ? p.speedsMbps.map(shortSpeed).join("/") : "–"}
-              </TableCell>
-              <TableCell className="px-1 py-1 text-muted-foreground">
-                {p.poe?.role ?? "–"}
-              </TableCell>
-              <TableCell className="px-1 py-1 whitespace-normal">
-                {peer ? (
-                  <button
-                    type="button"
-                    data-testid={`port-peer-${p.id}`}
-                    className="text-left text-sky-400 hover:underline"
-                    onClick={() => selectDevice(peer.peerDeviceId)}
-                  >
-                    {peer.peerLabel}
-                  </button>
-                ) : (
-                  <span className="text-muted-foreground">— free —</span>
-                )}
-              </TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+    <div className="space-y-2">
+      <VlanPopover device={device} portIds={selected} align="start">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          data-testid="ports-set-vlans"
+          disabled={selected.length === 0}
+        >
+          Set VLANs for selected ports{selected.length > 0 ? ` (${selected.length})` : ""}
+        </Button>
+      </VlanPopover>
+      <Table data-testid="ports-table" className="text-xs">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="h-7 w-5 px-1">
+              <input
+                type="checkbox"
+                className="size-3.5 accent-primary"
+                aria-label="Select all ports"
+                data-testid="ports-select-all"
+                checked={allChecked}
+                onChange={(e) =>
+                  setChecked(e.target.checked ? new Set(device.ports.map((p) => p.id)) : new Set())
+                }
+              />
+            </TableHead>
+            <TableHead className="h-7 px-1">Port</TableHead>
+            <TableHead className="h-7 px-1">Type</TableHead>
+            <TableHead className="h-7 px-1">Speed</TableHead>
+            <TableHead className="h-7 px-1">PoE</TableHead>
+            <TableHead className="h-7 px-1">VLAN</TableHead>
+            <TableHead className="h-7 px-1">Peer</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {device.ports.map((p) => {
+            const peer = linked[p.id];
+            const vlan = portVlanLabel(p, networks);
+            return (
+              <TableRow key={p.id} data-testid={`port-row-${p.id}`}>
+                <TableCell className="px-1 py-1">
+                  <input
+                    type="checkbox"
+                    className="size-3.5 accent-primary"
+                    aria-label={`Select port ${p.name}`}
+                    data-testid={`port-select-${p.id}`}
+                    checked={checked.has(p.id)}
+                    onChange={(e) => toggle(p.id, e.target.checked)}
+                  />
+                </TableCell>
+                <TableCell className="px-1 py-1 font-medium">{p.name}</TableCell>
+                <TableCell className="px-1 py-1 text-muted-foreground">{p.connector}</TableCell>
+                <TableCell className="px-1 py-1 text-muted-foreground">
+                  {p.speedsMbps?.length ? p.speedsMbps.map(shortSpeed).join("/") : "–"}
+                </TableCell>
+                <TableCell className="px-1 py-1 text-muted-foreground">
+                  {p.poe?.role ?? "–"}
+                </TableCell>
+                <TableCell className="px-1 py-1 whitespace-normal">
+                  <VlanPopover device={device} portIds={[p.id]}>
+                    <button
+                      type="button"
+                      data-testid={`port-vlan-${p.id}`}
+                      title="Set VLANs"
+                      className={cn(
+                        "text-left hover:underline",
+                        vlan ? "text-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      {vlan || "–"}
+                    </button>
+                  </VlanPopover>
+                </TableCell>
+                <TableCell className="px-1 py-1 whitespace-normal">
+                  {peer ? (
+                    <button
+                      type="button"
+                      data-testid={`port-peer-${p.id}`}
+                      className="text-left text-sky-400 hover:underline"
+                      onClick={() => selectDevice(peer.peerDeviceId)}
+                    >
+                      {peer.peerLabel}
+                    </button>
+                  ) : (
+                    <span className="text-muted-foreground">— free —</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+/** Management network select (`mgmt.networkId`). */
+function MgmtNetworkRow({ device }: { device: Device }) {
+  const networks = useEditorStore((s) => s.doc.networks);
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs text-muted-foreground">Network</Label>
+      <PickSelect
+        ariaLabel="Management network"
+        testId="inspector-mgmt-network"
+        className="h-8"
+        noneLabel="none"
+        value={device.mgmt?.networkId}
+        options={networks.map((n) => ({ value: n.id, label: networkTag(n, n.id) }))}
+        onChange={(networkId) => {
+          const mgmt = { ...device.mgmt, networkId };
+          if (networkId === undefined) delete mgmt.networkId;
+          editorStore
+            .getState()
+            .updateDevice(device.id, { mgmt: Object.keys(mgmt).length > 0 ? mgmt : undefined });
+        }}
+      />
+    </div>
   );
 }
 
@@ -236,7 +331,10 @@ export function DeviceForm({ device, display }: { device: Device; display: ViewN
         {text("mgmtIpv4", "IPv4", { placeholder: "10.0.0.2", mono: true })}
         {text("mgmtIpv6", "IPv6", { placeholder: "fd00::2", mono: true })}
         {text("mgmtUrl", "URL", { placeholder: "https://10.0.0.2", mono: true })}
+        <MgmtNetworkRow device={device} />
       </Section>
+
+      <DeviceAddressesSection device={device} />
 
       <Section title="Notes">
         {text("tags", "Tags (comma separated)", { placeholder: "core, rack-a" })}

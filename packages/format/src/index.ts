@@ -3,6 +3,23 @@ export type { GeneratorInfoInput } from "./factories";
 export { createDevice, createDocument, createLink, createPort } from "./factories";
 export type * from "./generated/types";
 export { newId } from "./ids";
+export type {
+  IpamNetworkLike,
+  IpFamily,
+  ParsedCidr,
+  ParsedIp,
+} from "./ip";
+export {
+  cidrSize,
+  compareIp,
+  formatIp,
+  ipInCidr,
+  ipVersion,
+  nextFreeAddress,
+  normalizeIp,
+  parseCidr,
+  parseIp,
+} from "./ip";
 export type { PortGroupLayoutInput, PortSlot } from "./layout";
 export { layoutPortGroup } from "./layout";
 export type { MigrationStep } from "./migrate";

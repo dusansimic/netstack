@@ -1,4 +1,4 @@
-import { createDevice, createDocument, createPort } from "@netstack/format";
+import { createDevice, createDocument, createLink, createPort } from "@netstack/format";
 import { describe, expect, it } from "vitest";
 import { searchDocument } from "./search";
 
@@ -81,5 +81,84 @@ describe("searchDocument", () => {
     for (let i = 0; i < 50; i++)
       doc.devices.push(createDevice({ name: `dev-${i}`, category: "generic" }));
     expect(searchDocument(doc, "dev")).toHaveLength(20);
+  });
+});
+
+describe("searchDocument: networks, addresses, cables, groups", () => {
+  function ipam() {
+    const { doc, core, ap } = sample();
+    doc.networks = [
+      { id: "n-lan", name: "lan", vlanId: 20, ipv4Cidr: "10.0.20.0/24", ipv6Cidr: "fd00:20::/64" },
+      {
+        id: "n-iot",
+        name: "iot",
+        vlanId: 130,
+        addresses: [
+          { id: "a-gw", address: "10.0.130.1", deviceId: core.id, dnsName: "gw.iot" },
+          { id: "a-free", address: "10.0.130.77", dnsName: "printer.iot" },
+        ],
+      },
+    ];
+    doc.groups.push({ id: "g-hq", kind: "site", name: "HQ Campus" });
+    const link = createLink({
+      a: { deviceId: core.id, portId: core.ports[1]?.id ?? "" },
+      b: { deviceId: ap.id, portId: ap.ports[0]?.id ?? "" },
+      cable: { medium: "copper", label: "C-0042" },
+    });
+    doc.links.push(link);
+    return { doc, core, link };
+  }
+
+  it("finds networks by name, VLAN id, 'vlan N' and CIDR", () => {
+    const { doc } = ipam();
+    expect(searchDocument(doc, "lan")[0]).toMatchObject({ kind: "network", networkId: "n-lan" });
+    expect(searchDocument(doc, "vlan 20")[0]).toMatchObject({
+      kind: "network",
+      networkId: "n-lan",
+    });
+    expect(searchDocument(doc, "130")[0]).toMatchObject({ kind: "network", networkId: "n-iot" });
+    expect(searchDocument(doc, "fd00:20")[0]).toMatchObject({
+      kind: "network",
+      detail: "ipv6 fd00:20::/64",
+    });
+    expect(searchDocument(doc, "10.0.20.0/")[0]).toMatchObject({ kind: "network" });
+  });
+
+  it("finds IPAM addresses and keeps the device assignment", () => {
+    const { doc, core } = ipam();
+    const hits = searchDocument(doc, "10.0.130.");
+    expect(hits.map((h) => h.kind)).toEqual(["address", "address"]);
+    expect(hits[0]).toMatchObject({ addressId: "a-gw", deviceId: core.id, networkId: "n-iot" });
+    expect(hits[1]).toMatchObject({ addressId: "a-free", networkId: "n-iot" });
+    expect(hits[1]?.deviceId).toBeUndefined();
+    expect(searchDocument(doc, "printer.iot")[0]).toMatchObject({
+      kind: "address",
+      addressId: "a-free",
+    });
+  });
+
+  it("finds cables by label and groups by name", () => {
+    const { doc, link } = ipam();
+    expect(searchDocument(doc, "c-0042")[0]).toMatchObject({
+      kind: "cable",
+      linkId: link.id,
+      label: "C-0042",
+    });
+    expect(searchDocument(doc, "campus")[0]).toMatchObject({ kind: "group", groupId: "g-hq" });
+  });
+
+  it("keeps ranking: names before other fields, devices before ports", () => {
+    const { doc } = ipam();
+    const hits = searchDocument(doc, "1");
+    const scores = hits.map((h) => h.score);
+    expect(scores).toEqual([...scores].sort((a, b) => a - b));
+    const isPort = hits.map((h) => h.kind === "device" && h.portId !== undefined);
+    expect(isPort.includes(true)).toBe(true);
+    expect(isPort.lastIndexOf(false)).toBeLessThan(isPort.indexOf(true));
+  });
+
+  it("still works on a bare { devices } document", () => {
+    const { doc } = sample();
+    expect(searchDocument({ devices: doc.devices }, "nas")[0]).toMatchObject({ kind: "device" });
   });
 });

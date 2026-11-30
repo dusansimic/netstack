@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { editorStore, useEditorStore } from "@/store";
+import { exportCableSchedule } from "@/tables/export";
 import { exportImage, exportJson, type ImageFormat } from "./export";
 
 export function ExportMenu() {
@@ -58,6 +59,13 @@ export function ExportMenu() {
           onSelect={() => run(() => exportJson(editorStore.getState().doc))}
         >
           Netstack JSON
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          data-testid="export-cables-csv"
+          disabled={busy}
+          onSelect={() => run(() => exportCableSchedule(editorStore.getState().doc))}
+        >
+          Cable schedule (CSV)
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

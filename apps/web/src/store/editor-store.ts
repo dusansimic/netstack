@@ -6,9 +6,12 @@ import type {
   DeviceType,
   Group,
   GroupKind,
+  IpAddress,
+  IpRange,
   Link,
   LogicalLink,
   NetstackDocument,
+  Network,
   PortRef,
   Problem,
   ViewNodeDisplay,
@@ -29,6 +32,14 @@ import type {
 } from "./doc-ops";
 import * as ops from "./doc-ops";
 import {
+  extractFragment,
+  type Fragment,
+  isEmptyFragment,
+  PASTE_OFFSET,
+  type PasteResult,
+  pasteFragment,
+} from "./fragment";
+import {
   docToFlowEdges,
   docToNodes,
   edgeEntity,
@@ -38,7 +49,8 @@ import {
   mergeEdges,
   mergeNodes,
 } from "./mapping";
-import { selectionForProblem } from "./problems";
+import * as netOps from "./network-ops";
+import { networkIdForProblem, selectionForProblem } from "./problems";
 
 export const HISTORY_LIMIT = 200;
 
@@ -67,6 +79,8 @@ export interface PendingPlacement {
   at: { kind: "point"; x: number; y: number } | { kind: "center" };
 }
 export type ConnectionMode = "physical" | "logical";
+/** What fills the main area of the editor: the diagram or the tables. */
+export type MainView = "canvas" | "tables";
 /** A logical connection drawn on the canvas, waiting for the dialog to choose its details. */
 export interface PendingLogical {
   a: string;
@@ -76,6 +90,11 @@ export interface PendingLogical {
 export interface PendingDetach {
   moves: DragMove[];
   sizes: NodeSizes;
+}
+/** The Networks manager dialog: open or not, and which network it shows. */
+export interface NetworksDialogState {
+  open: boolean;
+  networkId: string | null;
 }
 export interface UiState {
   selection: Selection;
@@ -96,6 +115,14 @@ export interface UiState {
   pendingLogical: PendingLogical | null;
   /** Drag out of a host waiting for confirmation (null: none). */
   pendingDetach: PendingDetach | null;
+  /** Canvas or tables in the main area (the canvas stays mounted while tables show). */
+  mainView: MainView;
+  /** Active tab of the tables view (id of a `TableDef`). */
+  tablesTab: string;
+  /** Networks manager dialog. */
+  networksDialog: NetworksDialogState;
+  /** Draw cables in the color of their VLAN network (view option, not saved). */
+  vlanColors: boolean;
 }
 export interface FlowState {
   nodes: FlowNode[];
@@ -168,6 +195,11 @@ export interface EditorActions {
   updateLink: (id: string, patch: Partial<Omit<Link, "id" | "a" | "b">>) => void;
   /** Writes view node positions (creates missing view nodes). One history entry. */
   moveNodes: (positions: Readonly<Record<string, { x: number; y: number }>>) => void;
+  /**
+   * Applies an auto-layout ("Arrange"): writes the root node positions as ONE history entry and
+   * asks the canvas to fit them all into view.
+   */
+  arrange: (positions: Readonly<Record<string, { x: number; y: number }>>) => void;
   /** Not recorded in history. */
   setViewport: (viewport: { x: number; y: number; zoom: number }) => void;
   /** Records the save time in the document without a history entry (the content is unchanged). */
@@ -178,10 +210,40 @@ export interface EditorActions {
   setDeviceDisplay: (id: string, display: ViewNodeDisplay) => void;
   /** Exchanges the endpoints of a link. */
   swapLink: (id: string) => void;
-  /** Copies devices (not links) 40 px down-right and selects the copies; returns their ids. */
+  /**
+   * Copies devices 40 px down-right (plus the cables between them and what they host) and selects
+   * the copies; returns the ids of the copies of `ids`, in that order. Same as copy + paste in place.
+   */
   duplicateDevices: (ids: readonly string[]) => string[];
+  /** Duplicates the whole selection (devices, groups with their contents) in place. */
+  duplicateSelection: () => void;
+  /** The fragment the current selection stands for, or null when nothing copyable is selected. */
+  copySelection: () => Fragment | null;
+  /** Copy + delete of the selection as one history entry; returns the cut fragment. */
+  cutSelection: () => Fragment | null;
+  /**
+   * Pastes `fragment` as one history entry and selects the pasted root nodes. `at` is the flow
+   * position of the fragment's top-left corner, else the copy lands `offset` px (default 40)
+   * down-right of the original. Returns null when nothing was pasted.
+   */
+  paste: (fragment: Fragment, at?: { x: number; y: number }, offset?: number) => PasteResult | null;
   /** Deletes the current selection (devices cascade) as one history entry. */
   deleteSelection: () => void;
+  // --- networks, VLANs and IPAM (one history entry each) ---
+  /** Adds a network (unique "network-1" name unless given); returns its id. */
+  addNetwork: (partial?: Partial<Omit<Network, "id" | "addresses" | "ranges">>) => string;
+  updateNetwork: (id: string, patch: netOps.NetworkPatch) => void;
+  /** Removes networks and clears every reference to them (port VLANs, management, logical links). */
+  removeNetworks: (ids: readonly string[]) => void;
+  /** Adds an IPAM address to a network; returns its id, or null for an unknown network. */
+  addAddress: (networkId: string, partial: Omit<IpAddress, "id">) => string | null;
+  updateAddress: (id: string, patch: Partial<Omit<IpAddress, "id">>) => void;
+  removeAddresses: (ids: readonly string[]) => void;
+  addRange: (networkId: string, partial: Omit<IpRange, "id">) => string | null;
+  updateRange: (id: string, patch: Partial<Omit<IpRange, "id">>) => void;
+  removeRanges: (ids: readonly string[]) => void;
+  /** Sets VLAN membership of several ports of a device at once. */
+  setPortVlans: (deviceId: string, portIds: readonly string[], edit: netOps.PortVlanEdit) => void;
   // --- history ---
   undo: () => void;
   redo: () => void;
@@ -212,7 +274,7 @@ export interface EditorActions {
   /** Requests the canvas to center on these entities (links bring their endpoint devices). */
   focusEntities: (entities: Partial<Selection>) => void;
   /** Selects what a problem refers to and centers on it. */
-  selectProblem: (problem: Pick<Problem, "entityIds">) => void;
+  selectProblem: (problem: Pick<Problem, "entityIds" | "path">) => void;
   setProblems: (problems: Problem[]) => void;
   /** Marks `id` as the link whose cable defaults the inspector asks to review (null: none). */
   setNewLink: (id: string | null) => void;
@@ -227,6 +289,16 @@ export interface EditorActions {
   /** Opens the logical link dialog for a connection between two devices. Not in history. */
   requestLogical: (pending: PendingLogical) => void;
   cancelLogical: () => void;
+  /** Switches between the canvas and the tables. Not in history. */
+  setMainView: (view: MainView) => void;
+  setTablesTab: (tab: string) => void;
+  /** Opens the Networks manager, optionally on a network. Not in history. */
+  openNetworks: (networkId?: string | null) => void;
+  closeNetworks: () => void;
+  /** Shows or hides the Networks manager; `networkId` selects a network in it. */
+  setNetworksDialog: (dialog: Partial<NetworksDialogState>) => void;
+  /** Colors cables by VLAN network. Not in history, not saved. */
+  setVlanColors: (on: boolean) => void;
 }
 
 export interface EditorState extends EditorActions {
@@ -416,6 +488,10 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             lastPortCounts: {},
             pendingLogical: null,
             pendingDetach: null,
+            mainView: "canvas",
+            tablesTab: "devices",
+            networksDialog: { open: false, networkId: null },
+            vlanColors: false,
           },
 
           loadDocument: (doc) => {
@@ -434,6 +510,8 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                 placement: null,
                 pendingLogical: null,
                 pendingDetach: null,
+                mainView: "canvas",
+                networksDialog: { open: false, networkId: null },
               },
             }));
             get().syncFlowFromDoc();
@@ -573,6 +651,17 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             commit((d) => ops.moveNodes(d, positions));
           },
 
+          arrange: (positions) => {
+            const refs = Object.keys(positions);
+            if (refs.length === 0) return;
+            commit((d) => ops.moveNodes(d, positions));
+            const { doc } = get();
+            get().focusEntities({
+              deviceIds: doc.devices.filter((d) => refs.includes(d.id)).map((d) => d.id),
+              groupIds: doc.groups.filter((g) => refs.includes(g.id)).map((g) => g.id),
+            });
+          },
+
           setViewport: (viewport) => {
             // View state, not content: no history entry and no `updatedAt` bump.
             untracked(() => {
@@ -618,18 +707,111 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             });
           },
           duplicateDevices: (ids) => {
-            let created: string[] = [];
-            commit((d) => {
-              created = ops.duplicateDevices(d, ids, newId);
+            const fragment = extractFragment(get().doc, { deviceIds: ids, groupIds: [] });
+            const result = get().paste(fragment);
+            if (!result) return [];
+            return ids.flatMap((id) => {
+              const copy = result.deviceIdMap.get(id);
+              return copy ? [copy] : [];
             });
-            if (created.length > 0)
-              get().select({ deviceIds: created, linkIds: [], logicalLinkIds: [], groupIds: [] });
-            return created;
+          },
+          duplicateSelection: () => {
+            const fragment = get().copySelection();
+            if (fragment) get().paste(fragment);
+          },
+          copySelection: () => {
+            const { deviceIds, groupIds } = get().ui.selection;
+            const fragment = extractFragment(get().doc, { deviceIds, groupIds });
+            return isEmptyFragment(fragment) ? null : fragment;
+          },
+          cutSelection: () => {
+            const fragment = get().copySelection();
+            if (!fragment) return null;
+            get().removeEntities({
+              deviceIds: fragment.devices.map((d) => d.id),
+              groupIds: fragment.groups.map((g) => g.id),
+              linkIds: fragment.links.map((l) => l.id),
+              logicalLinkIds: fragment.logicalLinks.map((l) => l.id),
+            });
+            return fragment;
+          },
+          paste: (fragment, at, offset = PASTE_OFFSET) => {
+            const out: { result?: PasteResult } = {};
+            commit((d) => {
+              out.result = pasteFragment(d, fragment, { newId, ...(at ? { at } : { offset }) });
+            });
+            const result = out.result;
+            if (!result || result.deviceIds.length + result.groupIds.length === 0) return null;
+            get().select({
+              deviceIds: result.rootDeviceIds,
+              groupIds: result.rootGroupIds,
+              linkIds: [],
+              logicalLinkIds: [],
+            });
+            return result;
           },
           deleteSelection: () => {
             const selection = get().ui.selection;
             if (isEmptySelection(selection)) return;
             get().removeEntities(selection);
+          },
+
+          addNetwork: (partial = {}) => {
+            const id = newId();
+            commit((d) => {
+              const network: Network = {
+                ...partial,
+                id,
+                name: partial.name?.trim() || netOps.defaultNetworkName(d),
+              };
+              netOps.addNetwork(d, network);
+            });
+            return id;
+          },
+          updateNetwork: (id, patch) => {
+            commit((d) => {
+              netOps.updateNetwork(d, id, patch);
+            });
+          },
+          removeNetworks: (ids) => {
+            commit((d) => netOps.removeNetworks(d, ids));
+          },
+          addAddress: (networkId, partial) => {
+            const id = newId();
+            let ok = false;
+            commit((d) => {
+              ok = netOps.addAddress(d, networkId, { ...partial, id });
+            });
+            return ok ? id : null;
+          },
+          updateAddress: (id, patch) => {
+            commit((d) => {
+              netOps.updateAddress(d, id, patch);
+            });
+          },
+          removeAddresses: (ids) => {
+            commit((d) => netOps.removeAddresses(d, ids));
+          },
+          addRange: (networkId, partial) => {
+            const id = newId();
+            let ok = false;
+            commit((d) => {
+              ok = netOps.addRange(d, networkId, { ...partial, id });
+            });
+            return ok ? id : null;
+          },
+          updateRange: (id, patch) => {
+            commit((d) => {
+              netOps.updateRange(d, id, patch);
+            });
+          },
+          removeRanges: (ids) => {
+            commit((d) => netOps.removeRanges(d, ids));
+          },
+          setPortVlans: (deviceId, portIds, edit) => {
+            commit((d) => {
+              netOps.setPortVlans(d, deviceId, portIds, edit);
+            });
           },
 
           undo: () => {
@@ -819,8 +1001,14 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             }));
           },
           selectProblem: (problem) => {
-            const selection = selectionForProblem(get().doc, problem);
-            if (isEmptySelection(selection)) return;
+            const doc = get().doc;
+            const selection = selectionForProblem(doc, problem);
+            if (isEmptySelection(selection)) {
+              // A problem about a network alone (e.g. an address outside its CIDR): show it there.
+              const networkId = networkIdForProblem(doc, problem);
+              if (networkId) get().openNetworks(networkId);
+              return;
+            }
             get().select(selection);
             get().focusEntities(selection);
           },
@@ -852,6 +1040,38 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
           cancelLogical: () => {
             set((s) => ({ ui: { ...s.ui, pendingLogical: null } }));
+          },
+          setMainView: (mainView) => {
+            set((s) => (s.ui.mainView === mainView ? s : { ui: { ...s.ui, mainView } }));
+          },
+          setTablesTab: (tablesTab) => {
+            set((s) => (s.ui.tablesTab === tablesTab ? s : { ui: { ...s.ui, tablesTab } }));
+          },
+          openNetworks: (networkId) => {
+            set((s) => ({
+              ui: {
+                ...s.ui,
+                networksDialog: {
+                  open: true,
+                  networkId: networkId === undefined ? s.ui.networksDialog.networkId : networkId,
+                },
+              },
+            }));
+          },
+          closeNetworks: () => {
+            set((s) =>
+              s.ui.networksDialog.open
+                ? { ui: { ...s.ui, networksDialog: { ...s.ui.networksDialog, open: false } } }
+                : s,
+            );
+          },
+          setNetworksDialog: (dialog) => {
+            set((s) => ({
+              ui: { ...s.ui, networksDialog: { ...s.ui.networksDialog, ...dialog } },
+            }));
+          },
+          setVlanColors: (vlanColors) => {
+            set((s) => (s.ui.vlanColors === vlanColors ? s : { ui: { ...s.ui, vlanColors } }));
           },
           rememberPortCounts: (catalogId, counts) => {
             set((s) => ({

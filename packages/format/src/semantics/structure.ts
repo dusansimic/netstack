@@ -52,6 +52,21 @@ export function duplicateIds(ctx: Ctx): Problem[] {
     "network",
     (i) => `/networks/${i}/id`,
   );
+  // Address and range ids share one namespace across all networks.
+  const ipamIds: { id: string; path: string }[] = [];
+  doc.networks.forEach((n, ni) => {
+    n.addresses?.forEach((a, i) => {
+      ipamIds.push({ id: a.id, path: `/networks/${ni}/addresses/${i}/id` });
+    });
+    n.ranges?.forEach((r, i) => {
+      ipamIds.push({ id: r.id, path: `/networks/${ni}/ranges/${i}/id` });
+    });
+  });
+  check(
+    ipamIds.map((x) => x.id),
+    "IPAM",
+    (i) => ipamIds[i]?.path ?? "",
+  );
   check(
     doc.views.map((d) => d.id),
     "view",
@@ -232,6 +247,23 @@ export function unresolvedReferences(ctx: Ctx): Problem[] {
         [n.id, n.gatewayDeviceId],
       );
     }
+    n.addresses?.forEach((a, j) => {
+      const base = `/networks/${i}/addresses/${j}`;
+      if (a.deviceId === undefined) return;
+      if (!ctx.devices.has(a.deviceId)) {
+        bad(
+          `IP address "${a.address}" of network "${n.name}" is assigned to unknown device "${a.deviceId}"`,
+          `${base}/deviceId`,
+          [n.id, a.id, a.deviceId],
+        );
+      } else if (a.portId !== undefined && !ctx.ports.get(a.deviceId)?.has(a.portId)) {
+        bad(
+          `IP address "${a.address}" of network "${n.name}" is assigned to unknown port "${a.portId}" on device "${deviceName(ctx, a.deviceId)}"`,
+          `${base}/portId`,
+          [n.id, a.id, a.deviceId, a.portId],
+        );
+      }
+    });
   });
 
   doc.views.forEach((v, vi) => {

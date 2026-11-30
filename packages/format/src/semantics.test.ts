@@ -8,6 +8,7 @@ import {
   createPort,
   type Device,
   type NetstackDocument,
+  type Network,
   type Port,
   type PortGroup,
   type Problem,
@@ -15,7 +16,6 @@ import {
   validateSchema,
   validateSemantics,
 } from "./index";
-import { ipv4InCidr, parseIPv4, parseIPv4Cidr } from "./semantics/cidr";
 import { connectorsCompatible } from "./semantics/connectors";
 import { cableIssues, pdDrawW } from "./semantics/physical";
 
@@ -828,37 +828,186 @@ describe("SEM106 management addresses", () => {
     dv(doc, "sw").mgmt = { ipv4: "1.2.3.4", networkId: "net" };
     expect(validateSemantics(doc)).toEqual([]);
   });
+  it("IPv6 duplicates compare canonically", () => {
+    const doc = base();
+    dv(doc, "sw").mgmt = { ipv6: "2001:db8::1" };
+    dv(doc, "host").mgmt = { ipv6: "2001:0DB8:0:0:0:0:0:1" };
+    expect(only(doc, "SEM106")).toHaveLength(1);
+  });
+});
 
-  describe("CIDR math", () => {
-    const cases: [string, string, boolean | undefined][] = [
-      ["10.0.0.1", "10.0.0.0/24", true],
-      ["10.0.0.255", "10.0.0.0/24", true],
-      ["10.0.1.0", "10.0.0.0/24", false],
-      ["10.0.0.0", "10.0.0.0/32", true],
-      ["10.0.0.1", "10.0.0.0/32", false],
-      ["8.8.8.8", "0.0.0.0/0", true],
-      ["255.255.255.255", "192.168.0.0/16", false],
-      ["192.168.255.255", "192.168.0.0/16", true],
-      ["172.31.255.1", "172.16.0.0/12", true],
-      ["172.32.0.1", "172.16.0.0/12", false],
-      ["192.168.1.130", "192.168.1.128/25", true],
-      ["192.168.1.127", "192.168.1.128/25", false],
-      ["192.168.1.130", "192.168.1.200/25", true], // host bits in the CIDR are masked
-      ["256.1.1.1", "10.0.0.0/8", undefined],
-      ["10.0.0.1", "10.0.0.0/33", undefined],
-      ["10.0.0.1", "10.0.0.0", undefined],
-      ["10.0.0.1", "bad/8", undefined],
-      ["10.0.0", "10.0.0.0/8", undefined],
-    ];
-    it.each(cases)("%s in %s -> %s", (ip, cidr, expected) => {
-      expect(ipv4InCidr(ip, cidr)).toBe(expected);
+// --- SEM109 / SEM110 ---------------------------------------------------------------------------
+
+function ipamDoc(): NetstackDocument {
+  const doc = base();
+  const net = doc.networks[0];
+  if (!net) throw new Error("net");
+  net.ipv6Cidr = "fd00:10::/64";
+  net.addresses = [
+    { id: "a1", address: "10.0.0.1", deviceId: "sw", portId: "p1", status: "active" },
+    { id: "a2", address: "fd00:10::2", deviceId: "host" },
+    { id: "a3", address: "10.0.0.150", status: "dhcp" },
+  ];
+  net.ranges = [{ id: "r1", start: "10.0.0.100", end: "10.0.0.200", purpose: "dhcp" }];
+  return doc;
+}
+const net0 = (doc: NetstackDocument): Network => {
+  const n = doc.networks[0];
+  if (!n) throw new Error("no network");
+  return n;
+};
+
+describe("IPAM", () => {
+  it("clean IPAM document has no problems and passes the schema", () => {
+    const doc = ipamDoc();
+    expect(validateSchema(doc).ok).toBe(true);
+    expect(validateSemantics(doc)).toEqual([]);
+  });
+
+  it("schema: portId requires deviceId, unknown keys and bad addresses are rejected", () => {
+    const doc = ipamDoc();
+    net0(doc).addresses = [{ id: "x", address: "10.0.0.9", portId: "p1" }];
+    expect(validateSchema(doc).ok).toBe(false);
+    net0(doc).addresses = [{ id: "x", address: "not an ip" }];
+    expect(validateSchema(doc).ok).toBe(false);
+    net0(doc).addresses = [{ id: "x", address: "10.0.0.9", status: "x-lab" }];
+    expect(validateSchema(doc).ok).toBe(true);
+    net0(doc).addresses = [{ id: "x", address: "10.0.0.9", status: "weird" as "x-weird" }];
+    expect(validateSchema(doc).ok).toBe(false);
+  });
+
+  describe("SEM001 / SEM002", () => {
+    it("duplicate address and range ids across networks", () => {
+      const doc = ipamDoc();
+      doc.networks.push({
+        id: "n2",
+        name: "n2",
+        ipv4Cidr: "10.1.0.0/24",
+        addresses: [{ id: "a1", address: "10.1.0.1" }],
+        ranges: [{ id: "r1", start: "10.1.0.10", end: "10.1.0.20", purpose: "static" }],
+      });
+      const ps = only(doc, "SEM001");
+      expect(ps.map((p) => p.path)).toEqual([
+        "/networks/1/addresses/0/id",
+        "/networks/1/ranges/0/id",
+      ]);
+      // an address and a range sharing an id also clash
+      const doc2 = ipamDoc();
+      net0(doc2).ranges = [{ id: "a1", start: "10.0.0.100", end: "10.0.0.110", purpose: "dhcp" }];
+      expect(only(doc2, "SEM001")).toHaveLength(1);
     });
-    it("parses addresses", () => {
-      expect(parseIPv4("0.0.0.1")).toBe(1);
-      expect(parseIPv4("255.255.255.255")).toBe(4294967295);
-      expect(parseIPv4("1.2.3")).toBeUndefined();
-      expect(parseIPv4("1.2.3.x")).toBeUndefined();
-      expect(parseIPv4Cidr("10.1.2.3/8")).toEqual({ base: 10 * 2 ** 24, mask: 0xff000000 });
+    it("unknown device and unknown port of the device", () => {
+      const doc = ipamDoc();
+      net0(doc).addresses = [
+        { id: "a1", address: "10.0.0.1", deviceId: "nope" },
+        { id: "a2", address: "10.0.0.2", deviceId: "sw", portId: "e1" }, // e1 belongs to host
+      ];
+      const ps = only(doc, "SEM002");
+      expect(ps.map((p) => p.path)).toEqual([
+        "/networks/0/addresses/0/deviceId",
+        "/networks/0/addresses/1/portId",
+      ]);
+      expect(ps[1]?.entityIds).toEqual(["net", "a2", "sw", "e1"]);
+    });
+  });
+
+  describe("SEM109 outside network", () => {
+    it("address outside the CIDR", () => {
+      const doc = ipamDoc();
+      net0(doc).addresses?.push({ id: "a4", address: "10.0.1.1" });
+      const ps = only(doc, "SEM109");
+      expect(ps).toHaveLength(1);
+      expect(ps[0]?.path).toBe("/networks/0/addresses/3/address");
+      expect(ps[0]?.entityIds).toEqual(["net", "a4"]);
+    });
+    it("IPv6 address outside the CIDR, or family without CIDR", () => {
+      const doc = ipamDoc();
+      net0(doc).addresses?.push({ id: "a4", address: "fd00:11::1" });
+      expect(only(doc, "SEM109")).toHaveLength(1);
+      delete net0(doc).ipv6Cidr;
+      expect(only(doc, "SEM109").map((p) => p.path)).toEqual([
+        "/networks/0/addresses/1/address",
+        "/networks/0/addresses/3/address",
+      ]);
+    });
+    it("unparsable address (schema-shaped but invalid)", () => {
+      const doc = ipamDoc();
+      net0(doc).addresses?.push({ id: "a4", address: "999.1.1.1" });
+      expect(only(doc, "SEM109")).toHaveLength(1);
+    });
+    it("range bounds outside, reversed, mixed families", () => {
+      const doc = ipamDoc();
+      net0(doc).ranges = [
+        { id: "r1", start: "10.0.0.10", end: "10.0.1.20", purpose: "static" },
+        { id: "r2", start: "10.0.0.50", end: "10.0.0.40", purpose: "static" },
+        { id: "r3", start: "10.0.0.60", end: "fd00:10::60", purpose: "static" },
+      ];
+      const ps = only(doc, "SEM109");
+      expect(ps.map((p) => p.path)).toEqual([
+        "/networks/0/ranges/0/end",
+        "/networks/0/ranges/1/end",
+        "/networks/0/ranges/2/end",
+      ]);
+    });
+    it("overlapping ranges, adjacent ranges are fine", () => {
+      const doc = ipamDoc();
+      net0(doc).ranges = [
+        { id: "r1", start: "10.0.0.10", end: "10.0.0.20", purpose: "static" },
+        { id: "r2", start: "10.0.0.20", end: "10.0.0.30", purpose: "reserved" },
+        { id: "r3", start: "10.0.0.31", end: "10.0.0.40", purpose: "reserved" },
+      ];
+      const ps = only(doc, "SEM109");
+      expect(ps).toHaveLength(1);
+      expect(ps[0]?.path).toBe("/networks/0/ranges/1");
+      expect(ps[0]?.entityIds).toEqual(["net", "r1", "r2"]);
+    });
+  });
+
+  describe("SEM110 conflicts", () => {
+    it("same address documented twice (IPv6 spelled differently)", () => {
+      const doc = ipamDoc();
+      net0(doc).addresses?.push({ id: "a4", address: "fd00:0010:0:0:0:0:0:2" });
+      const ps = only(doc, "SEM110");
+      expect(ps).toHaveLength(1);
+      expect(ps[0]?.path).toBe("/networks/0/addresses/3/address");
+      expect(ps[0]?.entityIds).toContain("net");
+    });
+    it("same address in two networks", () => {
+      const doc = ipamDoc();
+      doc.networks.push({
+        id: "n2",
+        name: "n2",
+        ipv4Cidr: "10.0.0.0/24",
+        addresses: [{ id: "b1", address: "10.0.0.1" }],
+      });
+      const ps = only(doc, "SEM110");
+      expect(ps).toHaveLength(1);
+      expect(ps[0]?.path).toBe("/networks/1/addresses/0/address");
+      expect(ps[0]?.entityIds).toEqual(["net", "a1", "sw", "n2", "b1"]);
+    });
+    it("address equals the management address of another device", () => {
+      const doc = ipamDoc();
+      dv(doc, "host").mgmt = { ipv4: "10.0.0.1" };
+      const ps = only(doc, "SEM110");
+      expect(ps).toHaveLength(1);
+      expect(ps[0]?.path).toBe("/networks/0/addresses/0/address");
+      expect(ps[0]?.entityIds).toEqual(["net", "a1", "sw", "host"]);
+      // same device owns both: fine
+      dv(doc, "host").mgmt = undefined;
+      dv(doc, "sw").mgmt = { ipv4: "10.0.0.1" };
+      expect(validateSemantics(doc)).toEqual([]);
+    });
+    it("non-dhcp address inside a dhcp range", () => {
+      const doc = ipamDoc();
+      net0(doc).addresses?.push({ id: "a4", address: "10.0.0.120", status: "active" });
+      const ps = only(doc, "SEM110");
+      expect(ps).toHaveLength(1);
+      expect(ps[0]?.path).toBe("/networks/0/addresses/3/address");
+      expect(ps[0]?.entityIds).toEqual(["net", "a4", "r1"]);
+      // inside a static range it is fine
+      const r = net0(doc).ranges?.[0];
+      if (r) r.purpose = "static";
+      expect(validateSemantics(doc)).toEqual([]);
     });
   });
 });
@@ -935,6 +1084,8 @@ describe("validateSemantics output", () => {
       "SEM104",
       "SEM105",
       "SEM106",
+      "SEM109",
+      "SEM110",
       "SEM201",
     ]);
     for (const r of SEMANTIC_RULES) {

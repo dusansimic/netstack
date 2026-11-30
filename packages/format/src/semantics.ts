@@ -1,6 +1,7 @@
 import type { NetstackDocument } from "./generated/types";
 import type { Problem } from "./problems";
 import { buildContext, resolveLinks } from "./semantics/context";
+import { ipamBoundsProblems, ipamConflictProblems } from "./semantics/ipam";
 import { cableProblems, connectorProblems, poeProblems, speedProblems } from "./semantics/physical";
 import { infoProblems, mgmtProblems, rackProblems } from "./semantics/placement";
 import {
@@ -18,7 +19,7 @@ export { SEMANTIC_RULES } from "./semantics/rules";
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
- * Semantic validation (SEM001..SEM201) of a schema-valid document. Never throws on broken
+ * Semantic validation (SEM001..SEM201, see SEMANTIC_RULES) of a schema-valid document. Never throws on broken
  * references; those are reported as SEM002. Output order is deterministic (code, path, message).
  */
 export function validateSemantics(doc: NetstackDocument): Problem[] {
@@ -37,6 +38,8 @@ export function validateSemantics(doc: NetstackDocument): Problem[] {
     ...cableProblems(ctx, links),
     ...rackProblems(ctx),
     ...mgmtProblems(ctx),
+    ...ipamBoundsProblems(ctx),
+    ...ipamConflictProblems(ctx),
     ...infoProblems(ctx),
   ];
   return problems.sort(
