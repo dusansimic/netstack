@@ -4,8 +4,6 @@ Client-side web app for documenting physical and logical network topology: drag 
 with configurable ports, link them with cables or logical links, and save diagrams as portable
 `*.netstack.json` files validated by a published JSON Schema. There is no backend.
 
-Full spec and roadmap: [docs/plan.html](docs/plan.html).
-
 ## Stack
 
 pnpm monorepo: `packages/format` (file format library), `packages/catalog` (device catalog, later),
