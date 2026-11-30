@@ -57,7 +57,11 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: web-dist
-          path: apps/web/dist
+          # .wrangler/deploy/config.json points the Cloudflare Vite plugin at dist/wrangler.json;
+          # `vite preview` (e2e webServer) fails without it.
+          path: |
+            apps/web/dist
+            apps/web/.wrangler/deploy
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
@@ -85,7 +89,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: web-dist
-          path: apps/web/dist
+          path: apps/web
       - name: Resolve Playwright version
         id: playwright
         working-directory: apps/web
