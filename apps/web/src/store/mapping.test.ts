@@ -31,8 +31,8 @@ const tpl = (id: string) => getTemplate(`generic/${id}`) as DeviceType;
 
 function twoDeviceDoc() {
   const doc = createDocument("t");
-  const sw = instantiateTemplate(tpl("switch-8-rj45"));
-  const rt = instantiateTemplate(tpl("router-5-rj45"));
+  const sw = instantiateTemplate(tpl("switch"));
+  const rt = instantiateTemplate(tpl("router"));
   addDevice(doc, sw, { x: 0, y: 0 });
   addDevice(doc, rt, { x: 300, y: 0 }, { display: "compact" });
   const port = (d: typeof sw, name: string) => ({
@@ -233,7 +233,7 @@ describe("cable style", () => {
 
 describe("layoutFaceplate", () => {
   it("puts the top row of a group on top and other rows on the bottom (column-major)", () => {
-    const device = instantiateTemplate(tpl("switch-24-rj45-4-sfp"));
+    const device = instantiateTemplate(tpl("switch"), { portCounts: { rj45: 24, sfp: 4 } });
     const plate = layoutFaceplate(device, "faceplate", new Set());
     expect(plate.ports).toHaveLength(28);
     const byName = new Map(device.ports.map((p) => [p.id, p.name]));
@@ -249,7 +249,7 @@ describe("layoutFaceplate", () => {
   });
 
   it("stacks front and rear faces for patch panels", () => {
-    const device = instantiateTemplate(tpl("patch-panel-24"));
+    const device = instantiateTemplate(tpl("patch-panel"), { portCounts: { ports: 24 } });
     const plate = layoutFaceplate(device, "faceplate", new Set());
     expect(plate.bands.map((b) => b.face)).toEqual(["front", "rear"]);
     expect(plate.ports).toHaveLength(48);

@@ -858,6 +858,106 @@ export interface Viewport {
   zoom: number;
 }
 /**
+ * A set of port groups that are resized together to the same port count.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "AdjustablePortSet".
+ */
+export interface AdjustablePortSet {
+  /**
+   * Identifier unique within the template. Key of the port count in placement options.
+   */
+  id: string;
+  /**
+   * Human-readable name of the set, for example 'RJ45 ports'.
+   */
+  label: string;
+  /**
+   * Smallest allowed port count per group.
+   */
+  min: number;
+  /**
+   * Largest allowed port count per group. Must be at least min.
+   */
+  max: number;
+  /**
+   * When true, placing the device asks for this set's port count first.
+   */
+  prompt?: boolean;
+  /**
+   * Port groups resized together, all to the same count.
+   *
+   * @minItems 1
+   */
+  groups: [AdjustableGroup, ...AdjustableGroup[]];
+  /**
+   * Faceplate layout by port count. The entry with the largest minCount not above the count applies.
+   */
+  layout?: LayoutBreakpoint[];
+}
+/**
+ * How one port group of the template grows and shrinks.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "AdjustableGroup".
+ */
+export interface AdjustableGroup {
+  /**
+   * Id of a portGroup of this template. A group belongs to at most one set.
+   */
+  groupId: string;
+  port: PortPrototype;
+  /**
+   * Port names are prefix + (start + index).
+   */
+  naming: {
+    /**
+     * Text before the number. May be empty.
+     */
+    prefix: string;
+    /**
+     * Number of the first port.
+     */
+    start: number;
+  };
+}
+/**
+ * Port properties shared by every port a set generates: a Port without id and name.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "PortPrototype".
+ */
+export interface PortPrototype {
+  connector: Connector;
+  medium?: PortMedium;
+  /**
+   * Supported link speeds in Mbps, for example [100, 1000, 2500].
+   */
+  speedsMbps?: number[];
+  poe?: PoeSpec;
+  role?: PortRole;
+}
+/**
+ * Faceplate layout applying from a given port count upwards.
+ *
+ * This interface was referenced by `NetstackDocument`'s JSON-Schema
+ * via the `definition` "LayoutBreakpoint".
+ */
+export interface LayoutBreakpoint {
+  /**
+   * Smallest port count this entry applies to.
+   */
+  minCount: number;
+  /**
+   * Number of grid rows (1 to 8).
+   */
+  rows: number;
+  /**
+   * Insert a half-slot visual gap after every N columns. Omit for no gap.
+   */
+  gapEvery?: number;
+}
+/**
  * A device template (catalog entry). Instantiating it copies its ports and port groups into a Device of a netstack document. Branded entries (those with a vendor) must cite a source URL; generic entries need none.
  *
  * This interface was referenced by `NetstackDocument`'s JSON-Schema
@@ -911,6 +1011,10 @@ export interface DeviceType {
    * Faceplate layout of the ports.
    */
   portGroups: PortGroup[];
+  /**
+   * Port sets whose size the user can choose when placing the device or later in the inspector. Each set resizes one or more port groups of this template together. Additive hint only: the device stores its own resolved ports.
+   */
+  adjustablePorts?: AdjustablePortSet[];
   tags?: Tags;
   extensions?: Extensions;
 }

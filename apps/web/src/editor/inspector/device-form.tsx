@@ -23,6 +23,7 @@ import {
   validateDeviceField,
 } from "./fields";
 import { selectDevice } from "./navigation";
+import { PortCountControls } from "./port-count-controls";
 
 const DISPLAY_OPTIONS: Option[] = DISPLAY_MODES.map((m) => ({ value: m, label: m }));
 
@@ -210,6 +211,7 @@ export function DeviceForm({ device, display }: { device: Device; display: ViewN
       </Section>
 
       <Section title={`Ports (${device.ports.length})`}>
+        <PortCountControls device={device} />
         <PortsTable device={device} />
       </Section>
     </form>

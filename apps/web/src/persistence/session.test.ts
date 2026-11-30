@@ -7,7 +7,7 @@ import { contentChanged, fileStore, resetFileState } from "./file-state";
 import { attachPersistence, type PersistenceSession, shouldWarnOnUnload } from "./session";
 import { listRecent, loadWorkingCopy, removeRecent } from "./working-copy";
 
-const SWITCH = getTemplate("generic/switch-8-rj45") as DeviceType;
+const SWITCH = getTemplate("generic/switch") as DeviceType;
 
 let store: EditorStore;
 let session: PersistenceSession;

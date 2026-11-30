@@ -1,4 +1,12 @@
-import type { Device, DeviceCategory, DeviceType, Port, PortGroup } from "@netstack/format";
+import {
+  type Device,
+  type DeviceCategory,
+  type DeviceType,
+  type GroupResize,
+  type Port,
+  type PortGroup,
+  resizePortGroups,
+} from "@netstack/format";
 
 /** Short base name for auto-naming instances ("switch-1", "ap-2", "vm-3"). */
 const BASE_NAMES: Partial<Record<DeviceCategory, string>> = {
@@ -29,11 +37,13 @@ export interface InstantiateOptions {
   newId?: () => string;
   /** Overrides the generated name. */
   name?: string;
+  /** Port counts per `AdjustablePortSet.id`; clamped to the set's range. Unlisted sets keep their default. */
+  portCounts?: Record<string, number>;
 }
 
 /**
  * Deep-copies a template into a Device with fresh ids for the device, its ports and port groups
- * (group `portIds` are remapped). Name is `<base>-<counter>`.
+ * (group `portIds` are remapped). Group ids are kept from the template. Name is `<base>-<counter>`.
  */
 export function instantiateTemplate(
   template: DeviceType,
@@ -48,16 +58,34 @@ export function instantiateTemplate(
   });
   const portGroups: PortGroup[] = template.portGroups.map((group) => ({
     ...structuredClone(group),
-    id: genId(),
     portIds: group.portIds.map((portId) => idMap.get(portId) ?? portId),
   }));
+
+  let finalPorts = ports;
+  let finalGroups = portGroups;
+  for (const set of template.adjustablePorts ?? []) {
+    const wanted = options.portCounts?.[set.id];
+    if (wanted === undefined || !Number.isFinite(wanted)) continue;
+    const count = Math.min(set.max, Math.max(set.min, Math.round(wanted)));
+    const resizes: GroupResize[] = set.groups.map((g) => ({
+      groupId: g.groupId,
+      count,
+      port: g.port,
+      naming: g.naming,
+      ...(set.layout ? { layout: set.layout } : {}),
+    }));
+    const result = resizePortGroups({ ports: finalPorts, portGroups: finalGroups }, resizes, genId);
+    if (!result.ok) throw new Error(`Cannot resize port set "${set.id}": ${result.error}`);
+    finalPorts = result.ports;
+    finalGroups = result.portGroups;
+  }
 
   const device: Device = {
     id: genId(),
     name: options.name ?? nextName(defaultBaseName(template), options.existingNames),
     category: template.category,
-    ports,
-    portGroups,
+    ports: finalPorts,
+    portGroups: finalGroups,
     catalogRef: { catalogId: template.catalogId, version: template.version },
   };
   if (template.vendor) device.vendor = template.vendor;

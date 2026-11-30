@@ -1,8 +1,19 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-export const SWITCH = "generic/switch-8-rj45";
-export const SWITCH_SFP = "generic/switch-24-rj45-4-sfp";
-export const ROUTER = "generic/router-5-rj45";
+export const SWITCH = "generic/switch";
+export const ROUTER = "generic/router";
+/** Port counts of the old 24x RJ45 + 4x SFP preset (keeps port names "1".."24" + SFP ports). */
+export const SW_24_4 = { rj45: 24, sfp: 4 };
+
+/** Catalog ids whose placement first asks for port counts (dialog). */
+const PROMPTED = new Set([
+  "generic/switch",
+  "generic/switch-poe",
+  "generic/switch-l3",
+  "generic/router",
+  "generic/patch-panel",
+]);
+export const needsPlaceDialog = (catalogId: string) => PROMPTED.has(catalogId);
 
 export type Doc = NonNullable<ReturnType<NonNullable<Window["__netstack"]>["getDocument"]>>;
 export type Dev = Doc["devices"][number];
@@ -29,16 +40,41 @@ export async function newDocument(page: Page) {
 export const addFromPalette = (page: Page, templateId: string) =>
   page.getByTestId(`palette-item-${templateId}`).dblclick();
 
-/** Adds a device from the palette and returns it (the newest device of the document). */
-export async function addDevice(page: Page, templateId: string): Promise<Dev> {
+/** Fills the placement dialog (counts by port set id; unset sets keep their default) and confirms. */
+export async function confirmPlaceDialog(page: Page, counts: Record<string, number> = {}) {
+  await expect(page.getByTestId("place-dialog")).toBeVisible();
+  for (const [setId, n] of Object.entries(counts)) {
+    const input = page.getByTestId(`place-count-${setId}`);
+    await input.fill(String(n));
+    await input.press("Tab"); // blur commits the value
+    await expect(input).toHaveValue(String(n));
+  }
+  await page.getByTestId("place-confirm").click();
+  await expect(page.getByTestId("place-dialog")).toBeHidden();
+}
+
+/**
+ * Adds a device from the palette (double-click), answering the port count dialog when the
+ * template has one, and returns it (the newest device of the document).
+ */
+export async function placeWithCounts(
+  page: Page,
+  catalogId: string,
+  counts?: Record<string, number>,
+): Promise<Dev> {
   const before = (await getDoc(page)).devices.length;
-  await addFromPalette(page, templateId);
+  await addFromPalette(page, catalogId);
+  if (needsPlaceDialog(catalogId)) await confirmPlaceDialog(page, counts);
   await expect.poll(async () => (await getDoc(page)).devices.length).toBe(before + 1);
   const device = (await getDoc(page)).devices.at(-1);
   if (!device) throw new Error("device missing");
   await expect(page.getByTestId(`device-node-${device.id}`)).toBeVisible();
   return device;
 }
+
+/** Adds a device from the palette with default counts. */
+export const addDevice = (page: Page, templateId: string): Promise<Dev> =>
+  placeWithCounts(page, templateId);
 
 export const portHandle = (page: Page, deviceId: string, portId: string) =>
   page.getByTestId(`port-${deviceId}-${portId}`);
