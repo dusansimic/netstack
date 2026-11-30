@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFileState } from "@/persistence/file-state";
 import { editorStore, useEditorStore, useHistory } from "@/store";
+import { ExportMenu } from "./export-menu";
 import { ProblemStatusButton } from "./problems-panel";
 import { SearchBox } from "./search-box";
 
@@ -119,6 +120,7 @@ export const Toolbar = forwardRef<HTMLInputElement, ToolbarProps>(function Toolb
       >
         Save as
       </Button>
+      <ExportMenu />
       <div className="mx-1 h-5 w-px bg-border" aria-hidden />
       <Button
         variant="ghost"
