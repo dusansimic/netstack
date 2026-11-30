@@ -1,5 +1,14 @@
 import { instantiateTemplate } from "@netstack/catalog/instantiate";
-import type { Cable, Device, DeviceType, Link, NetstackDocument, PortRef } from "@netstack/format";
+import type {
+  Cable,
+  Device,
+  DeviceType,
+  Link,
+  NetstackDocument,
+  PortRef,
+  Problem,
+  ViewNodeDisplay,
+} from "@netstack/format";
 import { createDocument, newId } from "@netstack/format";
 import type { EdgeChangeset, NodeChangeset } from "@xyflow/react";
 import { produce } from "immer";
@@ -15,6 +24,7 @@ import {
   mergeEdges,
   mergeNodes,
 } from "./mapping";
+import { selectionForProblem } from "./problems";
 
 export const HISTORY_LIMIT = 200;
 
@@ -29,8 +39,17 @@ export interface HoverPort {
   x: number;
   y: number;
 }
+/** Ask the canvas to bring entities into view (nonce makes repeated requests distinct). */
+export interface FocusRequest extends Selection {
+  nonce: number;
+}
 export interface UiState {
   selection: Selection;
+  /** Semantic validation result for the current document. */
+  problems: Problem[];
+  focusRequest: FocusRequest | null;
+  /** Link just created by dragging: the inspector shows the cable defaults for review. */
+  newLinkId: string | null;
   /** Only "physical" for now; "logical" arrives with logical links. */
   connectionMode: "physical";
   panels: { palette: boolean; inspector: boolean; problems: boolean };
@@ -65,6 +84,15 @@ export interface EditorActions {
   /** Not recorded in history. */
   setViewport: (viewport: { x: number; y: number; zoom: number }) => void;
   setDocumentName: (name: string) => void;
+  updateDocumentMeta: (patch: { name?: string; description?: string | undefined }) => void;
+  /** Sets how a device is drawn (faceplate / compact / icon). */
+  setDeviceDisplay: (id: string, display: ViewNodeDisplay) => void;
+  /** Exchanges the endpoints of a link. */
+  swapLink: (id: string) => void;
+  /** Copies devices (not links) 40 px down-right and selects the copies; returns their ids. */
+  duplicateDevices: (ids: readonly string[]) => string[];
+  /** Deletes the current selection (devices cascade) as one history entry. */
+  deleteSelection: () => void;
   // --- history ---
   undo: () => void;
   redo: () => void;
@@ -80,6 +108,15 @@ export interface EditorActions {
   endDrag: (positions: readonly { id: string; x: number; y: number }[]) => void;
   // --- ui slice ---
   select: (selection: Partial<Selection>) => void;
+  selectAll: () => void;
+  clearSelection: () => void;
+  /** Requests the canvas to center on these entities (links bring their endpoint devices). */
+  focusEntities: (entities: Partial<Selection>) => void;
+  /** Selects what a problem refers to and centers on it. */
+  selectProblem: (problem: Pick<Problem, "entityIds">) => void;
+  setProblems: (problems: Problem[]) => void;
+  /** Marks `id` as the link whose cable defaults the inspector asks to review (null: none). */
+  setNewLink: (id: string | null) => void;
   setHoverPort: (hover: HoverPort | null) => void;
   setPanel: (panel: keyof UiState["panels"], open: boolean) => void;
 }
@@ -91,6 +128,16 @@ export interface EditorState extends EditorActions {
 }
 
 const EMPTY_SELECTION: Selection = { deviceIds: [], linkIds: [] };
+
+/** `ui` with a new selection; the "new link" review ends as soon as something else is selected. */
+function withSelection(ui: UiState, selection: Selection): UiState {
+  const keepNew =
+    ui.newLinkId !== null &&
+    selection.deviceIds.length === 0 &&
+    selection.linkIds.length === 1 &&
+    selection.linkIds[0] === ui.newLinkId;
+  return { ...ui, selection, newLinkId: keepNew ? ui.newLinkId : null };
+}
 
 function selectionOf(nodes: readonly FlowNode[], edges: readonly FlowEdge[]): Selection {
   return {
@@ -156,6 +203,9 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           flow: { nodes: [], edges: [] },
           ui: {
             selection: EMPTY_SELECTION,
+            problems: [],
+            focusRequest: null,
+            newLinkId: null,
             connectionMode: "physical",
             panels: { palette: true, inspector: true, problems: true },
             hoverPort: null,
@@ -167,7 +217,14 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             set((s) => ({
               doc,
               flow: { nodes: [], edges: [] },
-              ui: { ...s.ui, selection: EMPTY_SELECTION, hoverPort: null },
+              ui: {
+                ...s.ui,
+                selection: EMPTY_SELECTION,
+                problems: [],
+                focusRequest: null,
+                newLinkId: null,
+                hoverPort: null,
+              },
             }));
             get().syncFlowFromDoc();
             t.clear();
@@ -225,9 +282,41 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
           },
 
           setDocumentName: (name) => {
+            get().updateDocumentMeta({ name });
+          },
+          updateDocumentMeta: (patch) => {
             commit((d) => {
-              d.document.name = name;
+              if (patch.name !== undefined && d.document.name !== patch.name)
+                d.document.name = patch.name;
+              if ("description" in patch) {
+                if (!patch.description) delete d.document.description;
+                else if (d.document.description !== patch.description)
+                  d.document.description = patch.description;
+              }
             });
+          },
+          setDeviceDisplay: (id, display) => {
+            commit((d) => {
+              ops.setNodeDisplay(d, id, display);
+            });
+          },
+          swapLink: (id) => {
+            commit((d) => {
+              ops.swapLink(d, id);
+            });
+          },
+          duplicateDevices: (ids) => {
+            let created: string[] = [];
+            commit((d) => {
+              created = ops.duplicateDevices(d, ids, newId);
+            });
+            if (created.length > 0) get().select({ deviceIds: created, linkIds: [] });
+            return created;
+          },
+          deleteSelection: () => {
+            const { deviceIds, linkIds } = get().ui.selection;
+            if (deviceIds.length === 0 && linkIds.length === 0) return;
+            get().removeEntities({ deviceIds, linkIds });
           },
 
           undo: () => {
@@ -268,7 +357,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
                 sameIds(selection.deviceIds, ui.selection.deviceIds) &&
                 sameIds(selection.linkIds, ui.selection.linkIds)
                   ? ui
-                  : { ...ui, selection },
+                  : withSelection(ui, selection),
             });
           },
 
@@ -279,7 +368,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             const nodes = changes.applyTo(flow.nodes);
             set({
               flow: { ...flow, nodes },
-              ...(hasSelect ? { ui: { ...ui, selection: selectionOf(nodes, flow.edges) } } : {}),
+              ...(hasSelect ? { ui: withSelection(ui, selectionOf(nodes, flow.edges)) } : {}),
             });
           },
           applyEdgeChanges: (changes) => {
@@ -289,7 +378,7 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             const edges = changes.applyTo(flow.edges);
             set({
               flow: { ...flow, edges },
-              ...(hasSelect ? { ui: { ...ui, selection: selectionOf(flow.nodes, edges) } } : {}),
+              ...(hasSelect ? { ui: withSelection(ui, selectionOf(flow.nodes, edges)) } : {}),
             });
           },
 
@@ -319,7 +408,41 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
             const edges = flow.edges.map((e) =>
               !!e.selected === lnk.has(e.id) ? e : { ...e, selected: lnk.has(e.id) },
             );
-            set({ flow: { nodes, edges }, ui: { ...ui, selection: next } });
+            set({ flow: { nodes, edges }, ui: withSelection(ui, next) });
+          },
+          selectAll: () => {
+            const { flow } = get();
+            get().select({
+              deviceIds: flow.nodes.filter((n) => n.type === "device").map((n) => n.id),
+              linkIds: flow.edges.map((e) => e.id),
+            });
+          },
+          clearSelection: () => {
+            get().select({ deviceIds: [], linkIds: [] });
+          },
+          focusEntities: (entities) => {
+            set((s) => ({
+              ui: {
+                ...s.ui,
+                focusRequest: {
+                  deviceIds: entities.deviceIds ?? [],
+                  linkIds: entities.linkIds ?? [],
+                  nonce: (s.ui.focusRequest?.nonce ?? 0) + 1,
+                },
+              },
+            }));
+          },
+          selectProblem: (problem) => {
+            const selection = selectionForProblem(get().doc, problem);
+            if (selection.deviceIds.length === 0 && selection.linkIds.length === 0) return;
+            get().select(selection);
+            get().focusEntities(selection);
+          },
+          setProblems: (problems) => {
+            set((s) => ({ ui: { ...s.ui, problems } }));
+          },
+          setNewLink: (id) => {
+            set((s) => ({ ui: { ...s.ui, newLinkId: id } }));
           },
           setHoverPort: (hover) => {
             set((s) => ({ ui: { ...s.ui, hoverPort: hover } }));

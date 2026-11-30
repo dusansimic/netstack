@@ -1,6 +1,6 @@
 import type { Cable, Link, Port } from "@netstack/format";
 
-/** Edge color per cable medium. Missing/unknown cable falls back to a neutral light grey. */
+/** Edge color: the cable's jacket color when set, else per medium; unknown falls back to light grey. */
 export const CABLE_COLORS: Record<string, string> = {
   copper: "#f59e0b",
   "fiber-sm": "#facc15",
@@ -13,7 +13,7 @@ export const UNKNOWN_CABLE_COLOR = "#e5e7eb";
 
 export function cableColor(cable: Cable | undefined): string {
   if (!cable) return UNKNOWN_CABLE_COLOR;
-  return CABLE_COLORS[cable.medium] ?? UNKNOWN_CABLE_COLOR;
+  return cable.color ?? CABLE_COLORS[cable.medium] ?? UNKNOWN_CABLE_COLOR;
 }
 
 /** Stroke width by speed tier (Mbps). */

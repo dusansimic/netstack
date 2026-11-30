@@ -10,6 +10,9 @@ import type {
 import { inferCable } from "@/canvas/cable-style";
 import { portKey } from "./mapping";
 
+/** Deep copy of JSON data; works on immer drafts (structuredClone does not). */
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
 /**
  * Pure mutations of a NetstackDocument. They take an immer draft (or any mutable copy) and never
  * touch React Flow state. The store wraps them in `produce`.
@@ -54,6 +57,10 @@ export interface AddDeviceOptions {
   parentRef?: string;
   /** Mark the device as hosted by this device. */
   hostId?: string;
+  /** Put the device into this group (`Device.groupId`). */
+  groupId?: string;
+  /** Sets the size of a view node (a host grown to contain its new guest). */
+  resizeParent?: { ref: string; width: number; height: number };
 }
 
 export function addDevice(
@@ -64,8 +71,17 @@ export function addDevice(
 ): void {
   const d: Device = { ...device };
   if (opts.hostId) d.hostId = opts.hostId;
+  if (opts.groupId) d.groupId = opts.groupId;
   doc.devices.push(d);
-  firstView(doc).nodes.push({
+  const view = firstView(doc);
+  if (opts.resizeParent) {
+    const parent = view.nodes.find((n) => n.ref === opts.resizeParent?.ref);
+    if (parent) {
+      parent.width = opts.resizeParent.width;
+      parent.height = opts.resizeParent.height;
+    }
+  }
+  view.nodes.push({
     ref: d.id,
     x: position.x,
     y: position.y,
@@ -87,6 +103,94 @@ export function updateDevice(
     else target[key] = value;
   }
   return true;
+}
+
+/** Sets how a device is drawn (a view property, not a device property). */
+export function setNodeDisplay(
+  doc: NetstackDocument,
+  ref: string,
+  display: ViewNodeDisplay,
+): boolean {
+  const node = firstView(doc).nodes.find((n) => n.ref === ref);
+  if (!node) return false;
+  if (node.display !== display) node.display = display;
+  return true;
+}
+
+/** Exchanges the two endpoints of a link. */
+export function swapLink(doc: NetstackDocument, id: string): boolean {
+  const link = doc.links.find((l) => l.id === id);
+  if (!link) return false;
+  const a = link.a;
+  link.a = link.b;
+  link.b = a;
+  return true;
+}
+
+/** `name-copy`, `name-copy-2`, ... : first one not in `taken`. */
+export function copyName(name: string, taken: ReadonlySet<string>): string {
+  let candidate = `${name}-copy`;
+  for (let n = 2; taken.has(candidate); n++) candidate = `${name}-copy-${n}`;
+  return candidate;
+}
+
+/**
+ * Duplicates devices (not their links): fresh ids for device, ports and port groups, a free
+ * "-copy" name, and a view node offset by `offset` px. Identity-like data that would collide with
+ * the original (hostname, mgmt addresses, serial, asset tag, rack placement) is not copied.
+ * Returns the new device ids in the order of `ids`.
+ */
+export function duplicateDevices(
+  doc: NetstackDocument,
+  ids: readonly string[],
+  newId: () => string,
+  offset = 40,
+): string[] {
+  const view = firstView(doc);
+  const taken = new Set(doc.devices.map((d) => d.name));
+  const created: string[] = [];
+  for (const id of ids) {
+    const src = doc.devices.find((d) => d.id === id);
+    if (!src) continue;
+    const portIds = new Map<string, string>();
+    const ports = src.ports.map((p) => {
+      const copy = clone(p);
+      copy.id = newId();
+      portIds.set(p.id, copy.id);
+      return copy;
+    });
+    for (const p of ports) {
+      if (p.parentPortId) p.parentPortId = portIds.get(p.parentPortId) ?? p.parentPortId;
+    }
+    const portGroups = src.portGroups.map((g) => ({
+      ...clone(g),
+      id: newId(),
+      portIds: g.portIds.map((pid) => portIds.get(pid) ?? pid),
+    }));
+    const device: Device = {
+      ...clone(src),
+      id: newId(),
+      name: copyName(src.name, taken),
+      ports,
+      portGroups,
+    };
+    taken.add(device.name);
+    delete device.hostname;
+    delete device.mgmt;
+    delete device.serial;
+    delete device.assetTag;
+    delete device.rack;
+    doc.devices.push(device);
+    const node = view.nodes.find((n) => n.ref === id);
+    view.nodes.push({
+      ...(node ? clone(node) : { display: "faceplate" as const }),
+      ref: device.id,
+      x: (node?.x ?? 0) + offset,
+      y: (node?.y ?? 0) + offset,
+    });
+    created.push(device.id);
+  }
+  return created;
 }
 
 /** Absolute position of a view node (sums parent offsets). */

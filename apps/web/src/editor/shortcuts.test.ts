@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { isTypingTarget, type ShortcutEvent, shortcutFor } from "./shortcuts";
+
+const ev = (key: string, over: Partial<ShortcutEvent> = {}): ShortcutEvent => ({
+  key,
+  ctrlKey: false,
+  metaKey: false,
+  shiftKey: false,
+  altKey: false,
+  typing: false,
+  ...over,
+});
+const ctrl = (key: string, over: Partial<ShortcutEvent> = {}) =>
+  ev(key, { ctrlKey: true, ...over });
+const meta = (key: string, over: Partial<ShortcutEvent> = {}) =>
+  ev(key, { metaKey: true, ...over });
+
+describe("shortcutFor", () => {
+  it("undo / redo with Ctrl and Cmd, in either letter case", () => {
+    expect(shortcutFor(ctrl("z"))).toBe("undo");
+    expect(shortcutFor(meta("z"))).toBe("undo");
+    expect(shortcutFor(ctrl("Z", { shiftKey: true }))).toBe("redo");
+    expect(shortcutFor(meta("z", { shiftKey: true }))).toBe("redo");
+    expect(shortcutFor(ctrl("y"))).toBe("redo");
+    expect(shortcutFor(meta("Y"))).toBe("redo");
+  });
+
+  it("delete, duplicate, select all, escape, search, help", () => {
+    expect(shortcutFor(ev("Delete"))).toBe("delete");
+    expect(shortcutFor(ev("Backspace"))).toBe("delete");
+    expect(shortcutFor(ctrl("d"))).toBe("duplicate");
+    expect(shortcutFor(meta("D"))).toBe("duplicate");
+    expect(shortcutFor(ctrl("a"))).toBe("select-all");
+    expect(shortcutFor(ev("Escape"))).toBe("clear-selection");
+    expect(shortcutFor(ctrl("f"))).toBe("focus-search");
+    expect(shortcutFor(meta("f"))).toBe("focus-search");
+    expect(shortcutFor(ev("?", { shiftKey: true }))).toBe("help");
+  });
+
+  it("ignores everything but focus-search while typing", () => {
+    for (const e of [
+      ctrl("z"),
+      ctrl("y"),
+      ctrl("d"),
+      ctrl("a"),
+      ev("Delete"),
+      ev("Backspace"),
+      ev("Escape"),
+      ev("?"),
+    ]) {
+      expect(shortcutFor({ ...e, typing: true })).toBeNull();
+    }
+    expect(shortcutFor(ctrl("f", { typing: true }))).toBe("focus-search");
+  });
+
+  it("ignores plain letters, unknown chords, Alt chords and modified '?'", () => {
+    expect(shortcutFor(ev("z"))).toBeNull();
+    expect(shortcutFor(ev("a"))).toBeNull();
+    expect(shortcutFor(ev("d"))).toBeNull();
+    expect(shortcutFor(ctrl("s"))).toBeNull();
+    expect(shortcutFor(ctrl("z", { altKey: true }))).toBeNull();
+    expect(shortcutFor(ev("Delete", { altKey: true }))).toBeNull();
+    expect(shortcutFor(ctrl("d", { shiftKey: true }))).toBeNull();
+    expect(shortcutFor(ctrl("y", { shiftKey: true }))).toBeNull();
+    expect(shortcutFor(ev("Enter"))).toBeNull();
+  });
+});
+
+describe("isTypingTarget", () => {
+  const el = (tagName: string, extra: Record<string, unknown> = {}) =>
+    ({
+      tagName,
+      isContentEditable: false,
+      closest: () => null,
+      ...extra,
+    }) as unknown as EventTarget;
+  it("recognises text-entry controls", () => {
+    expect(isTypingTarget(el("INPUT", { type: "text" }))).toBe(true);
+    expect(isTypingTarget(el("INPUT", { type: "search" }))).toBe(true);
+    expect(isTypingTarget(el("TEXTAREA"))).toBe(true);
+    expect(isTypingTarget(el("DIV", { isContentEditable: true }))).toBe(true);
+    expect(isTypingTarget(el("DIV", { closest: () => ({}) }))).toBe(true); // inside a dialog
+  });
+  it("lets other targets through", () => {
+    expect(isTypingTarget(el("INPUT", { type: "checkbox" }))).toBe(false);
+    expect(isTypingTarget(el("BUTTON"))).toBe(false);
+    expect(isTypingTarget(el("DIV"))).toBe(false);
+    expect(isTypingTarget(null)).toBe(false);
+  });
+});

@@ -1,0 +1,122 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+
+export const SWITCH = "generic/switch-8-rj45";
+export const SWITCH_SFP = "generic/switch-24-rj45-4-sfp";
+export const ROUTER = "generic/router-5-rj45";
+
+export type Doc = NonNullable<ReturnType<NonNullable<Window["__netstack"]>["getDocument"]>>;
+export type Dev = Doc["devices"][number];
+
+export const getDoc = (page: Page) =>
+  page.evaluate(() => {
+    if (!window.__netstack) throw new Error("test hook missing");
+    return window.__netstack.getDocument();
+  }) as Promise<Doc>;
+
+export const getState = (page: Page) =>
+  page.evaluate(() => {
+    if (!window.__netstack) throw new Error("test hook missing");
+    return window.__netstack.getState();
+  });
+
+export async function newDocument(page: Page) {
+  await page.goto("/");
+  await page.getByTestId("new-document").click();
+  await expect(page).toHaveURL(/\/edit\/[0-9a-f-]{36}$/);
+  await expect(page.getByTestId("canvas")).toBeVisible();
+}
+
+export const addFromPalette = (page: Page, templateId: string) =>
+  page.getByTestId(`palette-item-${templateId}`).dblclick();
+
+/** Adds a device from the palette and returns it (the newest device of the document). */
+export async function addDevice(page: Page, templateId: string): Promise<Dev> {
+  const before = (await getDoc(page)).devices.length;
+  await addFromPalette(page, templateId);
+  await expect.poll(async () => (await getDoc(page)).devices.length).toBe(before + 1);
+  const device = (await getDoc(page)).devices.at(-1);
+  if (!device) throw new Error("device missing");
+  await expect(page.getByTestId(`device-node-${device.id}`)).toBeVisible();
+  return device;
+}
+
+export const portHandle = (page: Page, deviceId: string, portId: string) =>
+  page.getByTestId(`port-${deviceId}-${portId}`);
+
+export const portId = (d: { ports: { id: string; name: string }[] }, name: string) => {
+  const p = d.ports.find((x) => x.name === name);
+  if (!p) throw new Error(`no port ${name}`);
+  return p.id;
+};
+
+async function center(locator: Locator) {
+  await locator.scrollIntoViewIfNeeded();
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("no bounding box");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+export async function dragBetween(page: Page, from: Locator, to: Locator) {
+  const a = await center(from);
+  const b = await center(to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 5 });
+  await page.mouse.move(b.x, b.y, { steps: 10 });
+  await page.mouse.up();
+}
+
+/** Connects `a`:portA to `b`:portB by dragging; waits for the new link and returns its id. */
+export async function connect(page: Page, a: Dev, portA: string, b: Dev, portB: string) {
+  const before = (await getDoc(page)).links.length;
+  const from = portHandle(page, a.id, portId(a, portA));
+  const to = portHandle(page, b.id, portId(b, portB));
+  await expect(from).toBeVisible();
+  await expect(to).toBeVisible();
+  await dragBetween(page, from, to);
+  await expect.poll(async () => (await getDoc(page)).links.length).toBe(before + 1);
+  const link = (await getDoc(page)).links.at(-1);
+  if (!link) throw new Error("link missing");
+  return link;
+}
+
+/** Clicks the strip below the ports of a node (cables leave at the top; nothing covers it). */
+export async function clickNodeBody(
+  page: Page,
+  deviceId: string,
+  modifiers: ("Shift" | "ControlOrMeta")[] = [],
+) {
+  const node = page.getByTestId(`device-node-${deviceId}`);
+  const box = await node.boundingBox();
+  if (!box) throw new Error("no node box");
+  await node.click({ position: { x: box.width / 2, y: box.height - 3 }, modifiers });
+}
+
+export const selectedDevices = async (page: Page) => (await getState(page)).selection.deviceIds;
+
+/** Center of a locator relative to the canvas center, in px. */
+export async function offsetFromCanvasCenter(page: Page, locator: Locator) {
+  const canvas = await page.getByTestId("canvas").boundingBox();
+  const box = await locator.boundingBox();
+  if (!canvas || !box) throw new Error("no boxes");
+  return {
+    dx: box.x + box.width / 2 - (canvas.x + canvas.width / 2),
+    dy: box.y + box.height / 2 - (canvas.y + canvas.height / 2),
+  };
+}
+
+/** Center of the union of several locators relative to the canvas center, in px. */
+export async function groupOffsetFromCanvasCenter(page: Page, locators: Locator[]) {
+  const canvas = await page.getByTestId("canvas").boundingBox();
+  const boxes = await Promise.all(locators.map((l) => l.boundingBox()));
+  if (!canvas || boxes.some((b) => !b)) throw new Error("no boxes");
+  const rects = boxes as NonNullable<(typeof boxes)[number]>[];
+  const left = Math.min(...rects.map((b) => b.x));
+  const top = Math.min(...rects.map((b) => b.y));
+  const right = Math.max(...rects.map((b) => b.x + b.width));
+  const bottom = Math.max(...rects.map((b) => b.y + b.height));
+  return {
+    dx: (left + right) / 2 - (canvas.x + canvas.width / 2),
+    dy: (top + bottom) / 2 - (canvas.y + canvas.height / 2),
+  };
+}

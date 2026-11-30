@@ -12,6 +12,7 @@ import { cableColor, inferCable, linkSpeedMbps, strokeWidthForSpeed } from "@/ca
 import { layoutFaceplate, SLOT } from "@/canvas/faceplate";
 import { addDevice, connectPorts } from "./doc-ops";
 import {
+  DEVICE_Z,
   type DeviceFlowNode,
   docToEdges,
   docToNodes,
@@ -42,6 +43,18 @@ function twoDeviceDoc() {
 }
 
 describe("docToNodes", () => {
+  it("stacks devices above the cables, which are above groups", () => {
+    const { doc } = twoDeviceDoc();
+    doc.groups.push({ id: "g", kind: "rack", name: "Rack" });
+    doc.views[0].nodes.push({ ref: "g", x: 0, y: 0, width: 100, height: 100 });
+    const nodes = docToNodes(doc);
+    for (const n of nodes) {
+      if (n.type === "device") expect(n.zIndex).toBe(DEVICE_Z);
+      else expect(n.zIndex).toBeUndefined();
+    }
+    expect(DEVICE_Z).toBeGreaterThan(1); // React Flow draws edges at 1
+  });
+
   it("maps view nodes to device nodes with position and display", () => {
     const { doc, sw, rt } = twoDeviceDoc();
     const nodes = docToNodes(doc);

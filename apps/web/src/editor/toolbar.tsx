@@ -1,9 +1,11 @@
 import { useReactFlow } from "@xyflow/react";
-import { Maximize, Redo2, Undo2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Keyboard, Maximize, Redo2, Undo2 } from "lucide-react";
+import { forwardRef, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { editorStore, useEditorStore, useHistory } from "@/store";
+import { ProblemStatusButton } from "./problems-panel";
+import { SearchBox } from "./search-box";
 
 function DocumentName() {
   const name = useEditorStore((s) => s.doc.document.name);
@@ -30,7 +32,10 @@ function DocumentName() {
   );
 }
 
-export function Toolbar() {
+export const Toolbar = forwardRef<HTMLInputElement, { onHelp: () => void }>(function Toolbar(
+  { onHelp },
+  searchRef,
+) {
   const { canUndo, canRedo } = useHistory();
   const { fitView } = useReactFlow();
   return (
@@ -69,6 +74,18 @@ export function Toolbar() {
         <Maximize aria-hidden /> Fit view
       </Button>
       <span className="ml-auto text-xs text-muted-foreground">Physical connections</span>
+      <SearchBox ref={searchRef} />
+      <ProblemStatusButton />
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        data-testid="toolbar-help"
+        title="Keyboard shortcuts (?)"
+        aria-label="Keyboard shortcuts"
+        onClick={onHelp}
+      >
+        <Keyboard aria-hidden />
+      </Button>
     </div>
   );
-}
+});

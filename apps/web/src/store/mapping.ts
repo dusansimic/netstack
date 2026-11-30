@@ -49,6 +49,12 @@ export type CableEdgeData = {
 export type CableFlowEdge = Edge<CableEdgeData, "cable">;
 export type FlowEdge = CableFlowEdge;
 
+/**
+ * Stacking: groups (0) < cables (React Flow draws edges at 1) < devices (2). Devices cover the
+ * cables that run behind them, so a cable never intercepts clicks on a device header.
+ */
+export const DEVICE_Z = 2;
+
 export interface DocToNodesOptions {
   /** Render group view nodes (default true). */
   includeGroups?: boolean;
@@ -140,6 +146,7 @@ export function docToNodes(
       nodes.push({
         id: device.id,
         type: "device",
+        zIndex: DEVICE_Z,
         position: { x: vn.x, y: vn.y },
         ...(parentId ? { parentId } : {}),
         ...(parentId && device.hostId === parentId ? { extent: "parent" as const } : {}),

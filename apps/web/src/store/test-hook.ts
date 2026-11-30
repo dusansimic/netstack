@@ -11,6 +11,8 @@ export interface NetstackTestHook {
     canUndo: boolean;
     canRedo: boolean;
     connectionMode: string;
+    problemCodes: string[];
+    newLinkId: string | null;
   };
 }
 
@@ -34,6 +36,8 @@ export function installTestHook(): void {
         canUndo: s.canUndo(),
         canRedo: s.canRedo(),
         connectionMode: s.ui.connectionMode,
+        problemCodes: s.ui.problems.map((p) => p.code),
+        newLinkId: s.ui.newLinkId,
       };
     },
   };

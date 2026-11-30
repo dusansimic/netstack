@@ -1,18 +1,28 @@
 import { instantiateTemplate } from "@netstack/catalog";
 import type { DeviceType } from "@netstack/format";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Canvas } from "@/canvas/canvas";
 import { faceplateFor } from "@/canvas/faceplate";
 import { findFreePosition } from "@/canvas/placement";
 import { editorStore, useEditorStore } from "@/store";
+import { Inspector } from "./inspector/inspector";
 import { Palette } from "./palette";
+import { ProblemsPanel } from "./problems-panel";
+import { focusSearch } from "./search-box";
+import { ShortcutsDialog } from "./shortcuts-dialog";
 import { Toolbar } from "./toolbar";
+import { useShortcuts } from "./use-shortcuts";
 
 function EditorLayout() {
   const docId = useEditorStore((s) => s.doc.document.id);
   const { screenToFlowPosition } = useReactFlow();
   const canvasRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const showHelp = useCallback(() => setHelpOpen(true), []);
+  const focusSearchBox = useCallback(() => focusSearch(searchRef.current), []);
+  useShortcuts({ focusSearch: focusSearchBox, showHelp });
 
   /** Adds `template` at the middle of the visible canvas, on a free spot. */
   const addAtViewportCenter = useCallback(
@@ -45,7 +55,7 @@ function EditorLayout() {
       <span className="sr-only" data-testid="doc-id">
         {docId}
       </span>
-      <Toolbar />
+      <Toolbar ref={searchRef} onHelp={showHelp} />
       <div className="flex min-h-0 flex-1">
         <Palette onAdd={addAtViewportCenter} />
         <div ref={canvasRef} className="relative min-w-0 flex-1">
@@ -54,18 +64,13 @@ function EditorLayout() {
         <aside
           aria-label="Inspector"
           data-testid="inspector-panel"
-          className="hidden w-72 shrink-0 border-l p-3 text-sm text-muted-foreground lg:block"
+          className="hidden w-80 shrink-0 border-l lg:block"
         >
-          Inspector
+          <Inspector />
         </aside>
       </div>
-      <section
-        aria-label="Problems"
-        data-testid="problems-panel"
-        className="h-24 shrink-0 border-t p-3 text-sm text-muted-foreground"
-      >
-        Problems
-      </section>
+      <ProblemsPanel />
+      <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );
 }
