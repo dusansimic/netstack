@@ -299,7 +299,7 @@ var validate = validate20;
 var stdin_default = validate20;
 var schema31 = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://netstack.example/schema/v1/netstack.schema.json",
+  $id: "https://netstack.d4s4.xyz/schema/v1/netstack.schema.json",
   title: "NetstackDocument",
   description:
     "A netstack network topology document (*.netstack.json). Topology (devices, ports, links) is kept separate from canvas layout (views). Units: speeds in Mbps (integer), lengths in meters, power in watts, timestamps RFC 3339. Enumerations accept the listed values or a custom value prefixed with 'x-'. Every object rejects unknown properties; third-party data goes into 'extensions' keyed by reverse-domain namespace.",

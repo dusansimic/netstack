@@ -299,7 +299,7 @@ var validate = validate62;
 var stdin_default = validate62;
 var schema125 = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://netstack.example/schema/v1/device-type.schema.json",
+  $id: "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   title: "DeviceType",
   description:
     "A device template (catalog entry). Instantiating it copies its ports and port groups into a Device of a netstack document. Branded entries (those with a vendor) must cite a source URL; generic entries need none.",

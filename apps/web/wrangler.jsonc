@@ -4,5 +4,10 @@
   "compatibility_date": "2026-11-30",
   "assets": {
     "not_found_handling": "single-page-application"
-  }
+  },
+  "routes": [{ "pattern": "netstack.d4s4.xyz", "custom_domain": true }],
+  // Production is served only from the custom domain; workers.dev stays off.
+  "workers_dev": false,
+  // PR previews (`wrangler versions upload --preview-alias`) need workers.dev preview URLs.
+  "preview_urls": true
 }

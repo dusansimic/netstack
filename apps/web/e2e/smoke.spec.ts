@@ -21,3 +21,10 @@ test("unknown route shows 404", async ({ page }) => {
   await page.goto("/nope/nothing");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
+
+test("publishes the JSON Schema at its $id URL", async ({ request }) => {
+  const res = await request.get("/schema/v1/netstack.schema.json");
+  expect(res.ok()).toBe(true);
+  const schema = await res.json();
+  expect(schema.$id).toBe("https://netstack.d4s4.xyz/schema/v1/netstack.schema.json");
+});

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://netstack.example/schema/v1/netstack.schema.json",
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/netstack.schema.json",
   "formatVersion": "1.0.0",
   "document": {
     "id": "example-home",

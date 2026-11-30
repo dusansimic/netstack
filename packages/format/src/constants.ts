@@ -1,7 +1,7 @@
-// PLACEHOLDER domain: the owner has not chosen a real domain yet. The schema files carry the same
-// base in their `$id` (schema/netstack.schema.json, schema/device-type.schema.json); change it
-// there and here, then run `mise run gen`.
-export const SCHEMA_BASE_URL = "https://netstack.example/schema/v1";
+// Public base URL of the published schemas (served by apps/web at /schema/v1/). The schema files
+// carry the same base in their `$id` (schema/netstack.schema.json, schema/device-type.schema.json);
+// keep them in sync and run `mise run gen` after changing it.
+export const SCHEMA_BASE_URL = "https://netstack.d4s4.xyz/schema/v1";
 
 /** `$id` of the document schema. */
 export const SCHEMA_URL = `${SCHEMA_BASE_URL}/netstack.schema.json`;
