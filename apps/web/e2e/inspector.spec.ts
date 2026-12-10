@@ -93,6 +93,37 @@ test.describe("inspector: device", () => {
     await expect(name).toHaveValue("core-sw");
   });
 
+  test("Features: toggling Controller writes capabilities and is undoable", async ({ page }) => {
+    await newDocument(page);
+    await addDevice(page, SWITCH);
+    const controller = page.getByTestId("inspector-cap-controller");
+    await expect(controller).not.toBeChecked();
+    await controller.check();
+    await expect
+      .poll(async () => (await getDoc(page)).devices[0]?.capabilities)
+      .toMatchObject({ controller: true });
+
+    const budget = page.getByTestId("inspector-poeBudgetW");
+    await budget.fill("-3");
+    await budget.blur();
+    await expect(page.getByTestId("inspector-poeBudgetW-error")).toBeVisible();
+    await budget.fill("120");
+    await budget.press("Enter");
+    await expect
+      .poll(async () => (await getDoc(page)).devices[0]?.capabilities)
+      .toMatchObject({ controller: true, poeBudgetW: 120 });
+
+    await controller.uncheck();
+    await expect
+      .poll(async () => (await getDoc(page)).devices[0]?.capabilities)
+      .not.toHaveProperty("controller");
+    expect((await getDoc(page)).devices[0]?.capabilities?.poeBudgetW).toBe(120);
+
+    await page.getByTestId("toolbar-undo").click();
+    await expect(controller).toBeChecked();
+    expect((await getDoc(page)).devices[0]?.capabilities?.controller).toBe(true);
+  });
+
   test("commits on blur and Esc restores the document value", async ({ page }) => {
     await newDocument(page);
     await addDevice(page, SWITCH);

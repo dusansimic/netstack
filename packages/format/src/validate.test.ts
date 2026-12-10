@@ -137,7 +137,7 @@ describe("validateSchema", () => {
     const d = valid();
     d.formatVersion = "1.7.3";
     expect(validateSchema(d).ok).toBe(true);
-    expect(FORMAT_VERSION).toBe("1.1.0");
+    expect(FORMAT_VERSION).toBe("1.2.0");
   });
 
   it("validates extensions namespaces", () => {

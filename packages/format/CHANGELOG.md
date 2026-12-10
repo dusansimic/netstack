@@ -3,6 +3,16 @@
 Format versions follow `MAJOR.MINOR.PATCH`. Minor versions are additive: documents of an older
 minor stay valid and are upgraded by `migrate()` (see `src/migrate.ts`).
 
+## 1.2.0
+
+Capability flags for devices.
+
+- `Capabilities.wireless`, `Capabilities.controller`, `Capabilities.nvr`: optional booleans
+  (built-in Wi-Fi access point, hosts the network controller, records video).
+- Migration step `1.1 -> 1.2.0` (only bumps `formatVersion`; no data changes).
+- Examples bumped to 1.2.0.
+- Planned for 1.3.0 (moved from 1.2.0): power modelling.
+
 ## 1.1.0
 
 IPAM: documentation of IP addresses and address ranges per network.
@@ -21,7 +31,7 @@ IPAM: documentation of IP addresses and address ranges per network.
 - Library: `parseIp`, `normalizeIp`, `formatIp`, `ipVersion`, `parseCidr`, `ipInCidr`, `compareIp`,
   `cidrSize`, `nextFreeAddress` exported from `@netstack/format`.
 - Examples bumped to 1.1.0; `homelab` and `campus` document IPAM.
-- Planned for 1.2.0 (not part of 1.1): power modelling (`powerPorts`, `powerPortGroups`,
+- Planned for 1.3.0 (not part of 1.1): power modelling (`powerPorts`, `powerPortGroups`,
   `powerLinks`, `layers.power`, rules `SEM107`/`SEM108`). These names are reserved.
 
 ## 1.0.0

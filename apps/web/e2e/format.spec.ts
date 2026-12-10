@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("/format renders the documentation", async ({ page }) => {
   await page.goto("/format");
   await expect(page.getByRole("heading", { level: 1, name: "File format" })).toBeVisible();
-  await expect(page.getByTestId("format-version")).toHaveText("1.1.0");
+  await expect(page.getByTestId("format-version")).toHaveText("1.2.0");
   for (const name of ["Device", "Port", "Link"]) {
     const def = page.getByTestId(`format-def-${name}`);
     await expect(def).toBeVisible();

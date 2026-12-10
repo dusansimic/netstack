@@ -20,6 +20,9 @@ import { networkTag, portVlanLabel } from "../networks/model";
 import { DeviceAddressesSection } from "./device-addresses";
 import { type Option, Section, SelectRow, TextRow } from "./field-rows";
 import {
+  CAPABILITY_FLAGS,
+  type CapabilityFlag,
+  capabilityFlagPatch,
   DEVICE_CATEGORIES,
   type DeviceField,
   type DeviceTextField,
@@ -49,6 +52,23 @@ function commitDevice(deviceId: string, field: DeviceTextField | "category", raw
   const device = state.doc.devices.find((d) => d.id === deviceId);
   if (!device) return;
   const patch = deviceFieldPatch(device, field, raw);
+  if (patch) state.updateDevice(deviceId, patch);
+}
+
+const CAPABILITY_LABELS: Record<CapabilityFlag, string> = {
+  layer3: "Routing",
+  managed: "Managed",
+  wireless: "Wi-Fi",
+  controller: "Controller",
+  nvr: "NVR",
+};
+
+/** Writes one capability flag (one history entry), if it changed. */
+function commitCapability(deviceId: string, flag: CapabilityFlag, on: boolean) {
+  const state = editorStore.getState();
+  const device = state.doc.devices.find((d) => d.id === deviceId);
+  if (!device) return;
+  const patch = capabilityFlagPatch(device, flag, on);
   if (patch) state.updateDevice(deviceId, patch);
 }
 
@@ -325,6 +345,24 @@ export function DeviceForm({ device, display }: { device: Device; display: ViewN
         {text("model", "Model")}
         {text("serial", "Serial", { mono: true })}
         {text("assetTag", "Asset tag", { mono: true })}
+      </Section>
+
+      <Section title="Features">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+          {CAPABILITY_FLAGS.map((flag) => (
+            <label key={flag} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-3.5 accent-primary"
+                data-testid={`inspector-cap-${flag}`}
+                checked={device.capabilities?.[flag] === true}
+                onChange={(e) => commitCapability(device.id, flag, e.target.checked)}
+              />
+              {CAPABILITY_LABELS[flag]}
+            </label>
+          ))}
+        </div>
+        {text("poeBudgetW", "PoE budget (W)", { placeholder: "e.g. 120", mono: true })}
       </Section>
 
       <Section title="Management">

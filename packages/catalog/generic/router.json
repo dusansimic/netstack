@@ -1,7 +1,7 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   "catalogId": "generic/router",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Router",
   "category": "router",
   "formFactor": {
@@ -10,7 +10,7 @@
   "capabilities": {
     "layer3": true
   },
-  "tags": ["router"],
+  "tags": ["router", "mikrotik", "isp"],
   "ports": [
     {
       "id": "wan1",
@@ -79,6 +79,19 @@
       "shape": "rj45",
       "label": "LAN",
       "portIds": ["lan1", "lan2", "lan3", "lan4"]
+    },
+    {
+      "id": "g-sfp",
+      "face": "front",
+      "origin": {
+        "col": 6,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": []
     }
   ],
   "adjustablePorts": [
@@ -99,6 +112,28 @@
           },
           "naming": {
             "prefix": "LAN",
+            "start": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "sfp",
+      "label": "SFP+ ports",
+      "min": 0,
+      "max": 4,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-sfp",
+          "port": {
+            "connector": "sfp+",
+            "medium": "fiber",
+            "speedsMbps": [1000, 10000],
+            "role": "any"
+          },
+          "naming": {
+            "prefix": "SFP+",
             "start": 1
           }
         }

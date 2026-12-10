@@ -1,0 +1,205 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/gateway-wifi",
+  "version": "1.1.0",
+  "name": "Wi-Fi gateway",
+  "category": "gateway",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "layer3": true,
+    "managed": true,
+    "wireless": true,
+    "controller": true
+  },
+  "tags": ["gateway", "wifi", "udr", "express", "ux7", "er706w"],
+  "ports": [
+    {
+      "id": "wan1",
+      "name": "WAN",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [1000, 2500],
+      "role": "wan"
+    },
+    {
+      "id": "lan1",
+      "name": "LAN1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "lan2",
+      "name": "LAN2",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "lan3",
+      "name": "LAN3",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "lan4",
+      "name": "LAN4",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "wifi",
+      "name": "Wi-Fi",
+      "connector": "wireless",
+      "medium": "wireless",
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-wan",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "WAN",
+      "portIds": ["wan1"]
+    },
+    {
+      "id": "g-lan",
+      "face": "front",
+      "origin": {
+        "col": 1,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "rj45",
+      "label": "LAN",
+      "portIds": ["lan1", "lan2", "lan3", "lan4"]
+    },
+    {
+      "id": "g-poe",
+      "face": "front",
+      "origin": {
+        "col": 6,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "rj45",
+      "label": "PoE",
+      "portIds": []
+    },
+    {
+      "id": "g-sfp",
+      "face": "front",
+      "origin": {
+        "col": 6,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": []
+    },
+    {
+      "id": "g-wifi",
+      "face": "front",
+      "origin": {
+        "col": 6,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "round",
+      "label": "Wi-Fi",
+      "portIds": ["wifi"]
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "lan",
+      "label": "LAN ports",
+      "min": 0,
+      "max": 8,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-lan",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [100, 1000, 2500],
+            "role": "lan"
+          },
+          "naming": {
+            "prefix": "LAN",
+            "start": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "poe",
+      "label": "PoE LAN ports",
+      "min": 0,
+      "max": 4,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-poe",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [100, 1000, 2500],
+            "role": "lan",
+            "poe": {
+              "role": "pse",
+              "standard": "802.3at"
+            }
+          },
+          "naming": {
+            "prefix": "PoE",
+            "start": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "sfp",
+      "label": "SFP+ ports",
+      "min": 0,
+      "max": 2,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-sfp",
+          "port": {
+            "connector": "sfp+",
+            "medium": "fiber",
+            "speedsMbps": [1000, 10000],
+            "role": "any"
+          },
+          "naming": {
+            "prefix": "SFP+",
+            "start": 1
+          }
+        }
+      ]
+    }
+  ]
+}

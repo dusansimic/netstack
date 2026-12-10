@@ -1,5 +1,6 @@
 import type { Device, DeviceType } from "@netstack/format";
 import { describe, expect, it } from "vitest";
+import legacyGateway from "./fixtures/gateway-1.1.0.json";
 import { getTemplate, instantiateTemplate, resolvePortSets, templatePortSets } from "./index";
 
 const tpl = (id: string) => getTemplate(id) as DeviceType;
@@ -59,7 +60,7 @@ describe("resolvePortSets", () => {
   it("does not make template-backed fixed groups adjustable", () => {
     const d = instantiateTemplate(tpl("generic/router"));
     const sets = resolvePortSets(d);
-    expect(sets.map((s) => s.id)).toEqual(["lan"]);
+    expect(sets.map((s) => s.id)).toEqual(["lan", "sfp"]);
     expect(sets.every((s) => s.source === "template")).toBe(true);
   });
 
@@ -108,5 +109,45 @@ describe("resolvePortSets", () => {
         ["sfp", 4, "legacy-1"],
       ]);
     });
+  });
+});
+
+describe("gateway presets", () => {
+  it("gateway exposes lan, poe and sfp sets with defaults 4/0/0", () => {
+    const sets = templatePortSets(tpl("generic/gateway"));
+    expect(sets.map((s) => [s.id, s.count, s.prompt])).toEqual([
+      ["lan", 4, true],
+      ["poe", 0, true],
+      ["sfp", 0, true],
+    ]);
+    expect(tpl("generic/gateway").ports.some((p) => p.connector === "wireless")).toBe(false);
+  });
+
+  it("gateway with { lan: 0, poe: 8 } has 1 WAN and 8 PSE PoE ports", () => {
+    const d = instantiateTemplate(tpl("generic/gateway"), { portCounts: { lan: 0, poe: 8 } });
+    expect(d.ports).toHaveLength(9);
+    expect(d.ports.filter((p) => p.role === "wan")).toHaveLength(1);
+    const poe = d.ports.filter((p) => p.name.startsWith("PoE"));
+    expect(poe).toHaveLength(8);
+    expect(poe.every((p) => p.poe?.role === "pse")).toBe(true);
+  });
+
+  it("wifi gateway keeps one Wi-Fi port in g-wifi", () => {
+    const d = instantiateTemplate(tpl("generic/gateway-wifi"));
+    expect(d.portGroups.find((g) => g.id === "g-wifi")?.portIds).toHaveLength(1);
+    expect(d.ports.filter((p) => p.connector === "wireless")).toHaveLength(1);
+  });
+
+  it("rack gateway is 1U with 1 + 8 + 2 default ports", () => {
+    const t = tpl("generic/gateway-rack");
+    expect(t.formFactor?.rackUnits).toBe(1);
+    expect(t.ports).toHaveLength(1 + 8 + 2);
+  });
+
+  it("a device from the old gateway v1.1.0 still resolves the lan set and keeps Wi-Fi", () => {
+    const d = instantiateTemplate(legacyGateway as unknown as DeviceType);
+    d.catalogRef = { catalogId: "generic/gateway", version: "1.1.0" };
+    expect(resolvePortSets(d).map((s) => [s.id, s.count])).toEqual([["lan", 4]]);
+    expect(d.ports.some((p) => p.connector === "wireless")).toBe(true);
   });
 });

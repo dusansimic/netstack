@@ -4,6 +4,8 @@ import accessPoint from "../generic/access-point.json";
 import container from "../generic/container.json";
 import firewall from "../generic/firewall.json";
 import gateway from "../generic/gateway.json";
+import gatewayRack from "../generic/gateway-rack.json";
+import gatewayWifi from "../generic/gateway-wifi.json";
 import genericBox from "../generic/generic-box.json";
 import hypervisor from "../generic/hypervisor.json";
 import internet from "../generic/internet.json";
@@ -39,6 +41,8 @@ const raw: unknown[] = [
   container,
   firewall,
   gateway,
+  gatewayRack,
+  gatewayWifi,
   genericBox,
   hypervisor,
   internet,

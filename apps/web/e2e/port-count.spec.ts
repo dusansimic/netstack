@@ -15,6 +15,7 @@ import {
 } from "./helpers";
 
 const PC = "generic/pc";
+const RACK_GATEWAY = "generic/gateway-rack";
 
 test.describe("port counts", () => {
   test("adding a switch asks for counts; 24 + 4 gives 28 ports in the table", async ({ page }) => {
@@ -127,5 +128,27 @@ test.describe("port counts", () => {
     await expect(page.getByTestId("port-count-dec-rj45-tooltip").first()).toContainText(
       "router-1:LAN1",
     );
+  });
+
+  test("a rack gateway dropped into a rack with 8 PoE ports mounts as 1U", async ({ page }) => {
+    await page.goto("/edit/example-homelab");
+    const rack = page.getByTestId("group-node-rack-a");
+    await expect(rack).toBeVisible();
+    const before = (await getDoc(page)).devices.length;
+    const box = await rack.boundingBox();
+    if (!box) throw new Error("no group box");
+    await page.getByTestId(`palette-item-${RACK_GATEWAY}`).dragTo(rack, {
+      targetPosition: { x: box.width - 40, y: 60 },
+    });
+    await expect(page.getByTestId("place-dialog")).toBeVisible();
+    await expect(page.getByTestId("place-count-lan")).toHaveValue("8");
+    await expect(page.getByTestId("place-count-poe")).toHaveValue("0");
+    await expect(page.getByTestId("place-count-sfp")).toHaveValue("2");
+    await confirmPlaceDialog(page, { poe: 8 });
+    await expect.poll(async () => (await getDoc(page)).devices.length).toBe(before + 1);
+    const gw = (await getDoc(page)).devices.at(-1);
+    expect(gw?.rack).toMatchObject({ groupId: "rack-a", uHeight: 1 });
+    expect(gw?.ports.filter((p) => p.name.startsWith("PoE"))).toHaveLength(8);
+    expect(gw?.ports.filter((p) => p.poe?.role === "pse")).toHaveLength(8);
   });
 });
