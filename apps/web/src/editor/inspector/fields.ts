@@ -2,6 +2,7 @@ import type {
   Cable,
   CableCategory,
   CableMedium,
+  Capabilities,
   Device,
   DeviceCategory,
   Link,
@@ -107,6 +108,7 @@ export type DeviceTextField =
   | "mgmtIpv4"
   | "mgmtIpv6"
   | "mgmtUrl"
+  | "poeBudgetW"
   | "tags"
   | "notes";
 export type DeviceSelectField = "category" | "display";
@@ -124,6 +126,8 @@ export function deviceFormValues(device: Device, display: ViewNodeDisplay): Devi
     mgmtIpv4: device.mgmt?.ipv4 ?? "",
     mgmtIpv6: device.mgmt?.ipv6 ?? "",
     mgmtUrl: device.mgmt?.url ?? "",
+    poeBudgetW:
+      device.capabilities?.poeBudgetW === undefined ? "" : String(device.capabilities.poeBudgetW),
     tags: (device.tags ?? []).join(", "),
     notes: device.notes ?? "",
     category: device.category,
@@ -154,9 +158,43 @@ export function validateDeviceField(field: DeviceField, raw: string): string | u
       return !v || isIpv6(v) ? undefined : "Enter a valid IPv6 address";
     case "mgmtUrl":
       return !v || isUri(v) ? undefined : "Enter a URL like https://10.0.0.2";
+    case "poeBudgetW":
+      if (!v) return undefined;
+      return Number.isFinite(Number(v)) && Number(v) >= 0
+        ? undefined
+        : "Must be a number, 0 or more";
     default:
       return undefined;
   }
+}
+
+/** Boolean capability flags edited as checkboxes. */
+export const CAPABILITY_FLAGS = [
+  "layer3",
+  "managed",
+  "wireless",
+  "controller",
+  "nvr",
+] as const satisfies readonly (keyof Capabilities)[];
+export type CapabilityFlag = (typeof CAPABILITY_FLAGS)[number];
+
+/** Patch for `capabilities`: undefined values drop their key, an empty object drops the object. */
+function capabilitiesPatch(device: Device, change: Partial<Capabilities>): DevicePatch {
+  const next: Capabilities = { ...device.capabilities, ...change };
+  for (const k of Object.keys(next) as (keyof Capabilities)[]) {
+    if (next[k] === undefined) delete next[k];
+  }
+  return { capabilities: Object.keys(next).length > 0 ? next : undefined };
+}
+
+/** The patch that sets or clears one capability flag (an unchecked flag removes its key), or null when unchanged. */
+export function capabilityFlagPatch(
+  device: Device,
+  flag: CapabilityFlag,
+  on: boolean,
+): DevicePatch | null {
+  if ((device.capabilities?.[flag] === true) === on) return null;
+  return capabilitiesPatch(device, { [flag]: on ? true : undefined });
 }
 
 type DevicePatch = Partial<Omit<Device, "id">>;
@@ -187,6 +225,11 @@ export function deviceFieldPatch(
     case "assetTag":
     case "notes":
       return optional(field);
+    case "poeBudgetW": {
+      const current = device.capabilities?.poeBudgetW;
+      if ((current === undefined ? "" : String(current)) === v) return null;
+      return capabilitiesPatch(device, { poeBudgetW: v === "" ? undefined : Number(v) });
+    }
     case "tags": {
       const tags = parseTags(raw);
       const current = device.tags ?? [];

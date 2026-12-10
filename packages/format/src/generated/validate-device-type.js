@@ -5084,7 +5084,16 @@ function validate66(
       let data13 = data.capabilities;
       if (data13 && typeof data13 == "object" && !Array.isArray(data13)) {
         for (const key1 in data13) {
-          if (!(key1 === "layer3" || key1 === "managed" || key1 === "poeBudgetW")) {
+          if (
+            !(
+              key1 === "layer3" ||
+              key1 === "managed" ||
+              key1 === "poeBudgetW" ||
+              key1 === "wireless" ||
+              key1 === "controller" ||
+              key1 === "nvr"
+            )
+          ) {
             const err33 = {
               instancePath: instancePath + "/capabilities",
               schemaPath: "netstack.schema.json#/$defs/Capabilities/additionalProperties",
@@ -5169,8 +5178,59 @@ function validate66(
             errors++;
           }
         }
+        if (data13.wireless !== void 0) {
+          if (typeof data13.wireless !== "boolean") {
+            const err38 = {
+              instancePath: instancePath + "/capabilities/wireless",
+              schemaPath: "netstack.schema.json#/$defs/Capabilities/properties/wireless/type",
+              keyword: "type",
+              params: { type: "boolean" },
+              message: "must be boolean",
+            };
+            if (vErrors === null) {
+              vErrors = [err38];
+            } else {
+              vErrors.push(err38);
+            }
+            errors++;
+          }
+        }
+        if (data13.controller !== void 0) {
+          if (typeof data13.controller !== "boolean") {
+            const err39 = {
+              instancePath: instancePath + "/capabilities/controller",
+              schemaPath: "netstack.schema.json#/$defs/Capabilities/properties/controller/type",
+              keyword: "type",
+              params: { type: "boolean" },
+              message: "must be boolean",
+            };
+            if (vErrors === null) {
+              vErrors = [err39];
+            } else {
+              vErrors.push(err39);
+            }
+            errors++;
+          }
+        }
+        if (data13.nvr !== void 0) {
+          if (typeof data13.nvr !== "boolean") {
+            const err40 = {
+              instancePath: instancePath + "/capabilities/nvr",
+              schemaPath: "netstack.schema.json#/$defs/Capabilities/properties/nvr/type",
+              keyword: "type",
+              params: { type: "boolean" },
+              message: "must be boolean",
+            };
+            if (vErrors === null) {
+              vErrors = [err40];
+            } else {
+              vErrors.push(err40);
+            }
+            errors++;
+          }
+        }
       } else {
-        const err38 = {
+        const err41 = {
           instancePath: instancePath + "/capabilities",
           schemaPath: "netstack.schema.json#/$defs/Capabilities/type",
           keyword: "type",
@@ -5178,22 +5238,22 @@ function validate66(
           message: "must be object",
         };
         if (vErrors === null) {
-          vErrors = [err38];
+          vErrors = [err41];
         } else {
-          vErrors.push(err38);
+          vErrors.push(err41);
         }
         errors++;
       }
     }
     if (data.ports !== void 0) {
-      let data17 = data.ports;
-      if (Array.isArray(data17)) {
-        const len0 = data17.length;
+      let data20 = data.ports;
+      if (Array.isArray(data20)) {
+        const len0 = data20.length;
         for (let i0 = 0; i0 < len0; i0++) {
           if (
-            !validate69(data17[i0], {
+            !validate69(data20[i0], {
               instancePath: instancePath + "/ports/" + i0,
-              parentData: data17,
+              parentData: data20,
               parentDataProperty: i0,
               rootData,
               dynamicAnchors,
@@ -5204,7 +5264,7 @@ function validate66(
           }
         }
       } else {
-        const err39 = {
+        const err42 = {
           instancePath: instancePath + "/ports",
           schemaPath: "#/properties/ports/type",
           keyword: "type",
@@ -5212,22 +5272,22 @@ function validate66(
           message: "must be array",
         };
         if (vErrors === null) {
-          vErrors = [err39];
+          vErrors = [err42];
         } else {
-          vErrors.push(err39);
+          vErrors.push(err42);
         }
         errors++;
       }
     }
     if (data.portGroups !== void 0) {
-      let data19 = data.portGroups;
-      if (Array.isArray(data19)) {
-        const len1 = data19.length;
+      let data22 = data.portGroups;
+      if (Array.isArray(data22)) {
+        const len1 = data22.length;
         for (let i1 = 0; i1 < len1; i1++) {
           if (
-            !validate74(data19[i1], {
+            !validate74(data22[i1], {
               instancePath: instancePath + "/portGroups/" + i1,
-              parentData: data19,
+              parentData: data22,
               parentDataProperty: i1,
               rootData,
               dynamicAnchors,
@@ -5238,7 +5298,7 @@ function validate66(
           }
         }
       } else {
-        const err40 = {
+        const err43 = {
           instancePath: instancePath + "/portGroups",
           schemaPath: "#/properties/portGroups/type",
           keyword: "type",
@@ -5246,22 +5306,22 @@ function validate66(
           message: "must be array",
         };
         if (vErrors === null) {
-          vErrors = [err40];
+          vErrors = [err43];
         } else {
-          vErrors.push(err40);
+          vErrors.push(err43);
         }
         errors++;
       }
     }
     if (data.adjustablePorts !== void 0) {
-      let data21 = data.adjustablePorts;
-      if (Array.isArray(data21)) {
-        const len2 = data21.length;
+      let data24 = data.adjustablePorts;
+      if (Array.isArray(data24)) {
+        const len2 = data24.length;
         for (let i2 = 0; i2 < len2; i2++) {
           if (
-            !validate76(data21[i2], {
+            !validate76(data24[i2], {
               instancePath: instancePath + "/adjustablePorts/" + i2,
-              parentData: data21,
+              parentData: data24,
               parentDataProperty: i2,
               rootData,
               dynamicAnchors,
@@ -5272,7 +5332,7 @@ function validate66(
           }
         }
       } else {
-        const err41 = {
+        const err44 = {
           instancePath: instancePath + "/adjustablePorts",
           schemaPath: "#/properties/adjustablePorts/type",
           keyword: "type",
@@ -5280,22 +5340,22 @@ function validate66(
           message: "must be array",
         };
         if (vErrors === null) {
-          vErrors = [err41];
+          vErrors = [err44];
         } else {
-          vErrors.push(err41);
+          vErrors.push(err44);
         }
         errors++;
       }
     }
     if (data.tags !== void 0) {
-      let data23 = data.tags;
-      if (Array.isArray(data23)) {
-        const len3 = data23.length;
+      let data26 = data.tags;
+      if (Array.isArray(data26)) {
+        const len3 = data26.length;
         for (let i3 = 0; i3 < len3; i3++) {
-          let data24 = data23[i3];
-          if (typeof data24 === "string") {
-            if (func2(data24) < 1) {
-              const err42 = {
+          let data27 = data26[i3];
+          if (typeof data27 === "string") {
+            if (func2(data27) < 1) {
+              const err45 = {
                 instancePath: instancePath + "/tags/" + i3,
                 schemaPath: "netstack.schema.json#/$defs/Tags/items/minLength",
                 keyword: "minLength",
@@ -5303,14 +5363,14 @@ function validate66(
                 message: "must NOT have fewer than 1 characters",
               };
               if (vErrors === null) {
-                vErrors = [err42];
+                vErrors = [err45];
               } else {
-                vErrors.push(err42);
+                vErrors.push(err45);
               }
               errors++;
             }
           } else {
-            const err43 = {
+            const err46 = {
               instancePath: instancePath + "/tags/" + i3,
               schemaPath: "netstack.schema.json#/$defs/Tags/items/type",
               keyword: "type",
@@ -5318,25 +5378,25 @@ function validate66(
               message: "must be string",
             };
             if (vErrors === null) {
-              vErrors = [err43];
+              vErrors = [err46];
             } else {
-              vErrors.push(err43);
+              vErrors.push(err46);
             }
             errors++;
           }
         }
-        let i4 = data23.length;
+        let i4 = data26.length;
         let j0;
         if (i4 > 1) {
           const indices0 = {};
           for (; i4--; ) {
-            let item0 = data23[i4];
+            let item0 = data26[i4];
             if (typeof item0 !== "string") {
               continue;
             }
             if (typeof indices0[item0] == "number") {
               j0 = indices0[item0];
-              const err44 = {
+              const err47 = {
                 instancePath: instancePath + "/tags",
                 schemaPath: "netstack.schema.json#/$defs/Tags/uniqueItems",
                 keyword: "uniqueItems",
@@ -5349,9 +5409,9 @@ function validate66(
                   " are identical)",
               };
               if (vErrors === null) {
-                vErrors = [err44];
+                vErrors = [err47];
               } else {
-                vErrors.push(err44);
+                vErrors.push(err47);
               }
               errors++;
               break;
@@ -5360,68 +5420,12 @@ function validate66(
           }
         }
       } else {
-        const err45 = {
+        const err48 = {
           instancePath: instancePath + "/tags",
           schemaPath: "netstack.schema.json#/$defs/Tags/type",
           keyword: "type",
           params: { type: "array" },
           message: "must be array",
-        };
-        if (vErrors === null) {
-          vErrors = [err45];
-        } else {
-          vErrors.push(err45);
-        }
-        errors++;
-      }
-    }
-    if (data.extensions !== void 0) {
-      let data25 = data.extensions;
-      if (data25 && typeof data25 == "object" && !Array.isArray(data25)) {
-        for (const key2 in data25) {
-          const _errs61 = errors;
-          if (typeof key2 === "string") {
-            if (!pattern6.test(key2)) {
-              const err46 = {
-                instancePath: instancePath + "/extensions",
-                schemaPath: "netstack.schema.json#/$defs/Extensions/propertyNames/pattern",
-                keyword: "pattern",
-                params: { pattern: "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
-                message: 'must match pattern "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"',
-                propertyName: key2,
-              };
-              if (vErrors === null) {
-                vErrors = [err46];
-              } else {
-                vErrors.push(err46);
-              }
-              errors++;
-            }
-          }
-          var valid19 = _errs61 === errors;
-          if (!valid19) {
-            const err47 = {
-              instancePath: instancePath + "/extensions",
-              schemaPath: "netstack.schema.json#/$defs/Extensions/propertyNames",
-              keyword: "propertyNames",
-              params: { propertyName: key2 },
-              message: "property name must be valid",
-            };
-            if (vErrors === null) {
-              vErrors = [err47];
-            } else {
-              vErrors.push(err47);
-            }
-            errors++;
-          }
-        }
-      } else {
-        const err48 = {
-          instancePath: instancePath + "/extensions",
-          schemaPath: "netstack.schema.json#/$defs/Extensions/type",
-          keyword: "type",
-          params: { type: "object" },
-          message: "must be object",
         };
         if (vErrors === null) {
           vErrors = [err48];
@@ -5431,8 +5435,64 @@ function validate66(
         errors++;
       }
     }
+    if (data.extensions !== void 0) {
+      let data28 = data.extensions;
+      if (data28 && typeof data28 == "object" && !Array.isArray(data28)) {
+        for (const key2 in data28) {
+          const _errs67 = errors;
+          if (typeof key2 === "string") {
+            if (!pattern6.test(key2)) {
+              const err49 = {
+                instancePath: instancePath + "/extensions",
+                schemaPath: "netstack.schema.json#/$defs/Extensions/propertyNames/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+                message: 'must match pattern "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"',
+                propertyName: key2,
+              };
+              if (vErrors === null) {
+                vErrors = [err49];
+              } else {
+                vErrors.push(err49);
+              }
+              errors++;
+            }
+          }
+          var valid19 = _errs67 === errors;
+          if (!valid19) {
+            const err50 = {
+              instancePath: instancePath + "/extensions",
+              schemaPath: "netstack.schema.json#/$defs/Extensions/propertyNames",
+              keyword: "propertyNames",
+              params: { propertyName: key2 },
+              message: "property name must be valid",
+            };
+            if (vErrors === null) {
+              vErrors = [err50];
+            } else {
+              vErrors.push(err50);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err51 = {
+          instancePath: instancePath + "/extensions",
+          schemaPath: "netstack.schema.json#/$defs/Extensions/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err51];
+        } else {
+          vErrors.push(err51);
+        }
+        errors++;
+      }
+    }
   } else {
-    const err49 = {
+    const err52 = {
       instancePath,
       schemaPath: "#/type",
       keyword: "type",
@@ -5440,9 +5500,9 @@ function validate66(
       message: "must be object",
     };
     if (vErrors === null) {
-      vErrors = [err49];
+      vErrors = [err52];
     } else {
-      vErrors.push(err49);
+      vErrors.push(err52);
     }
     errors++;
   }

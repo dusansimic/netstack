@@ -9,10 +9,12 @@ export interface MigrationStep {
 
 /**
  * Steps for released format versions. Minors are additive, so 1.0.x -> 1.1.0 (IPAM: network
- * `addresses` and `ranges`) only bumps the version.
+ * `addresses` and `ranges`) and 1.1.x -> 1.2.0 (capability flags `wireless`, `controller`, `nvr`)
+ * only bump the version.
  */
 export const MIGRATIONS: readonly MigrationStep[] = [
   { from: "1.0", to: "1.1.0", up: (doc) => doc },
+  { from: "1.1", to: "1.2.0", up: (doc) => doc },
 ];
 
 const MAX_STEPS = 100;

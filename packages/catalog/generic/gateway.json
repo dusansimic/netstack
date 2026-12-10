@@ -1,7 +1,7 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   "catalogId": "generic/gateway",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "name": "Gateway",
   "category": "gateway",
   "formFactor": {
@@ -9,7 +9,8 @@
   },
   "capabilities": {
     "layer3": true,
-    "managed": true
+    "managed": true,
+    "controller": true
   },
   "tags": ["gateway", "ucg", "uxg", "fusion", "omada", "unifi"],
   "ports": [

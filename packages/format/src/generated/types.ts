@@ -623,6 +623,18 @@ export interface Capabilities {
    * Total PoE power the device can supply, in watts.
    */
   poeBudgetW?: number;
+  /**
+   * Device has a built-in Wi-Fi access point.
+   */
+  wireless?: boolean;
+  /**
+   * Device hosts the network controller (for example UniFi Network or Omada Controller).
+   */
+  controller?: boolean;
+  /**
+   * Device records video from cameras.
+   */
+  nvr?: boolean;
 }
 /**
  * A physical cable between two device ports. A port is the endpoint of at most one link.

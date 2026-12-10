@@ -808,6 +808,18 @@ var schema31 = {
           type: "number",
           minimum: 0,
         },
+        wireless: {
+          title: "Wireless",
+          description: "Device has a built-in Wi-Fi access point.",
+          type: "boolean",
+        },
+        controller: {
+          title: "Controller",
+          description:
+            "Device hosts the network controller (for example UniFi Network or Omada Controller).",
+          type: "boolean",
+        },
+        nvr: { title: "NVR", description: "Device records video from cameras.", type: "boolean" },
       },
     },
     PoeSpec: {
@@ -6003,7 +6015,16 @@ function validate23(
       let data28 = data.capabilities;
       if (data28 && typeof data28 == "object" && !Array.isArray(data28)) {
         for (const key3 in data28) {
-          if (!(key3 === "layer3" || key3 === "managed" || key3 === "poeBudgetW")) {
+          if (
+            !(
+              key3 === "layer3" ||
+              key3 === "managed" ||
+              key3 === "poeBudgetW" ||
+              key3 === "wireless" ||
+              key3 === "controller" ||
+              key3 === "nvr"
+            )
+          ) {
             const err48 = {
               instancePath: instancePath + "/capabilities",
               schemaPath: "#/$defs/Capabilities/additionalProperties",
@@ -6087,53 +6108,48 @@ function validate23(
             errors++;
           }
         }
-      } else {
-        const err53 = {
-          instancePath: instancePath + "/capabilities",
-          schemaPath: "#/$defs/Capabilities/type",
-          keyword: "type",
-          params: { type: "object" },
-          message: "must be object",
-        };
-        if (vErrors === null) {
-          vErrors = [err53];
-        } else {
-          vErrors.push(err53);
-        }
-        errors++;
-      }
-    }
-    if (data.extensions !== void 0) {
-      let data32 = data.extensions;
-      if (data32 && typeof data32 == "object" && !Array.isArray(data32)) {
-        for (const key4 in data32) {
-          const _errs82 = errors;
-          if (typeof key4 === "string") {
-            if (!pattern6.test(key4)) {
-              const err54 = {
-                instancePath: instancePath + "/extensions",
-                schemaPath: "#/$defs/Extensions/propertyNames/pattern",
-                keyword: "pattern",
-                params: { pattern: "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
-                message: 'must match pattern "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"',
-                propertyName: key4,
-              };
-              if (vErrors === null) {
-                vErrors = [err54];
-              } else {
-                vErrors.push(err54);
-              }
-              errors++;
+        if (data28.wireless !== void 0) {
+          if (typeof data28.wireless !== "boolean") {
+            const err53 = {
+              instancePath: instancePath + "/capabilities/wireless",
+              schemaPath: "#/$defs/Capabilities/properties/wireless/type",
+              keyword: "type",
+              params: { type: "boolean" },
+              message: "must be boolean",
+            };
+            if (vErrors === null) {
+              vErrors = [err53];
+            } else {
+              vErrors.push(err53);
             }
+            errors++;
           }
-          var valid23 = _errs82 === errors;
-          if (!valid23) {
+        }
+        if (data28.controller !== void 0) {
+          if (typeof data28.controller !== "boolean") {
+            const err54 = {
+              instancePath: instancePath + "/capabilities/controller",
+              schemaPath: "#/$defs/Capabilities/properties/controller/type",
+              keyword: "type",
+              params: { type: "boolean" },
+              message: "must be boolean",
+            };
+            if (vErrors === null) {
+              vErrors = [err54];
+            } else {
+              vErrors.push(err54);
+            }
+            errors++;
+          }
+        }
+        if (data28.nvr !== void 0) {
+          if (typeof data28.nvr !== "boolean") {
             const err55 = {
-              instancePath: instancePath + "/extensions",
-              schemaPath: "#/$defs/Extensions/propertyNames",
-              keyword: "propertyNames",
-              params: { propertyName: key4 },
-              message: "property name must be valid",
+              instancePath: instancePath + "/capabilities/nvr",
+              schemaPath: "#/$defs/Capabilities/properties/nvr/type",
+              keyword: "type",
+              params: { type: "boolean" },
+              message: "must be boolean",
             };
             if (vErrors === null) {
               vErrors = [err55];
@@ -6145,8 +6161,8 @@ function validate23(
         }
       } else {
         const err56 = {
-          instancePath: instancePath + "/extensions",
-          schemaPath: "#/$defs/Extensions/type",
+          instancePath: instancePath + "/capabilities",
+          schemaPath: "#/$defs/Capabilities/type",
           keyword: "type",
           params: { type: "object" },
           message: "must be object",
@@ -6159,8 +6175,64 @@ function validate23(
         errors++;
       }
     }
+    if (data.extensions !== void 0) {
+      let data35 = data.extensions;
+      if (data35 && typeof data35 == "object" && !Array.isArray(data35)) {
+        for (const key4 in data35) {
+          const _errs88 = errors;
+          if (typeof key4 === "string") {
+            if (!pattern6.test(key4)) {
+              const err57 = {
+                instancePath: instancePath + "/extensions",
+                schemaPath: "#/$defs/Extensions/propertyNames/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+                message: 'must match pattern "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"',
+                propertyName: key4,
+              };
+              if (vErrors === null) {
+                vErrors = [err57];
+              } else {
+                vErrors.push(err57);
+              }
+              errors++;
+            }
+          }
+          var valid23 = _errs88 === errors;
+          if (!valid23) {
+            const err58 = {
+              instancePath: instancePath + "/extensions",
+              schemaPath: "#/$defs/Extensions/propertyNames",
+              keyword: "propertyNames",
+              params: { propertyName: key4 },
+              message: "property name must be valid",
+            };
+            if (vErrors === null) {
+              vErrors = [err58];
+            } else {
+              vErrors.push(err58);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err59 = {
+          instancePath: instancePath + "/extensions",
+          schemaPath: "#/$defs/Extensions/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err59];
+        } else {
+          vErrors.push(err59);
+        }
+        errors++;
+      }
+    }
   } else {
-    const err57 = {
+    const err60 = {
       instancePath,
       schemaPath: "#/type",
       keyword: "type",
@@ -6168,9 +6240,9 @@ function validate23(
       message: "must be object",
     };
     if (vErrors === null) {
-      vErrors = [err57];
+      vErrors = [err60];
     } else {
-      vErrors.push(err57);
+      vErrors.push(err60);
     }
     errors++;
   }

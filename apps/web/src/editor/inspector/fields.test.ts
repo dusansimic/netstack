@@ -8,6 +8,7 @@ import {
 } from "@netstack/format";
 import { describe, expect, it } from "vitest";
 import {
+  capabilityFlagPatch,
   categoriesForMedium,
   deviceFieldPatch,
   deviceFormValues,
@@ -173,6 +174,61 @@ describe("device fields", () => {
       doc.devices[0] = current;
       expect(validateSchema(doc).ok, `${field}=${raw}`).toBe(true);
     }
+  });
+});
+
+describe("capability fields", () => {
+  it("sets a flag and removes the key when unchecked", () => {
+    expect(capabilityFlagPatch(device(), "controller", true)).toEqual({
+      capabilities: { controller: true },
+    });
+    const d = device({ capabilities: { layer3: true, controller: true } });
+    expect(capabilityFlagPatch(d, "controller", false)).toEqual({ capabilities: { layer3: true } });
+    expect(capabilityFlagPatch(d, "controller", true)).toBeNull();
+    expect(capabilityFlagPatch(d, "nvr", false)).toBeNull();
+  });
+
+  it("drops the empty capabilities object", () => {
+    const d = device({ capabilities: { wireless: true } });
+    expect(capabilityFlagPatch(d, "wireless", false)).toEqual({ capabilities: undefined });
+  });
+
+  it("treats a stored false as unchecked", () => {
+    const d = device({ capabilities: { managed: false } });
+    expect(capabilityFlagPatch(d, "managed", false)).toBeNull();
+    expect(capabilityFlagPatch(d, "managed", true)).toEqual({ capabilities: { managed: true } });
+  });
+
+  it("edits the PoE budget and keeps the other flags", () => {
+    const d = device({ capabilities: { managed: true } });
+    expect(deviceFieldPatch(d, "poeBudgetW", " 120 ")).toEqual({
+      capabilities: { managed: true, poeBudgetW: 120 },
+    });
+    expect(deviceFieldPatch(d, "poeBudgetW", "0")).toEqual({
+      capabilities: { managed: true, poeBudgetW: 0 },
+    });
+  });
+
+  it("empty PoE budget removes the key (and the object when empty)", () => {
+    expect(
+      deviceFieldPatch(device({ capabilities: { poeBudgetW: 60 } }), "poeBudgetW", ""),
+    ).toEqual({ capabilities: undefined });
+    expect(
+      deviceFieldPatch(
+        device({ capabilities: { managed: true, poeBudgetW: 60 } }),
+        "poeBudgetW",
+        "",
+      ),
+    ).toEqual({ capabilities: { managed: true } });
+    expect(deviceFieldPatch(device(), "poeBudgetW", "")).toBeNull();
+  });
+
+  it("rejects a negative or non-numeric PoE budget", () => {
+    expect(validateDeviceField("poeBudgetW", "-1")).toBeDefined();
+    expect(validateDeviceField("poeBudgetW", "abc")).toBeDefined();
+    expect(validateDeviceField("poeBudgetW", "")).toBeUndefined();
+    expect(deviceFieldPatch(device(), "poeBudgetW", "-5")).toBeNull();
+    expect(deviceFieldPatch(device(), "poeBudgetW", "x")).toBeNull();
   });
 });
 

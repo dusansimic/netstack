@@ -1,7 +1,7 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   "catalogId": "generic/gateway-rack",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Rack gateway",
   "category": "gateway",
   "formFactor": {
@@ -10,7 +10,8 @@
   },
   "capabilities": {
     "layer3": true,
-    "managed": true
+    "managed": true,
+    "controller": true
   },
   "tags": ["gateway", "rack", "udm", "efg", "er8411", "unifi", "omada"],
   "ports": [
