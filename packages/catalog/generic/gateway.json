@@ -1,23 +1,24 @@
 {
   "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
   "catalogId": "generic/gateway",
-  "version": "1.1.0",
-  "name": "Gateway (router + AP)",
+  "version": "2.0.0",
+  "name": "Gateway",
   "category": "gateway",
   "formFactor": {
     "width": "desktop"
   },
   "capabilities": {
-    "layer3": true
+    "layer3": true,
+    "managed": true
   },
-  "tags": ["gateway", "wifi"],
+  "tags": ["gateway", "ucg", "uxg", "fusion", "omada", "unifi"],
   "ports": [
     {
       "id": "wan1",
       "name": "WAN",
       "connector": "rj45",
       "medium": "copper",
-      "speedsMbps": [100, 1000, 2500],
+      "speedsMbps": [1000, 2500],
       "role": "wan"
     },
     {
@@ -51,13 +52,6 @@
       "medium": "copper",
       "speedsMbps": [100, 1000, 2500],
       "role": "lan"
-    },
-    {
-      "id": "wifi",
-      "name": "Wi-Fi",
-      "connector": "wireless",
-      "medium": "wireless",
-      "role": "access"
     }
   ],
   "portGroups": [
@@ -88,25 +82,39 @@
       "portIds": ["lan1", "lan2", "lan3", "lan4"]
     },
     {
-      "id": "g-wifi",
+      "id": "g-poe",
       "face": "front",
       "origin": {
         "col": 6,
         "row": 0
       },
       "rows": 1,
-      "numbering": "column-major",
-      "shape": "round",
-      "label": "Wi-Fi",
-      "portIds": ["wifi"]
+      "numbering": "row-major",
+      "shape": "rj45",
+      "label": "PoE",
+      "portIds": []
+    },
+    {
+      "id": "g-sfp",
+      "face": "front",
+      "origin": {
+        "col": 6,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": []
     }
   ],
   "adjustablePorts": [
     {
       "id": "lan",
       "label": "LAN ports",
-      "min": 1,
-      "max": 8,
+      "min": 0,
+      "max": 16,
+      "prompt": true,
       "groups": [
         {
           "groupId": "g-lan",
@@ -118,6 +126,54 @@
           },
           "naming": {
             "prefix": "LAN",
+            "start": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "poe",
+      "label": "PoE LAN ports",
+      "min": 0,
+      "max": 16,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-poe",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [100, 1000, 2500],
+            "role": "lan",
+            "poe": {
+              "role": "pse",
+              "standard": "802.3at"
+            }
+          },
+          "naming": {
+            "prefix": "PoE",
+            "start": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "sfp",
+      "label": "SFP+ ports",
+      "min": 0,
+      "max": 4,
+      "prompt": true,
+      "groups": [
+        {
+          "groupId": "g-sfp",
+          "port": {
+            "connector": "sfp+",
+            "medium": "fiber",
+            "speedsMbps": [1000, 10000],
+            "role": "any"
+          },
+          "naming": {
+            "prefix": "SFP+",
             "start": 1
           }
         }

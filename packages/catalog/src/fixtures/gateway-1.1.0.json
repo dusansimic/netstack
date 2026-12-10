@@ -1,0 +1,127 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/gateway",
+  "version": "1.1.0",
+  "name": "Gateway (router + AP)",
+  "category": "gateway",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "layer3": true
+  },
+  "tags": ["gateway", "wifi"],
+  "ports": [
+    {
+      "id": "wan1",
+      "name": "WAN",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "wan"
+    },
+    {
+      "id": "lan1",
+      "name": "LAN1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "lan2",
+      "name": "LAN2",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "lan3",
+      "name": "LAN3",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "lan4",
+      "name": "LAN4",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "wifi",
+      "name": "Wi-Fi",
+      "connector": "wireless",
+      "medium": "wireless",
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-wan",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "WAN",
+      "portIds": ["wan1"]
+    },
+    {
+      "id": "g-lan",
+      "face": "front",
+      "origin": {
+        "col": 1,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "row-major",
+      "shape": "rj45",
+      "label": "LAN",
+      "portIds": ["lan1", "lan2", "lan3", "lan4"]
+    },
+    {
+      "id": "g-wifi",
+      "face": "front",
+      "origin": {
+        "col": 6,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "round",
+      "label": "Wi-Fi",
+      "portIds": ["wifi"]
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "lan",
+      "label": "LAN ports",
+      "min": 1,
+      "max": 8,
+      "groups": [
+        {
+          "groupId": "g-lan",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [100, 1000, 2500],
+            "role": "lan"
+          },
+          "naming": {
+            "prefix": "LAN",
+            "start": 1
+          }
+        }
+      ]
+    }
+  ]
+}

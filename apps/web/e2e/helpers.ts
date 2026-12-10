@@ -11,6 +11,9 @@ const PROMPTED = new Set([
   "generic/switch-poe",
   "generic/switch-l3",
   "generic/router",
+  "generic/gateway",
+  "generic/gateway-wifi",
+  "generic/gateway-rack",
   "generic/firewall",
   "generic/patch-panel",
 ]);

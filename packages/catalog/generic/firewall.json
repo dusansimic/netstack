@@ -12,7 +12,7 @@
     "layer3": true,
     "managed": true
   },
-  "tags": ["firewall"],
+  "tags": ["firewall", "pfsense", "opnsense", "fortigate"],
   "ports": [
     {
       "id": "e1",

@@ -547,7 +547,8 @@ var schema138 = {
 };
 var schema41 = {
   title: "DeviceCategory",
-  description: "Kind of device. Custom values use the 'x-' prefix.",
+  description:
+    "Kind of device. Custom values use the 'x-' prefix. Routing categories: gateway = converged edge appliance (routing, NAT/firewall and LAN switch ports; may add PoE, SFP+, Wi-Fi, controller or NVR); router = plain L3 router without controller or Wi-Fi; firewall = dedicated security appliance.",
   anyOf: [
     {
       enum: [
