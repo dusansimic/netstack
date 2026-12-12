@@ -67,7 +67,7 @@ export const SEMANTIC_RULES: readonly SemanticRule[] = [
     severity: "warning",
     title: "PoE problem",
     description:
-      "A PoE powered device is not linked to a PoE source, the source supports a lower PoE standard than the device needs, or the total draw exceeds the PoE budget of the source device.",
+      "A PoE powered device is not linked to a PoE source, the source supports a lower PoE standard than the device needs, the device draws more than the per-port budget of the source port, or the total draw exceeds the PoE budget of the source device.",
   },
   {
     code: "SEM104",

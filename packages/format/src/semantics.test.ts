@@ -638,6 +638,22 @@ describe("SEM103 PoE", () => {
     expect(validateSemantics(withPoe(pse("802.3at"), pd("802.3at", 10), 20))).toEqual([]);
     expect(only(withPoe(pse("802.3at"), pd("802.3at", 25), 20), "SEM103")).toHaveLength(1);
   });
+  it("PD draw above the per-port PSE budgetW is flagged", () => {
+    const pseBudget = (w: number): Partial<Port> => ({
+      poe: { role: "pse", standard: "802.3bt-type3", budgetW: w },
+    });
+    const ps = only(withPoe(pseBudget(30), pd("802.3bt-type3")), "SEM103");
+    expect(ps).toHaveLength(1);
+    expect(ps[0]?.path).toBe("/links/1");
+    expect(ps[0]?.message).toContain("at most 30 W");
+  });
+  it("PD draw within the per-port PSE budgetW is clean; no budgetW is unchanged", () => {
+    const withBudget = (w: number): Partial<Port> => ({
+      poe: { role: "pse", standard: "802.3at", budgetW: w },
+    });
+    expect(validateSemantics(withPoe(withBudget(30), pd("802.3at")))).toEqual([]);
+    expect(validateSemantics(withPoe(pse("802.3at"), pd("802.3at")))).toEqual([]);
+  });
   it("draw sums across ports and ignores a missing budget", () => {
     const doc = withPoe(pse("802.3at"), pd("802.3at"), 40);
     Object.assign(pt(doc, "sw", "p3"), pse("802.3at"));
