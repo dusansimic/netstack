@@ -15,6 +15,7 @@ import {
   Network,
   PanelTop,
   Plug,
+  PlugZap,
   Printer,
   Radio,
   Router,
@@ -32,6 +33,7 @@ const ICONS: Partial<Record<DeviceCategory, LucideIcon>> = {
   modem: Cable,
   ont: Cable,
   "media-converter": Cable,
+  "poe-injector": PlugZap,
   gateway: Router,
   router: Waypoints,
   firewall: BrickWallFire,
@@ -69,6 +71,7 @@ const LABELS: Partial<Record<DeviceCategory, string>> = {
   "patch-panel": "patch panel",
   "wireless-controller": "wireless controller",
   "media-converter": "media converter",
+  "poe-injector": "PoE injector",
   "power-source": "power source",
   vm: "virtual machine",
 };

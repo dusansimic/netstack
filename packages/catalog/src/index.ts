@@ -15,6 +15,7 @@ import nas from "../generic/nas.json";
 import ont from "../generic/ont.json";
 import patchPanel from "../generic/patch-panel.json";
 import pc from "../generic/pc.json";
+import poeInjector from "../generic/poe-injector.json";
 import router from "../generic/router.json";
 import server from "../generic/server.json";
 import switchBase from "../generic/switch.json";
@@ -52,6 +53,7 @@ const raw: unknown[] = [
   ont,
   patchPanel,
   pc,
+  poeInjector,
   router,
   server,
   switchBase,
@@ -83,6 +85,11 @@ const GROUPS: { id: string; label: string; categories: DeviceCategory[] }[] = [
     categories: ["pc", "laptop", "phone", "printer", "camera", "iot"],
   },
   { id: "passive", label: "Passive", categories: ["patch-panel"] },
+  {
+    id: "power",
+    label: "Power",
+    categories: ["poe-injector", "ups", "pdu", "power-source", "ats"],
+  },
 ];
 const OTHER = { id: "other", label: "Other" };
 

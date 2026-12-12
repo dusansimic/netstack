@@ -35,6 +35,7 @@ describe("generic templates", () => {
         "generic/container",
         "generic/generic-box",
         "generic/patch-panel",
+        "generic/poe-injector",
       ]),
     );
   });
@@ -122,7 +123,7 @@ describe("generic templates", () => {
     const flat = genericTemplateGroups.flatMap((g) => g.templates);
     expect(flat).toHaveLength(genericTemplates.length);
     expect(genericTemplateGroups.map((g) => g.id)).toEqual(
-      expect.arrayContaining(["edge", "routing", "switching", "wireless", "compute"]),
+      expect.arrayContaining(["edge", "routing", "switching", "wireless", "compute", "power"]),
     );
     const switching = genericTemplateGroups.find((g) => g.id === "switching");
     expect(switching?.templates.every((t) => t.category.startsWith("switch"))).toBe(true);

@@ -150,4 +150,21 @@ describe("gateway presets", () => {
     expect(resolvePortSets(d).map((s) => [s.id, s.count])).toEqual([["lan", 4]]);
     expect(d.ports.some((p) => p.connector === "wireless")).toBe(true);
   });
+
+  it("poe injector resizes to paired LAN and PoE ports", () => {
+    const d = instantiateTemplate(tpl("generic/poe-injector"), { portCounts: { pairs: 4 } });
+    expect(d.ports.filter((p) => p.name.startsWith("LAN")).map((p) => p.name)).toEqual([
+      "LAN1",
+      "LAN2",
+      "LAN3",
+      "LAN4",
+    ]);
+    const out = d.ports.filter((p) => p.name.startsWith("PoE"));
+    expect(out.map((p) => p.name)).toEqual(["PoE1", "PoE2", "PoE3", "PoE4"]);
+    for (const p of out) expect(p.poe).toEqual({ role: "pse", standard: "802.3at", budgetW: 30 });
+    for (const p of d.ports.filter((x) => x.name.startsWith("LAN"))) expect(p.poe).toBeUndefined();
+    expect(
+      templatePortSets(tpl("generic/poe-injector")).map((s) => [s.id, s.count, s.prompt]),
+    ).toEqual([["pairs", 1, false]]);
+  });
 });
