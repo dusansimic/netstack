@@ -40,6 +40,7 @@ const TIER: Partial<Record<DeviceCategory, number>> = {
   "switch-l2": 3,
   "patch-panel": 3,
   "media-converter": 3,
+  "poe-injector": 3,
   "access-point": 4,
   hypervisor: 4,
   server: 4,

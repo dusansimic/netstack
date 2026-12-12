@@ -3,6 +3,19 @@
 Format versions follow `MAJOR.MINOR.PATCH`. Minor versions are additive: documents of an older
 minor stay valid and are upgraded by `migrate()` (see `src/migrate.ts`).
 
+## 1.3.0
+
+PoE injector device.
+
+- `DeviceCategory` value `poe-injector`: PoE injector (midspan) that adds PoE to a data link.
+  Data-in ports have no PoE; PoE-out ports have role `pse`.
+- Rule `SEM103` checks the per-port budget: a PD that draws more than `poe.budgetW` of its PSE
+  port is a problem.
+- Migration step `1.2 -> 1.3.0` (only bumps `formatVersion`; no data changes).
+- Examples bumped to 1.3.0.
+- Planned for 1.4.0 (moved from 1.3.0): power modelling (`powerPorts`, `powerPortGroups`,
+  `powerLinks`, `layers.power`, rules `SEM107`/`SEM108`). These names stay reserved.
+
 ## 1.2.0
 
 Capability flags for devices.
@@ -11,7 +24,7 @@ Capability flags for devices.
   (built-in Wi-Fi access point, hosts the network controller, records video).
 - Migration step `1.1 -> 1.2.0` (only bumps `formatVersion`; no data changes).
 - Examples bumped to 1.2.0.
-- Planned for 1.3.0 (moved from 1.2.0): power modelling.
+- Planned for 1.3.0 (moved from 1.2.0): power modelling (moved on to 1.4.0, see above).
 
 ## 1.1.0
 

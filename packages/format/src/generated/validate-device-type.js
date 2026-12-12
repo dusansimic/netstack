@@ -548,7 +548,7 @@ var schema138 = {
 var schema41 = {
   title: "DeviceCategory",
   description:
-    "Kind of device. Custom values use the 'x-' prefix. Routing categories: gateway = converged edge appliance (routing, NAT/firewall and LAN switch ports; may add PoE, SFP+, Wi-Fi, controller or NVR); router = plain L3 router without controller or Wi-Fi; firewall = dedicated security appliance.",
+    "Kind of device. Custom values use the 'x-' prefix. Routing categories: gateway = converged edge appliance (routing, NAT/firewall and LAN switch ports; may add PoE, SFP+, Wi-Fi, controller or NVR); router = plain L3 router without controller or Wi-Fi; firewall = dedicated security appliance. poe-injector = PoE injector (midspan): adds PoE to a data link; data-in ports without PoE, PoE-out ports with role pse.",
   anyOf: [
     {
       enum: [
@@ -575,6 +575,7 @@ var schema41 = {
         "iot",
         "patch-panel",
         "media-converter",
+        "poe-injector",
         "ups",
         "pdu",
         "power-source",
@@ -4864,6 +4865,7 @@ function validate66(
           data6 === "iot" ||
           data6 === "patch-panel" ||
           data6 === "media-converter" ||
+          data6 === "poe-injector" ||
           data6 === "ups" ||
           data6 === "pdu" ||
           data6 === "power-source" ||

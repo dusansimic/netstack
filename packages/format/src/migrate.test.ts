@@ -11,25 +11,36 @@ const step09: MigrationStep = {
 };
 
 describe("migrate", () => {
-  it("upgrades 1.0.x documents to 1.2.0 without touching content", () => {
-    expect(MIGRATIONS.map((s) => `${s.from} -> ${s.to}`)).toEqual(["1.0 -> 1.1.0", "1.1 -> 1.2.0"]);
+  it("upgrades 1.0.x documents to 1.3.0 without touching content", () => {
+    expect(MIGRATIONS.map((s) => `${s.from} -> ${s.to}`)).toEqual([
+      "1.0 -> 1.1.0",
+      "1.1 -> 1.2.0",
+      "1.2 -> 1.3.0",
+    ]);
     const doc = { formatVersion: "1.0.3", devices: [] };
     expect(migrate(doc)).toEqual({
-      doc: { formatVersion: "1.2.0", devices: [] },
-      applied: ["1.0.3 -> 1.1.0", "1.1.0 -> 1.2.0"],
+      doc: { formatVersion: "1.3.0", devices: [] },
+      applied: ["1.0.3 -> 1.1.0", "1.1.0 -> 1.2.0", "1.2.0 -> 1.3.0"],
     });
     expect(doc.formatVersion).toBe("1.0.3");
   });
 
-  it("upgrades 1.1.x documents to 1.2.0", () => {
+  it("upgrades 1.1.x documents to 1.3.0", () => {
     expect(migrate({ formatVersion: "1.1.0", devices: [] })).toEqual({
-      doc: { formatVersion: "1.2.0", devices: [] },
-      applied: ["1.1.0 -> 1.2.0"],
+      doc: { formatVersion: "1.3.0", devices: [] },
+      applied: ["1.1.0 -> 1.2.0", "1.2.0 -> 1.3.0"],
     });
   });
 
-  it("leaves 1.2.x documents alone", () => {
-    const doc = { formatVersion: "1.2.0", devices: [] };
+  it("upgrades 1.2.x documents to 1.3.0", () => {
+    expect(migrate({ formatVersion: "1.2.0", devices: [] })).toEqual({
+      doc: { formatVersion: "1.3.0", devices: [] },
+      applied: ["1.2.0 -> 1.3.0"],
+    });
+  });
+
+  it("leaves 1.3.x documents alone", () => {
+    const doc = { formatVersion: "1.3.0", devices: [] };
     expect(migrate(doc)).toEqual({ doc, applied: [] });
   });
 

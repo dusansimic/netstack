@@ -159,6 +159,16 @@ export function poeProblems(ctx: Ctx, links: ResolvedLink[]): Problem[] {
           ),
         );
       }
+      if (peer.poe.budgetW !== undefined && pdDrawW(port) > peer.poe.budgetW) {
+        out.push(
+          problem(
+            "SEM103",
+            `PoE source "${peerLabel}" supplies at most ${peer.poe.budgetW} W but "${label}" draws ${round1(pdDrawW(port))} W`,
+            `/links/${index}`,
+            ids,
+          ),
+        );
+      }
       const acc = drawByPse.get(peerRef.deviceId) ?? { w: 0, links: [] };
       acc.w += pdDrawW(port);
       acc.links.push(link.id);

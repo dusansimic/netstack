@@ -64,6 +64,7 @@ export const DEVICE_CATEGORIES = [
   "iot",
   "patch-panel",
   "media-converter",
+  "poe-injector",
   "ups",
   "pdu",
   "power-source",

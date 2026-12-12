@@ -1,0 +1,111 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "generic/poe-injector",
+  "version": "1.0.0",
+  "name": "PoE injector",
+  "category": "poe-injector",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "description": "PoE injector (midspan). Each pair passes data from a LAN port to a PoE port and adds power for a PoE powered device.",
+  "tags": ["poe", "injector", "midspan", "adapter"],
+  "ports": [
+    {
+      "id": "in1",
+      "name": "LAN1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "uplink"
+    },
+    {
+      "id": "out1",
+      "name": "PoE1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-in",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "LAN",
+      "portIds": ["in1"]
+    },
+    {
+      "id": "g-out",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 1
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "PoE",
+      "portIds": ["out1"]
+    }
+  ],
+  "adjustablePorts": [
+    {
+      "id": "pairs",
+      "label": "Port pairs",
+      "min": 1,
+      "max": 24,
+      "prompt": false,
+      "groups": [
+        {
+          "groupId": "g-in",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [10, 100, 1000],
+            "role": "uplink"
+          },
+          "naming": {
+            "prefix": "LAN",
+            "start": 1
+          }
+        },
+        {
+          "groupId": "g-out",
+          "port": {
+            "connector": "rj45",
+            "medium": "copper",
+            "speedsMbps": [10, 100, 1000],
+            "role": "access",
+            "poe": {
+              "role": "pse",
+              "standard": "802.3at",
+              "budgetW": 30
+            }
+          },
+          "naming": {
+            "prefix": "PoE",
+            "start": 1
+          }
+        }
+      ],
+      "layout": [
+        {
+          "minCount": 0,
+          "rows": 1
+        }
+      ]
+    }
+  ]
+}
