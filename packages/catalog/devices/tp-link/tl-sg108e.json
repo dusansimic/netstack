@@ -1,0 +1,118 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "tp-link/tl-sg108e",
+  "version": "1.0.0",
+  "name": "TP-Link TL-SG108E",
+  "category": "switch-l2",
+  "vendor": "TP-Link",
+  "model": "TL-SG108E",
+  "partNumber": "TL-SG108E",
+  "source": "https://www.tp-link.com/us/home-networking/8-port-switch/tl-sg108e/#specifications",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": false
+  },
+  "tags": ["tp-link", "easy-smart", "switch"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "label": "1"
+    },
+    {
+      "id": "port-2",
+      "name": "Port 2",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "label": "2"
+    },
+    {
+      "id": "port-3",
+      "name": "Port 3",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "label": "3"
+    },
+    {
+      "id": "port-4",
+      "name": "Port 4",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "label": "4"
+    },
+    {
+      "id": "port-5",
+      "name": "Port 5",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "label": "5"
+    },
+    {
+      "id": "port-6",
+      "name": "Port 6",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "label": "6"
+    },
+    {
+      "id": "port-7",
+      "name": "Port 7",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "label": "7"
+    },
+    {
+      "id": "port-8",
+      "name": "Port 8",
+      "connector": "rj45",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "label": "8"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["port-1", "port-2", "port-3", "port-4", "port-5", "port-6", "port-7", "port-8"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/TP-Link/TL-SG108E.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: https://www.tp-link.com/us/home-networking/8-port-switch/tl-sg108e/ (V5 specs) and front photo https://static.tp-link.com/TL-SG108E_UN_5.0_01_large_1573712263606d.jpg. 8 x 10/100/1000 RJ45, one row numbered 1-8 left to right, power LED at left. No PoE (external 9 V adapter). Easy Smart: web UI/utility, 802.1Q VLAN, QoS, IGMP snooping, LAG, mirroring; no L3. Metal desktop case, wall-mountable, fanless."
+    }
+  }
+}

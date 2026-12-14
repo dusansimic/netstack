@@ -1,0 +1,344 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "mikrotik/crs326-24g-2s-plus-in",
+  "version": "1.0.0",
+  "name": "MikroTik CRS326-24G-2S+IN",
+  "category": "switch-l3",
+  "vendor": "MikroTik",
+  "model": "CRS326-24G-2S+IN",
+  "partNumber": "CRS326-24G-2S+IN",
+  "source": "https://mikrotik.com/product/crs326_24g_2s_in",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["mikrotik", "routeros", "switch"],
+  "ports": [
+    {
+      "id": "ether1",
+      "name": "ether1",
+      "connector": "rj45",
+      "label": "1",
+      "description": "PoE-in: passive PoE 10-30 V DC",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pd"
+      }
+    },
+    {
+      "id": "ether2",
+      "name": "ether2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether3",
+      "name": "ether3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether4",
+      "name": "ether4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether5",
+      "name": "ether5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether6",
+      "name": "ether6",
+      "connector": "rj45",
+      "label": "6",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether7",
+      "name": "ether7",
+      "connector": "rj45",
+      "label": "7",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether8",
+      "name": "ether8",
+      "connector": "rj45",
+      "label": "8",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether9",
+      "name": "ether9",
+      "connector": "rj45",
+      "label": "9",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether10",
+      "name": "ether10",
+      "connector": "rj45",
+      "label": "10",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether11",
+      "name": "ether11",
+      "connector": "rj45",
+      "label": "11",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether12",
+      "name": "ether12",
+      "connector": "rj45",
+      "label": "12",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether13",
+      "name": "ether13",
+      "connector": "rj45",
+      "label": "13",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether14",
+      "name": "ether14",
+      "connector": "rj45",
+      "label": "14",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether15",
+      "name": "ether15",
+      "connector": "rj45",
+      "label": "15",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether16",
+      "name": "ether16",
+      "connector": "rj45",
+      "label": "16",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether17",
+      "name": "ether17",
+      "connector": "rj45",
+      "label": "17",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether18",
+      "name": "ether18",
+      "connector": "rj45",
+      "label": "18",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether19",
+      "name": "ether19",
+      "connector": "rj45",
+      "label": "19",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether20",
+      "name": "ether20",
+      "connector": "rj45",
+      "label": "20",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether21",
+      "name": "ether21",
+      "connector": "rj45",
+      "label": "21",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether22",
+      "name": "ether22",
+      "connector": "rj45",
+      "label": "22",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether23",
+      "name": "ether23",
+      "connector": "rj45",
+      "label": "23",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "ether24",
+      "name": "ether24",
+      "connector": "rj45",
+      "label": "24",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "sfp-sfpplus1",
+      "name": "sfp-sfpplus1",
+      "connector": "sfp+",
+      "label": "SFP+ 1",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus2",
+      "name": "sfp-sfpplus2",
+      "connector": "sfp+",
+      "label": "SFP+ 2",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "serial0",
+      "name": "serial0",
+      "connector": "rj45-console",
+      "medium": "console",
+      "role": "console",
+      "label": "CONSOLE"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-console",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 1
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "Console",
+      "portIds": ["serial0"]
+    },
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 2,
+        "row": 0
+      },
+      "rows": 2,
+      "numbering": "column-major",
+      "gapEvery": 4,
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": [
+        "ether2",
+        "ether1",
+        "ether4",
+        "ether3",
+        "ether6",
+        "ether5",
+        "ether8",
+        "ether7",
+        "ether10",
+        "ether9",
+        "ether12",
+        "ether11",
+        "ether14",
+        "ether13",
+        "ether16",
+        "ether15",
+        "ether18",
+        "ether17",
+        "ether20",
+        "ether19",
+        "ether22",
+        "ether21",
+        "ether24",
+        "ether23"
+      ]
+    },
+    {
+      "id": "g-sfp-plus",
+      "face": "front",
+      "origin": {
+        "col": 16,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": ["sfp-sfpplus1", "sfp-sfpplus2"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/MikroTik/CRS326-24G-2S-Plus-IN.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Sources: product page, datasheet PDF https://cdn.mikrotik.com/web-assets/product_files/CRS326-24G-2SplusIN_200427.pdf and manual https://manual.mikrotik.com/hardware/crs326-24g-2s-plus-in/. Ports: 24 Gigabit Ethernet, 2 SFP+ (accept 1.25G SFP and 10G SFP+), 1 RJ45 serial console. Desktop case 285x144x44 mm (NetBox says 1U: that is the -RM model). No PoE output; passive PoE-in 10-30 V on an Ethernet port, plus a DC jack. Front photo (datasheet p.2): console left, three blocks of 4 port columns (gapEvery 4), two SFP+ cages right. The vendor docs do not name the PoE-in port. The datasheet photo marks the bottom-left port 'PoE IN' with a bracket that ends at label 1, and NetBox names ether1 as PoE-in, so ether1 is the bottom-left port: odd ports are on the BOTTOM row, even on top (portIds are ordered top,bottom per column). Verify on a real unit if possible. Capabilities: RouterOS (L3 routing, NAT, firewall) or SwOS dual boot."
+    }
+  }
+}

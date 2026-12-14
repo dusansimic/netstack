@@ -1,0 +1,97 @@
+{
+  "vendors": {
+    "MikroTik": {
+      "domains": ["mikrotik.com"],
+      "rules": [
+        {
+          "match": "^CRS",
+          "category": "switch-l3",
+          "capabilities": ["managed", "layer3"],
+          "tags": ["mikrotik", "routeros", "switch"]
+        },
+        {
+          "match": "^(RB|CCR|E\\d|hEX)",
+          "category": "router",
+          "capabilities": ["managed", "layer3"],
+          "tags": ["mikrotik", "routeros"]
+        },
+        {
+          "match": "^(C5\\d|hAP|L\\d)",
+          "category": "gateway",
+          "capabilities": ["managed", "layer3", "wireless"],
+          "tags": ["mikrotik", "routeros", "wifi"]
+        },
+        {
+          "match": "^cAP",
+          "category": "access-point",
+          "capabilities": ["managed", "wireless"],
+          "tags": ["mikrotik", "ap"]
+        }
+      ]
+    },
+    "Ubiquiti": {
+      "domains": ["ui.com", "ubnt.com"],
+      "rules": [
+        {
+          "match": "^UXG",
+          "category": "gateway",
+          "capabilities": ["managed", "layer3"],
+          "tags": ["unifi", "gateway"]
+        },
+        {
+          "match": "^(UCG|UDM|UniFi-Dream|UDR|UX|EFG)",
+          "category": "gateway",
+          "capabilities": ["managed", "layer3", "controller"],
+          "tags": ["unifi", "gateway"]
+        },
+        {
+          "match": "^USW-(Pro|Enterprise|Aggregation)",
+          "category": "switch-l3",
+          "capabilities": ["managed", "layer3"],
+          "tags": ["unifi", "switch"]
+        },
+        {
+          "match": "^USW",
+          "category": "switch-l2",
+          "capabilities": ["managed"],
+          "tags": ["unifi", "switch"]
+        },
+        {
+          "match": "^(U\\d|UAP)",
+          "category": "access-point",
+          "capabilities": ["managed", "wireless"],
+          "tags": ["unifi", "ap"]
+        }
+      ]
+    },
+    "TP-Link": {
+      "domains": ["tp-link.com"],
+      "rules": [
+        {
+          "match": "^TL-SG1\\d\\dE",
+          "category": "switch-l2",
+          "capabilities": ["managed"],
+          "tags": ["tp-link", "easy-smart", "switch"]
+        },
+        {
+          "match": "^(TL-)?S[GX][23]",
+          "category": "switch-l2",
+          "capabilities": ["managed"],
+          "tags": ["tp-link", "omada", "switch"]
+        },
+        {
+          "match": "^ER",
+          "category": "gateway",
+          "capabilities": ["managed", "layer3"],
+          "tags": ["tp-link", "omada", "gateway"]
+        },
+        {
+          "match": "^EAP",
+          "category": "access-point",
+          "capabilities": ["managed", "wireless"],
+          "tags": ["tp-link", "omada", "ap"]
+        }
+      ]
+    }
+  }
+}

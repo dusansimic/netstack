@@ -16,12 +16,19 @@ description = "Run the web app dev server"
 run = "pnpm --filter @netstack/web exec vite --port $NETSTACK_WEB_PORT --strictPort"
 
 [tasks.gen]
-description = "Generate TS types, standalone validators and generated examples (campus)"
-run = "pnpm --filter @netstack/format run gen"
+description = "Generate TS types, standalone validators, generated examples (campus) and the branded catalog index"
+run = [
+  "pnpm --filter @netstack/format run gen",
+  "pnpm --filter @netstack/catalog run gen",
+]
 
 [tasks."gen:examples"]
 description = "Regenerate the generated example documents (examples/campus.netstack.json)"
 run = "pnpm --filter @netstack/format run gen:examples"
+
+[tasks."catalog:import"]
+description = "Import NetBox devicetype-library files as draft catalog entries: mise run catalog:import -- <Vendor>/<File>.yaml [--file <path>] [--force]"
+run = "pnpm --filter @netstack/catalog run import"
 
 [tasks.check]
 description = "Lint, typecheck and unit-test everything"

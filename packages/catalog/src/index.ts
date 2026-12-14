@@ -22,6 +22,7 @@ import switchBase from "../generic/switch.json";
 import switchL3 from "../generic/switch-l3.json";
 import switchPoe from "../generic/switch-poe.json";
 import vm from "../generic/vm.json";
+import { vendorSlug } from "./slug";
 
 export {
   defaultBaseName,
@@ -30,6 +31,7 @@ export {
   nextName,
 } from "./instantiate";
 export { type ResolvedPortSet, resolvePortSets, templatePortSets } from "./port-sets";
+export { vendorSlug };
 
 export interface TemplateGroup {
   id: string;
@@ -126,9 +128,67 @@ export function groupTemplates(
 export const genericTemplateGroups: readonly TemplateGroup[] = groupTemplates();
 
 const byId = new Map(genericTemplates.map((t) => [t.catalogId, t]));
+/** Branded entries added at runtime by `registerTemplates` (lazy-loaded chunk). */
+const registered = new Map<string, DeviceType>();
+
+function lookup(catalogId: string): DeviceType | undefined {
+  return byId.get(catalogId) ?? registered.get(catalogId);
+}
+
+/** True for ids outside the `generic/` namespace (vendor entries). */
+export function isBrandedCatalogId(catalogId: string): boolean {
+  return !catalogId.startsWith("generic/");
+}
+
+/**
+ * Adds branded templates so `getTemplate` and `resolveCatalogId` find them. Throws when an id
+ * collides with a generic preset or lives in the `generic/` namespace. Registering the same
+ * entry again is a no-op; a different entry with a known branded id replaces the old one.
+ */
+export function registerTemplates(templates: readonly DeviceType[]): void {
+  for (const t of templates) {
+    if (byId.has(t.catalogId) || !isBrandedCatalogId(t.catalogId)) {
+      throw new Error(`Cannot register "${t.catalogId}": id collides with a generic preset`);
+    }
+  }
+  for (const t of templates) {
+    if (registered.get(t.catalogId) === t) continue;
+    registered.set(t.catalogId, t);
+  }
+}
+
+/** Generic presets followed by registered branded templates (sorted by catalog id). */
+export function allTemplates(): DeviceType[] {
+  const branded = [...registered.values()].sort((a, b) =>
+    a.catalogId.localeCompare(b.catalogId, "en", { numeric: true }),
+  );
+  return [...genericTemplates, ...branded];
+}
+
+/** Branded templates grouped by vendor (id = vendorSlug, label = vendor), sorted by label. */
+export function vendorGroups(
+  templates: readonly DeviceType[] = allTemplates().filter((t) => isBrandedCatalogId(t.catalogId)),
+): TemplateGroup[] {
+  const byVendor = new Map<string, TemplateGroup>();
+  for (const t of templates) {
+    if (!t.vendor) continue;
+    const id = vendorSlug(t.vendor);
+    let group = byVendor.get(id);
+    if (!group) {
+      group = { id, label: t.vendor, templates: [] };
+      byVendor.set(id, group);
+    }
+    group.templates.push(t);
+  }
+  const groups = [...byVendor.values()];
+  for (const g of groups) {
+    g.templates.sort((a, b) => a.catalogId.localeCompare(b.catalogId, "en", { numeric: true }));
+  }
+  return groups.sort((a, b) => a.label.localeCompare(b.label, "en"));
+}
 
 export function getTemplate(catalogId: string): DeviceType | undefined {
-  return byId.get(catalogId);
+  return lookup(catalogId);
 }
 
 /** Pre-merge catalog ids and the current preset + port counts that reproduce them. */
@@ -163,7 +223,7 @@ export const LEGACY_ALIASES: Record<
 export function resolveCatalogId(
   catalogId: string,
 ): { template: DeviceType; portCounts?: Record<string, number> } | undefined {
-  const direct = byId.get(catalogId);
+  const direct = lookup(catalogId);
   if (direct) return { template: direct };
   const alias = LEGACY_ALIASES[catalogId];
   const template = alias ? byId.get(alias.catalogId) : undefined;
