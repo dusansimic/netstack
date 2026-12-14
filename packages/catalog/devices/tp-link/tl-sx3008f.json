@@ -1,0 +1,170 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "tp-link/tl-sx3008f",
+  "version": "1.0.0",
+  "name": "TP-Link TL-SX3008F",
+  "category": "switch-l2",
+  "vendor": "TP-Link",
+  "model": "TL-SX3008F",
+  "source": "https://www.tp-link.com/us/business-networking/omada-sdn-switch/tl-sx3008f/",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "19in"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["tp-link", "omada", "switch"],
+  "ports": [
+    {
+      "id": "ten-gigabitethernet-1-0-1",
+      "name": "ten-gigabitEthernet 1/0/1",
+      "connector": "sfp+",
+      "label": "1",
+      "medium": "fiber",
+      "speedsMbps": [10000],
+      "role": "access"
+    },
+    {
+      "id": "ten-gigabitethernet-1-0-2",
+      "name": "ten-gigabitEthernet 1/0/2",
+      "connector": "sfp+",
+      "label": "2",
+      "medium": "fiber",
+      "speedsMbps": [10000],
+      "role": "access"
+    },
+    {
+      "id": "ten-gigabitethernet-1-0-3",
+      "name": "ten-gigabitEthernet 1/0/3",
+      "connector": "sfp+",
+      "label": "3",
+      "medium": "fiber",
+      "speedsMbps": [10000],
+      "role": "access"
+    },
+    {
+      "id": "ten-gigabitethernet-1-0-4",
+      "name": "ten-gigabitEthernet 1/0/4",
+      "connector": "sfp+",
+      "label": "4",
+      "medium": "fiber",
+      "speedsMbps": [10000],
+      "role": "access"
+    },
+    {
+      "id": "ten-gigabitethernet-1-0-5",
+      "name": "ten-gigabitEthernet 1/0/5",
+      "connector": "sfp+",
+      "label": "5",
+      "medium": "fiber",
+      "speedsMbps": [10000],
+      "role": "access"
+    },
+    {
+      "id": "ten-gigabitethernet-1-0-6",
+      "name": "ten-gigabitEthernet 1/0/6",
+      "connector": "sfp+",
+      "label": "6",
+      "medium": "fiber",
+      "speedsMbps": [10000],
+      "role": "access"
+    },
+    {
+      "id": "ten-gigabitethernet-1-0-7",
+      "name": "ten-gigabitEthernet 1/0/7",
+      "connector": "sfp+",
+      "label": "7",
+      "medium": "fiber",
+      "speedsMbps": [10000],
+      "role": "access"
+    },
+    {
+      "id": "ten-gigabitethernet-1-0-8",
+      "name": "ten-gigabitEthernet 1/0/8",
+      "connector": "sfp+",
+      "label": "8",
+      "medium": "fiber",
+      "speedsMbps": [10000],
+      "role": "access"
+    },
+    {
+      "id": "serial-console",
+      "name": "Serial Console",
+      "connector": "rj45-console",
+      "label": "Console(RJ45)",
+      "medium": "console",
+      "role": "console"
+    },
+    {
+      "id": "usb-serial-console",
+      "name": "USB Serial Console",
+      "connector": "x-usb-micro-b",
+      "label": "Console(USB)",
+      "medium": "console",
+      "role": "console"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45-console",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "Console",
+      "portIds": ["serial-console"]
+    },
+    {
+      "id": "g-usb-console",
+      "face": "front",
+      "origin": {
+        "col": 2,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "generic",
+      "label": "USB console",
+      "portIds": ["usb-serial-console"]
+    },
+    {
+      "id": "g-sfp-plus",
+      "face": "front",
+      "origin": {
+        "col": 4,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": [
+        "ten-gigabitethernet-1-0-1",
+        "ten-gigabitethernet-1-0-2",
+        "ten-gigabitethernet-1-0-3",
+        "ten-gigabitethernet-1-0-4",
+        "ten-gigabitethernet-1-0-5",
+        "ten-gigabitethernet-1-0-6",
+        "ten-gigabitethernet-1-0-7",
+        "ten-gigabitethernet-1-0-8"
+      ]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/TP-Link/TL-SX3008F.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: tp-link.com TL-SX3008F specifications (8x 10GE SFP+ slots, 1x RJ45 console, 1x micro-USB console, 1U rackmount 440x180x44 mm, fanless, 'L3 Features': static routing with 48 routes, DHCP server, so layer3 is true; marketed as an L2+ managed switch). The page says only '10GE SFP+', not 1G support, so speeds are [10000] (NetBox default added 1000). Layout from the vendor photo: RJ45 console, micro-USB console, then SFP+ 1-8 in one row (the LEDs of ports 1-8 are the top/bottom odd/even pairs, not ports). No PoE."
+    }
+  },
+  "partNumber": "TL-SX3008F"
+}

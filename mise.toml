@@ -27,7 +27,7 @@ description = "Regenerate the generated example documents (examples/campus.netst
 run = "pnpm --filter @netstack/format run gen:examples"
 
 [tasks."catalog:import"]
-description = "Import NetBox devicetype-library files as draft catalog entries: mise run catalog:import -- <Vendor>/<File>.yaml [--file <path>] [--force]"
+description = "Import NetBox devicetype-library files as draft catalog entries: mise run catalog:import -- <Vendor>/<File>.yaml [--file <path>] [--slug <model-slug>] [--force]"
 run = "pnpm --filter @netstack/catalog run import"
 
 [tasks.check]

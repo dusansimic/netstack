@@ -1,0 +1,95 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "ubiquiti/usw-flex-mini",
+  "version": "1.0.0",
+  "name": "Ubiquiti USW-Flex-Mini",
+  "category": "switch-l2",
+  "vendor": "Ubiquiti",
+  "model": "USW-Flex-Mini",
+  "partNumber": "USW-Flex-Mini",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": false
+  },
+  "tags": ["ubiquiti", "unifi", "switch"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "label": "PoE IN",
+      "description": "PoE input; the switch can also run from USB-C 5 V",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "uplink",
+      "poe": {
+        "role": "pd"
+      }
+    },
+    {
+      "id": "port-2",
+      "name": "Port 2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-3",
+      "name": "Port 3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-4",
+      "name": "Port 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-5",
+      "name": "Port 5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["port-1", "port-2", "port-3", "port-4", "port-5"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/Ubiquiti/USW-Flex-Mini.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: techspecs.ui.com USW-Flex-Mini (5x 1 GbE RJ45 (1G/100M/10M), Layer 2, Compact desktop, power via USB-C 5 V/1 A or PoE, PoE input range 44-57 V). Port 1 is the PoE-in port (vendor image label 'PoE IN'); the page gives only the input range 44-57 V and does not name a PoE standard, so the standard is left unset (NetBox says 802.3at); role pd on port 1 only is confirmed. No PoE output. Layout from the vendor front image: one row of 5, 'PoE IN' then 2, 3, 4, 5."
+    }
+  },
+  "source": "https://techspecs.ui.com/unifi/switching/usw-flex-mini"
+}

@@ -1,5 +1,5 @@
 // Imports NetBox devicetype-library files as draft catalog entries.
-// Usage (from the repo root): mise run catalog:import -- <Vendor>/<File>.yaml... [--file <path>] [--force] [--out <dir>]
+// Usage (from the repo root): mise run catalog:import -- <Vendor>/<File>.yaml... [--file <path>] [--slug <model-slug>] [--force] [--out <dir>]
 import { readFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { parse } from "yaml";
@@ -13,7 +13,15 @@ interface Args {
   names: string[];
   files: string[];
   force: boolean;
+  slug?: string;
   out: string;
+}
+
+function parseSlug(value: string | undefined): string {
+  if (!value || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value)) {
+    throw new Error("--slug needs a lowercase slug such as ucg-ultra");
+  }
+  return value;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -24,13 +32,17 @@ function parseArgs(argv: string[]): Args {
     if (a === "--") continue;
     if (a === "--force") args.force = true;
     else if (a === "--file") args.files.push(resolve(base, argv[++i] ?? ""));
+    else if (a === "--slug") args.slug = parseSlug(argv[++i]);
     else if (a === "--out") args.out = resolve(base, argv[++i] ?? "");
     else if (a.startsWith("--")) throw new Error(`unknown option ${a}`);
     else args.names.push(a);
   }
+  if (args.slug && args.names.length + args.files.length !== 1) {
+    throw new Error("--slug needs exactly one input file");
+  }
   if (args.names.length + args.files.length === 0) {
     throw new Error(
-      "usage: catalog:import -- <Vendor>/<File>.yaml... [--file <path>]... [--force] [--out <dir>]",
+      "usage: catalog:import -- <Vendor>/<File>.yaml... [--file <path>]... [--slug <model-slug>] [--force] [--out <dir>]",
     );
   }
   return args;
@@ -67,7 +79,9 @@ async function main(): Promise<void> {
     try {
       const { text, source } = await load(job.kind, job.value);
       const device = parse(text) as NetBoxDevice;
-      const { draft, toCheck } = buildDraft(device, source, rules as VendorRules);
+      const { draft, toCheck } = buildDraft(device, source, rules as VendorRules, {
+        slug: args.slug,
+      });
       const file = await writeDraft(args.out, draft, { force: args.force });
       console.log(`\nwrote ${file}`);
       console.log("to check:");

@@ -1,0 +1,320 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "ubiquiti/usw-pro-max-24",
+  "version": "1.0.0",
+  "name": "Ubiquiti USW-Pro-Max-24",
+  "category": "switch-l3",
+  "vendor": "Ubiquiti",
+  "model": "USW-Pro-Max-24",
+  "partNumber": "USW-Pro-Max-24",
+  "source": "https://techspecs.ui.com/unifi/switching/usw-pro-max-24",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "19in"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["ubiquiti", "unifi", "switch"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-2",
+      "name": "Port 2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-3",
+      "name": "Port 3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-4",
+      "name": "Port 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-5",
+      "name": "Port 5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-6",
+      "name": "Port 6",
+      "connector": "rj45",
+      "label": "6",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-7",
+      "name": "Port 7",
+      "connector": "rj45",
+      "label": "7",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-8",
+      "name": "Port 8",
+      "connector": "rj45",
+      "label": "8",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-9",
+      "name": "Port 9",
+      "connector": "rj45",
+      "label": "9",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-10",
+      "name": "Port 10",
+      "connector": "rj45",
+      "label": "10",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-11",
+      "name": "Port 11",
+      "connector": "rj45",
+      "label": "11",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-12",
+      "name": "Port 12",
+      "connector": "rj45",
+      "label": "12",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-13",
+      "name": "Port 13",
+      "connector": "rj45",
+      "label": "13",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-14",
+      "name": "Port 14",
+      "connector": "rj45",
+      "label": "14",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-15",
+      "name": "Port 15",
+      "connector": "rj45",
+      "label": "15",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-16",
+      "name": "Port 16",
+      "connector": "rj45",
+      "label": "16",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-17",
+      "name": "Port 17",
+      "connector": "rj45",
+      "label": "17",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "access"
+    },
+    {
+      "id": "port-18",
+      "name": "Port 18",
+      "connector": "rj45",
+      "label": "18",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "access"
+    },
+    {
+      "id": "port-19",
+      "name": "Port 19",
+      "connector": "rj45",
+      "label": "19",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "access"
+    },
+    {
+      "id": "port-20",
+      "name": "Port 20",
+      "connector": "rj45",
+      "label": "20",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "access"
+    },
+    {
+      "id": "port-21",
+      "name": "Port 21",
+      "connector": "rj45",
+      "label": "21",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "access"
+    },
+    {
+      "id": "port-22",
+      "name": "Port 22",
+      "connector": "rj45",
+      "label": "22",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "access"
+    },
+    {
+      "id": "port-23",
+      "name": "Port 23",
+      "connector": "rj45",
+      "label": "23",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "access"
+    },
+    {
+      "id": "port-24",
+      "name": "Port 24",
+      "connector": "rj45",
+      "label": "24",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "access"
+    },
+    {
+      "id": "sfp-plus-25",
+      "name": "SFP+ 25",
+      "connector": "sfp+",
+      "label": "25",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-plus-26",
+      "name": "SFP+ 26",
+      "connector": "sfp+",
+      "label": "26",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "gapEvery": 8,
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": [
+        "port-1",
+        "port-2",
+        "port-3",
+        "port-4",
+        "port-5",
+        "port-6",
+        "port-7",
+        "port-8",
+        "port-9",
+        "port-10",
+        "port-11",
+        "port-12",
+        "port-13",
+        "port-14",
+        "port-15",
+        "port-16",
+        "port-17",
+        "port-18",
+        "port-19",
+        "port-20",
+        "port-21",
+        "port-22",
+        "port-23",
+        "port-24"
+      ]
+    },
+    {
+      "id": "g-sfp-plus",
+      "face": "front",
+      "origin": {
+        "col": 26,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": ["sfp-plus-25", "sfp-plus-26"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/Ubiquiti/USW-Pro-Max-24.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: techspecs.ui.com USW-Pro-Max-24 (16x 1 GbE RJ45 (1G/100M/10M), 8x 2.5 GbE RJ45 (2.5G/1G/100M/10M), 2x 10G SFP+ (10G/1G), Layer 3 (static routing, inter-VLAN routing, DHCP server), Rack mount 1U, no PoE; this is the non-PoE model). Layout from the NetBox front photo: a SINGLE row of 24 RJ45 in three blocks of 8 (gapEvery 8; the draft assumed 2 rows, wrong), then two SFP+ cages. Ports 17-24 are the 2.5G ones (marked by a '2.5G' bar under the photo). Left of the ports: LCM touchscreen (not a port). Origin of the SFP+ group (col 26) leaves one gap column after the RJ45 row (24 cols + 2 half gaps = 26 wide)."
+    }
+  }
+}

@@ -119,6 +119,7 @@ describe("importer: UCG-Ultra", () => {
     expect(ucg.draft.catalogId).toBe("ubiquiti/unifi-cloud-gateway-ultra");
     expect(ucg.draft.category).toBe("gateway");
     expect(ucg.draft.capabilities).toEqual({ managed: true, layer3: true, controller: true });
+    expect(ucg.draft.tags).toEqual(["ubiquiti", "unifi", "gateway"]);
     expect(byName(ucg, "Port 5")).toMatchObject({ role: "wan", speedsMbps: [100, 1000, 2500] });
     expect(ucg.draft.portGroups.map((g) => [g.label, g.portIds.length])).toEqual([
       ["RJ45", 4],
@@ -127,6 +128,19 @@ describe("importer: UCG-Ultra", () => {
     expect(ucg.draft.source).toBe(
       "https://techspecs.ui.com/unifi/cloud-gateways/ucg-ultra?subcategory=all-cloud-gateways",
     );
+  });
+});
+
+describe("importer: --slug", () => {
+  it("overrides the model slug in the catalog id only", () => {
+    const r = buildDraft(
+      parse(ucgUltra) as NetBoxDevice,
+      { path: "device-types/Ubiquiti/UCG-Ultra.yaml", commit: netbox.commit },
+      rules as VendorRules,
+      { slug: "ucg-ultra" },
+    );
+    expect(r.draft.catalogId).toBe("ubiquiti/ucg-ultra");
+    expect(r.draft.name).toBe(ucg.draft.name);
   });
 });
 

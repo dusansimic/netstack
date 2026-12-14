@@ -1,0 +1,176 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "mikrotik/crs309-1g-8s-plus-in",
+  "version": "1.0.0",
+  "name": "MikroTik CRS309-1G-8S+IN",
+  "category": "switch-l3",
+  "vendor": "MikroTik",
+  "model": "CRS309-1G-8S+IN",
+  "partNumber": "CRS309-1G-8S+IN",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["mikrotik", "routeros", "switch"],
+  "ports": [
+    {
+      "id": "sfp-sfpplus1",
+      "name": "sfp-sfpplus1",
+      "connector": "sfp+",
+      "label": "SFP+ 1",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus2",
+      "name": "sfp-sfpplus2",
+      "connector": "sfp+",
+      "label": "SFP+ 2",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus3",
+      "name": "sfp-sfpplus3",
+      "connector": "sfp+",
+      "label": "SFP+ 3",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus4",
+      "name": "sfp-sfpplus4",
+      "connector": "sfp+",
+      "label": "SFP+ 4",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus5",
+      "name": "sfp-sfpplus5",
+      "connector": "sfp+",
+      "label": "SFP+ 5",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus6",
+      "name": "sfp-sfpplus6",
+      "connector": "sfp+",
+      "label": "SFP+ 6",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus7",
+      "name": "sfp-sfpplus7",
+      "connector": "sfp+",
+      "label": "SFP+ 7",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus8",
+      "name": "sfp-sfpplus8",
+      "connector": "sfp+",
+      "label": "SFP+ 8",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "ether1",
+      "name": "ether1",
+      "connector": "rj45",
+      "label": "POE/BOOT",
+      "description": "management/boot port; PoE-in 802.3af/at 18-57 V",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pd",
+        "standard": "802.3at"
+      }
+    },
+    {
+      "id": "serial0",
+      "name": "serial0",
+      "connector": "x-db9",
+      "label": "CONSOLE",
+      "description": "RS-232 serial console, DB9",
+      "medium": "console",
+      "role": "console"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-sfp-plus",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": [
+        "sfp-sfpplus1",
+        "sfp-sfpplus2",
+        "sfp-sfpplus3",
+        "sfp-sfpplus4",
+        "sfp-sfpplus5",
+        "sfp-sfpplus6",
+        "sfp-sfpplus7",
+        "sfp-sfpplus8"
+      ]
+    },
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 9,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["ether1"]
+    },
+    {
+      "id": "g-console",
+      "face": "front",
+      "origin": {
+        "col": 11,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "generic",
+      "label": "Console",
+      "portIds": ["serial0"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/MikroTik/CRS309-1G-8S-Plus-IN.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: mikrotik.com product page crs309_1g_8s_in and manual https://manual.mikrotik.com/hardware/crs309-1g-8s-plus-in/ . Spec: 8x SFP+ (10G, 1.25G SFP also usable), 1x 10/100/1000 Ethernet, RS-232 serial console, PoE-in 802.3af/at 18-57 V on ether1, DC jack 12-57 V, 272x191x44 mm, RouterOS / SwOS dual boot, desktop or rackmount with the supplied rack ears (formFactor desktop, as for the CRS326 reference). Layout from the NetBox front photo (the vendor photo confirms): SFP+ 1-8 in a single row, then POE/BOOT RJ45, then a DB9 CONSOLE connector. The console is a DB9 (RS-232), not an RJ45 as in the NetBox draft: connector x-db9. SFP+ speeds 1000/10000 per the 'SFP+ ... 1.25G supported' wording of the CRS305 manual (the CRS309 page says SFP+ ports only; not stated explicitly for this model)."
+    }
+  },
+  "source": "https://mikrotik.com/product/crs309_1g_8s_in"
+}

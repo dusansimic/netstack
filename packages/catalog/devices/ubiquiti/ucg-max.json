@@ -1,0 +1,94 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "ubiquiti/ucg-max",
+  "version": "1.0.0",
+  "name": "Ubiquiti UCG-Max",
+  "category": "gateway",
+  "vendor": "Ubiquiti",
+  "model": "UCG-Max",
+  "partNumber": "UCG-Max",
+  "source": "https://techspecs.ui.com/unifi/cloud-gateways/ucg-max",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true,
+    "controller": true,
+    "nvr": true
+  },
+  "tags": ["ubiquiti", "unifi", "gateway"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "port-2",
+      "name": "Port 2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "port-3",
+      "name": "Port 3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "port-4",
+      "name": "Port 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "lan"
+    },
+    {
+      "id": "port-5",
+      "name": "Port 5",
+      "connector": "rj45",
+      "label": "5",
+      "description": "default WAN port; LAN ports 1-4 include one remappable to WAN",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "wan"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "rear",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["port-5", "port-4", "port-3", "port-2", "port-1"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/Ubiquiti/UCG-Max.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: techspecs.ui.com UCG-Max (5x 2.5 GbE RJ45 (2.5G/1G/100M/10M), default WAN = one 2.5 GbE port, max 4 WAN, Compact desktop, Protect + selectable NVMe NVR storage up to 2 TB). No PoE. Capabilities: UniFi Network controller plus Protect (nvr true). Layout from the vendor rear-panel image: left to right the printed labels read 5 (globe = WAN), 4, 3, 2, 1; so portIds run 5..1. NetBox names the ports WAN/LAN1-4; renamed to the printed numbers 'Port 1'..'Port 5' (OS naming not stated on the vendor page; same pattern as UCG-Ultra in NetBox). Image also shows a USB-C power input left of the ports (power ports are out of scope). NetBox claims 1.5 Gbps IPS and 512 GB SSD; vendor page says 2.3 Gbps and selectable storage (not used here)."
+    }
+  }
+}

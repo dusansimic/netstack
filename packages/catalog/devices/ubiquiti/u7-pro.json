@@ -1,0 +1,81 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "ubiquiti/u7-pro",
+  "version": "1.0.0",
+  "name": "Ubiquiti U7-Pro",
+  "category": "access-point",
+  "vendor": "Ubiquiti",
+  "model": "U7-Pro",
+  "partNumber": "U7-Pro",
+  "source": "https://techspecs.ui.com/unifi/wifi/u7-pro",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": false,
+    "wireless": true
+  },
+  "tags": ["ubiquiti", "unifi", "ap"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "label": "1",
+      "description": "PoE+ input; 1/2.5 GbE",
+      "medium": "copper",
+      "speedsMbps": [1000, 2500],
+      "role": "uplink",
+      "poe": {
+        "role": "pd",
+        "standard": "802.3at"
+      }
+    },
+    {
+      "id": "wifi",
+      "name": "Wi-Fi",
+      "connector": "wireless",
+      "medium": "wireless",
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["port-1"]
+    },
+    {
+      "id": "g-wireless",
+      "face": "front",
+      "origin": {
+        "col": 2,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "round",
+      "label": "Wi-Fi",
+      "portIds": ["wifi"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/Ubiquiti/U7-Pro.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: techspecs.ui.com U7-Pro (WiFi 7 tri-band 2.4/5/6 GHz, 6 spatial streams, uplink 1/2.5 GbE RJ45 (1 port), powered by PoE+, 44-57 V DC, ceiling/wall mount, diameter 206 mm x 46 mm). The vendor page lists the uplink as '1/2.5 GbE', so speeds are [1000, 2500] (NetBox default would add 100). The photos show only the front disc (status LED); the RJ45 port is on the back and not shown, so the group is placed on the front grid only as an abstraction, same as the generic access-point preset. NetBox marks the port mgmt-only and draws a 'Console' group; fixed to role uplink. formFactor is desktop (no rack unit). Check item 'layout' is confirmed only for what the vendor shows: disc with no other ports."
+    }
+  }
+}

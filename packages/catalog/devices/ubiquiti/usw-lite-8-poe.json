@@ -1,0 +1,140 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "ubiquiti/usw-lite-8-poe",
+  "version": "1.0.0",
+  "name": "Ubiquiti USW-Lite-8-PoE",
+  "category": "switch-l2",
+  "vendor": "Ubiquiti",
+  "model": "USW-Lite-8-PoE",
+  "partNumber": "USW-Lite-8-PoE",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": false,
+    "poeBudgetW": 52
+  },
+  "tags": ["ubiquiti", "unifi", "switch"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "port-2",
+      "name": "Port 2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "port-3",
+      "name": "Port 3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "port-4",
+      "name": "Port 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "port-5",
+      "name": "Port 5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-6",
+      "name": "Port 6",
+      "connector": "rj45",
+      "label": "6",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-7",
+      "name": "Port 7",
+      "connector": "rj45",
+      "label": "7",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-8",
+      "name": "Port 8",
+      "connector": "rj45",
+      "label": "8",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "gapEvery": 4,
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["port-1", "port-2", "port-3", "port-4", "port-5", "port-6", "port-7", "port-8"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/Ubiquiti/USW-Lite-8-PoE.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: techspecs.ui.com USW-Lite-8-PoE (8x 1 GbE RJ45 (1G/100M/10M), 4 PoE+ ports, max 30 W per port, total PoE availability 52 W with the external 60 W adapter, Layer 2, Compact desktop/wall). NetBox says 1U/19in; the vendor page says Compact desktop, wall, so formFactor is desktop. Layout from the NetBox front photo: one row of 8, PoE ports 1-4 (lightning mark) then a visible gap, then 5-8 (gapEvery 4). No PoE input (DC adapter)."
+    }
+  },
+  "source": "https://techspecs.ui.com/unifi/switching/usw-lite-8-poe"
+}

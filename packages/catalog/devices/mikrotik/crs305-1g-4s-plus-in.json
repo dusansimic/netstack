@@ -1,0 +1,109 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "mikrotik/crs305-1g-4s-plus-in",
+  "version": "1.0.0",
+  "name": "MikroTik CRS305-1G-4S+IN",
+  "category": "switch-l3",
+  "vendor": "MikroTik",
+  "model": "CRS305-1G-4S+IN",
+  "partNumber": "CRS305-1G-4S+IN",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["mikrotik", "routeros", "switch"],
+  "ports": [
+    {
+      "id": "ether1",
+      "name": "ether1",
+      "connector": "rj45",
+      "label": "ETH/BOOT",
+      "description": "management/boot port; PoE-in 802.3af/at or passive, 12-57 V",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pd",
+        "standard": "802.3at"
+      }
+    },
+    {
+      "id": "sfp-sfpplus1",
+      "name": "sfp-sfpplus1",
+      "connector": "sfp+",
+      "label": "SFP+ 1",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus2",
+      "name": "sfp-sfpplus2",
+      "connector": "sfp+",
+      "label": "SFP+ 2",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus3",
+      "name": "sfp-sfpplus3",
+      "connector": "sfp+",
+      "label": "SFP+ 3",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    },
+    {
+      "id": "sfp-sfpplus4",
+      "name": "sfp-sfpplus4",
+      "connector": "sfp+",
+      "label": "SFP+ 4",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "uplink"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["ether1"]
+    },
+    {
+      "id": "g-sfp-plus",
+      "face": "front",
+      "origin": {
+        "col": 2,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": ["sfp-sfpplus1", "sfp-sfpplus2", "sfp-sfpplus3", "sfp-sfpplus4"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/MikroTik/CRS305-1G-4S-Plus-IN.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: mikrotik.com product page crs305_1g_4s_in and manual https://manual.mikrotik.com/hardware/crs305-1g-4s-plus-in/ . Spec: 4x SFP+ (accept 1.25G SFP and 10G SFP+), 1x 10/100/1000 Ethernet (ETH/BOOT, suggested for management), PoE-in 802.3af/at or passive 12-57 V on ether1, two DC jacks, 141x115x28 mm, desktop or wall mount, RouterOS / SwOS. Layout from the vendor photo: ETH/BOOT (PoE in) RJ45 on the left, then SFP+ 1-4 in one row. The manual mentions an RS-232 serial port but it is an on-board header (NetBox: 'header on board'), not visible on the faceplate, so it is not modelled (the draft's x-other console port was removed). Uses a layer 3 switch category: RouterOS CRS switch with routing features."
+    }
+  },
+  "source": "https://mikrotik.com/product/crs305_1g_4s_in"
+}

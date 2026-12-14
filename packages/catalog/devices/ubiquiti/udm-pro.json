@@ -1,0 +1,176 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "ubiquiti/udm-pro",
+  "version": "1.0.0",
+  "name": "Ubiquiti UDM-Pro",
+  "category": "gateway",
+  "vendor": "Ubiquiti",
+  "model": "UDM-Pro",
+  "partNumber": "UDM-Pro",
+  "source": "https://techspecs.ui.com/unifi/cloud-gateways/udm-pro",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "19in"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true,
+    "controller": true,
+    "nvr": true
+  },
+  "tags": ["ubiquiti", "unifi", "gateway"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-2",
+      "name": "Port 2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-3",
+      "name": "Port 3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-4",
+      "name": "Port 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-5",
+      "name": "Port 5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-6",
+      "name": "Port 6",
+      "connector": "rj45",
+      "label": "6",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-7",
+      "name": "Port 7",
+      "connector": "rj45",
+      "label": "7",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-8",
+      "name": "Port 8",
+      "connector": "rj45",
+      "label": "8",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-9",
+      "name": "Port 9",
+      "connector": "rj45",
+      "label": "9",
+      "description": "default WAN (WAN 1)",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "wan"
+    },
+    {
+      "id": "port-10",
+      "name": "Port 10",
+      "connector": "sfp+",
+      "label": "10",
+      "description": "default WAN (WAN 2)",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "wan"
+    },
+    {
+      "id": "port-11",
+      "name": "Port 11",
+      "connector": "sfp+",
+      "label": "11",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "lan"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 2,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["port-1", "port-2", "port-3", "port-4", "port-5", "port-6", "port-7", "port-8"]
+    },
+    {
+      "id": "g-wan",
+      "face": "front",
+      "origin": {
+        "col": 5,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "WAN",
+      "portIds": ["port-9"]
+    },
+    {
+      "id": "g-sfp-plus",
+      "face": "front",
+      "origin": {
+        "col": 7,
+        "row": 0
+      },
+      "rows": 2,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": ["port-10", "port-11"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/Ubiquiti/UniFi-Dream-Machine-Pro.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: techspecs.ui.com UDM-Pro (9x 1 GbE RJ45 (1G/100M/10M), 2x 10G SFP+ (10G/1G), Rack mount 1U, default WAN = 10G SFP+ and GbE RJ45, Protect/NVR with 3.5\" HDD bay, UniFi Network controller, no PoE). Layout from the NetBox front photo (checked against NetBox-listed labels 1-8, 9, 10, 11): 2 rows of 4 columns, odd ports on top (1,3,5,7) and even below; port 9 RJ45 set apart; SFP+ 10 on top, SFP+ 11 below. The single RJ45 9 sits vertically between the rows on the real unit; the grid cannot do that, it is on row 0. Port names 'Port N' replace NetBox 'port.N' (the printed labels are 1-11); OS naming not stated by the vendor. Left of the ports: display and HDD bay (not ports). NetBox lists 10G SFP+ ports without 1G, vendor lists 10G/1G, followed the vendor."
+    }
+  }
+}

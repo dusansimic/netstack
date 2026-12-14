@@ -1,0 +1,106 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "ubiquiti/ucg-ultra",
+  "version": "1.0.0",
+  "name": "Ubiquiti UCG-Ultra",
+  "category": "gateway",
+  "vendor": "Ubiquiti",
+  "model": "UCG-Ultra",
+  "partNumber": "UCG-Ultra",
+  "source": "https://techspecs.ui.com/unifi/cloud-gateways/ucg-ultra",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true,
+    "controller": true
+  },
+  "tags": ["ubiquiti", "unifi", "gateway"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-2",
+      "name": "Port 2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-3",
+      "name": "Port 3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-4",
+      "name": "Port 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "port-5",
+      "name": "Port 5",
+      "connector": "rj45",
+      "label": "5",
+      "description": "2.5 GbE; default WAN port, LAN ports 1-4 include one remappable to WAN",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000, 2500],
+      "role": "wan"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "rear",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["port-1", "port-2", "port-3", "port-4"]
+    },
+    {
+      "id": "g-wan",
+      "face": "rear",
+      "origin": {
+        "col": 5,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "WAN",
+      "portIds": ["port-5"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/Ubiquiti/UCG-Ultra.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: techspecs.ui.com UCG-Ultra (Overview: 4x 1 GbE RJ45 (1G/100M/10M) + 1x 2.5 GbE RJ45 (2.5G/1G/100M/10M); default WAN = the 2.5 GbE port; max 4 WAN ports; Compact desktop; managed UniFi devices 30+). No PoE, no PoE-in (USB-C 5 V power). Capabilities: runs UniFi Network (controller); Protect/NVR not listed on this page, so nvr is not set; routing, firewall, OSPF/BGP listed (layer3). Layout (group on the rear face, ports are on the back; the front has only the display) from the vendor rear-panel image: printed labels 1-4 left to right, then 5 (globe icon = WAN, 2.5G bar) set apart, then USB-C. Names 'Port N' follow NetBox; the vendor page does not give OS port names. NetBox also says 1G ports start at 100M; vendor says 10M, followed the vendor."
+    }
+  }
+}

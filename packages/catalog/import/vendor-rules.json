@@ -36,31 +36,31 @@
           "match": "^UXG",
           "category": "gateway",
           "capabilities": ["managed", "layer3"],
-          "tags": ["unifi", "gateway"]
+          "tags": ["ubiquiti", "unifi", "gateway"]
         },
         {
           "match": "^(UCG|UDM|UniFi-Dream|UDR|UX|EFG)",
           "category": "gateway",
           "capabilities": ["managed", "layer3", "controller"],
-          "tags": ["unifi", "gateway"]
+          "tags": ["ubiquiti", "unifi", "gateway"]
         },
         {
           "match": "^USW-(Pro|Enterprise|Aggregation)",
           "category": "switch-l3",
           "capabilities": ["managed", "layer3"],
-          "tags": ["unifi", "switch"]
+          "tags": ["ubiquiti", "unifi", "switch"]
         },
         {
           "match": "^USW",
           "category": "switch-l2",
           "capabilities": ["managed"],
-          "tags": ["unifi", "switch"]
+          "tags": ["ubiquiti", "unifi", "switch"]
         },
         {
           "match": "^(U\\d|UAP)",
           "category": "access-point",
           "capabilities": ["managed", "wireless"],
-          "tags": ["unifi", "ap"]
+          "tags": ["ubiquiti", "unifi", "ap"]
         }
       ]
     },

@@ -73,6 +73,7 @@ export function buildDraft(
   device: NetBoxDevice,
   source: NetBoxSource,
   rules: VendorRules,
+  options: { slug?: string } = {},
 ): ImportResult {
   const warnings: string[] = [];
   const vendor = device.manufacturer;
@@ -218,6 +219,7 @@ export function buildDraft(
   if (wireless || match?.rule.capabilities.includes("wireless")) capabilities.wireless = true;
 
   const modelSlug = (() => {
+    if (options.slug) return options.slug;
     const own = device.slug ?? slugify(device.model);
     const prefix = `${vendorSlug(vendor)}-`;
     return own.startsWith(prefix) ? own.slice(prefix.length) : own;

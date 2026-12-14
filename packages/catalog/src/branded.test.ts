@@ -81,7 +81,11 @@ describe("branded templates", () => {
     });
 
     it("has a PoE budget when ports supply power", () => {
-      if (t.ports.some((p) => p.poe?.role === "pse")) {
+      // Some vendors give only a current limit, not a watt budget. The entry then says so explicitly.
+      const unpublished =
+        (t.extensions?.["xyz.d4s4.netstack"] as { poeBudgetUnpublished?: boolean } | undefined)
+          ?.poeBudgetUnpublished === true;
+      if (t.ports.some((p) => p.poe?.role === "pse") && !unpublished) {
         expect(t.capabilities?.poeBudgetW).toBeGreaterThan(0);
       }
     });
@@ -164,6 +168,7 @@ describe("registry", () => {
     expect(vendorGroups().map((g) => [g.id, g.label])).toEqual([
       ["mikrotik", "MikroTik"],
       ["tp-link", "TP-Link"],
+      ["ubiquiti", "Ubiquiti"],
     ]);
   });
 

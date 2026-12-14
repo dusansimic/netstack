@@ -1,0 +1,119 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "mikrotik/hap-ax3",
+  "version": "1.0.0",
+  "name": "MikroTik hAP ax³",
+  "category": "gateway",
+  "vendor": "MikroTik",
+  "model": "C53UiG+5HPaxD2HPaxD",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true,
+    "wireless": true,
+    "poeBudgetW": 15
+  },
+  "tags": ["mikrotik", "routeros", "wifi"],
+  "ports": [
+    {
+      "id": "ether1",
+      "name": "ether1",
+      "connector": "rj45",
+      "label": "1",
+      "description": "2.5G; PoE-in passive 18-28 V; also passive PoE-out (total 15 W, schema holds one PoE role)",
+      "medium": "copper",
+      "speedsMbps": [100, 1000, 2500],
+      "role": "wan",
+      "poe": {
+        "role": "pd",
+        "standard": "passive-24v"
+      }
+    },
+    {
+      "id": "ether2",
+      "name": "ether2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether3",
+      "name": "ether3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether4",
+      "name": "ether4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether5",
+      "name": "ether5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "wifi",
+      "name": "Wi-Fi",
+      "connector": "wireless",
+      "description": "2.4 GHz and 5 GHz, Wi-Fi 6 (802.11ax)",
+      "medium": "wireless",
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "rear",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["ether1", "ether2", "ether3", "ether4", "ether5"]
+    },
+    {
+      "id": "g-wireless",
+      "face": "front",
+      "origin": {
+        "col": 6,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "round",
+      "label": "Wi-Fi",
+      "portIds": ["wifi"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/MikroTik/C53UiG-Plus-5HPaxD2HPaxD.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: mikrotik.com product page hap_ax3 and manual https://manual.mikrotik.com/hardware/hap-ax-3/ . Spec: 4x 10/100/1000 + 1x 2.5G Ethernet (ether1: 'with PoE-in and PoE-out'), 1x USB 3.0 type A, Wi-Fi 6 dual band (2.4 GHz 2x2, 5 GHz 2x2, AX1800), DC 12-28 V, PoE-in passive 18-28 V, PoE-out passive on Ether1 up to 0.625 A with 15 W total output, RouterOS v7. Not a rack device (NetBox said 1U/19in, wrong): desktop with a wall/ceiling stand. Layout from the vendor rear photo: DC jack, reset, five RJ45 in one row labelled 1 (2.5G, bracket 'PoE in/out'), 2, 3, 4, 5, then USB; so the RJ45 group is on the rear face. DOUBT: ether1 is both PoE-in and PoE-out but the schema PoeSpec has a single role; modelled as pd (powered from PoE) with capabilities.poeBudgetW 15 for the output. The photo also prints a vertical 'PoE out' next to ether5/USB, which contradicts the spec text 'PoE-out Ether1'; the manual text was followed. Port names ether1-ether5 and the wifi port follow NetBox. USB-A not modelled. Model code C53UiG+5HPaxD2HPaxD; marketing name hAP ax³."
+    }
+  },
+  "partNumber": "C53UiG+5HPaxD2HPaxD",
+  "source": "https://mikrotik.com/product/hap_ax3"
+}
