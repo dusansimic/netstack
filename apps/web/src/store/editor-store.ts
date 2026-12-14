@@ -1,3 +1,5 @@
+import { resolveCatalogId } from "@netstack/catalog";
+import { applyModelChange, type ModelChangeOverrides } from "@netstack/catalog/change-model";
 import { instantiateTemplate } from "@netstack/catalog/instantiate";
 import { resolvePortSets } from "@netstack/catalog/port-sets";
 import type {
@@ -148,6 +150,17 @@ export interface EditorActions {
    * history entry. Fails without changes when ports to remove are linked ("ports-in-use").
    */
   resizePortSet: (deviceId: string, setId: string, count: number) => ResizePortsResult;
+  /**
+   * Changes the model of a device to catalog entry `catalogId` as ONE history entry (see
+   * `applyModelChange`): ports are mapped (`overrides`: old port id to new port index, or null),
+   * cables on unmapped ports are removed. Returns false, changing nothing, for unknown ids, virtual
+   * devices or an invalid mapping.
+   */
+  changeDeviceModel: (
+    deviceId: string,
+    catalogId: string,
+    overrides?: ModelChangeOverrides,
+  ) => boolean;
   updateDevice: (id: string, patch: Partial<Omit<Device, "id">>) => void;
   /** Cascades: hosted devices, links, logical-link endpoints, view nodes/edges. */
   removeDevices: (ids: readonly string[]) => void;
@@ -544,6 +557,32 @@ export function createEditorStore(initial: NetstackDocument = createInitialDocum
               result = ops.resizePorts(d, deviceId, resizes, newId);
             });
             return result;
+          },
+
+          changeDeviceModel: (deviceId, catalogId, overrides = {}) => {
+            const { doc } = get();
+            const device = doc.devices.find((d) => d.id === deviceId);
+            const template = resolveCatalogId(catalogId)?.template;
+            if (!device || device.virtual || !template) return false;
+            const result = applyModelChange(device, template, doc, overrides, { newId });
+            if (!result.ok) return false;
+            const removed = new Set(result.plan.effects.removedLinkIds);
+            commit((d) => {
+              const index = d.devices.findIndex((x) => x.id === deviceId);
+              if (index < 0) return;
+              d.devices[index] = result.device;
+              d.links = result.links;
+              d.logicalLinks = result.logicalLinks;
+              d.networks = result.networks;
+              if (removed.size === 0) return;
+              for (const view of d.views) {
+                if (!view.edges?.some((e) => removed.has(e.ref))) continue;
+                const edges = view.edges.filter((e) => !removed.has(e.ref));
+                if (edges.length > 0) view.edges = edges;
+                else delete view.edges;
+              }
+            });
+            return true;
           },
 
           updateDevice: (id, patch) => {

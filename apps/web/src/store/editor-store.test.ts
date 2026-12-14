@@ -1,4 +1,10 @@
-import { genericTemplates, getTemplate, instantiateTemplate } from "@netstack/catalog";
+import {
+  genericTemplates,
+  getTemplate,
+  instantiateTemplate,
+  registerTemplates,
+} from "@netstack/catalog";
+import { brandedTemplates } from "@netstack/catalog/branded";
 import { resolvePortSets } from "@netstack/catalog/port-sets";
 import {
   createDocument,
@@ -552,5 +558,75 @@ describe("port sets and placement", () => {
     s().loadDocument(createDocument("Other"));
     expect(s().ui.placement).toBeNull();
     expect(s().ui.lastPortCounts).toEqual({ "generic/switch": { rj45: 12 } });
+  });
+});
+
+describe("changeDeviceModel", () => {
+  const SG108E = "tp-link/tl-sg108e";
+  beforeEach(() => registerTemplates(brandedTemplates));
+
+  it("swaps the model, keeps cables and is one undoable step", () => {
+    const { a, b } = addTwo();
+    const link = s().connectPorts(
+      portOf(a, "1"),
+      portOf(b, doc().devices[1]?.ports[0]?.name ?? ""),
+    );
+    expect(link.ok).toBe(true);
+    const before = doc();
+    const portIds = before.devices[0]?.ports.map((p) => p.id);
+    const undoDepth = store.temporal.getState().pastStates.length;
+
+    expect(s().changeDeviceModel(a, SG108E)).toBe(true);
+
+    expect(store.temporal.getState().pastStates.length).toBe(undoDepth + 1);
+    const device = doc().devices.find((d) => d.id === a);
+    expect(device?.catalogRef?.catalogId).toBe(SG108E);
+    expect(device?.vendor).toBe("TP-Link");
+    expect(device?.name).toBe(before.devices[0]?.name);
+    expect(device?.ports.map((p) => p.id)).toEqual(portIds);
+    expect(doc().links).toHaveLength(1);
+    expect(doc().links[0]?.a.portId).toBe(portIds?.[0]);
+    expect(errors(doc())).toEqual([]);
+    expect(s().flow.nodes.some((n) => n.id === a)).toBe(true);
+
+    s().undo();
+    expect(doc().devices.find((d) => d.id === a)).toEqual(before.devices.find((d) => d.id === a));
+    expect(doc().links).toEqual(before.links);
+    s().redo();
+    expect(doc().devices.find((d) => d.id === a)?.catalogRef?.catalogId).toBe(SG108E);
+    expect(doc().links).toHaveLength(1);
+  });
+
+  it("removes cables and references of ports without a target in the same step", () => {
+    const { a, b } = addTwo();
+    const bPort = doc().devices[1]?.ports[0]?.name ?? "";
+    s().connectPorts(portOf(a, "1"), portOf(b, bPort));
+    s().connectPorts(
+      portOf(a, "2"),
+      portOf(doc().devices[1]?.id ?? "", doc().devices[1]?.ports[1]?.name ?? ""),
+    );
+    const before = doc();
+    // Force port 1 away.
+    const first = before.devices[0]?.ports[0]?.id ?? "";
+    expect(s().changeDeviceModel(a, SG108E, { [first]: null })).toBe(true);
+    expect(doc().links).toHaveLength(1);
+    expect(doc().links[0]?.a.portId).toBe(before.devices[0]?.ports[1]?.id);
+    expect(errors(doc())).toEqual([]);
+    s().undo();
+    expect(doc().links).toHaveLength(2);
+  });
+
+  it("changes nothing for unknown ids, virtual devices and invalid mappings", () => {
+    const { a } = addTwo();
+    const vm = s().addDevice(tpl("vm"), { x: 0, y: 200 });
+    const d = doc();
+    const ports = d.devices.find((x) => x.id === a)?.ports ?? [];
+    expect(s().changeDeviceModel("nope", SG108E)).toBe(false);
+    expect(s().changeDeviceModel(a, "nope/nope")).toBe(false);
+    expect(s().changeDeviceModel(vm, SG108E)).toBe(false);
+    expect(
+      s().changeDeviceModel(a, SG108E, { [ports[0]?.id ?? ""]: 3, [ports[1]?.id ?? ""]: 3 }),
+    ).toBe(false);
+    expect(doc()).toBe(d);
   });
 });

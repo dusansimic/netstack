@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./instantiate": "./src/instantiate.ts",
     "./port-sets": "./src/port-sets.ts",
-    "./branded": "./src/generated/branded.ts"
+    "./branded": "./src/generated/branded.ts",
+    "./change-model": "./src/change-model.ts"
   },
   "scripts": {
     "gen": "node scripts/gen-branded.mjs",

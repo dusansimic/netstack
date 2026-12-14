@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { editorStore, indexDocument, useEditorStore } from "@/store";
+import { ChangeModelDialog } from "../change-model-dialog";
 import { PickSelect } from "../networks/ipam-cells";
 import { networkTag, portVlanLabel } from "../networks/model";
 import { DeviceAddressesSection } from "./device-addresses";
@@ -245,6 +246,7 @@ function LogicalLinksList({ deviceId }: { deviceId: string }) {
 export function DeviceForm({ device, display }: { device: Device; display: ViewNodeDisplay }) {
   const values = deviceFormValues(device, display);
   const form = useForm({ defaultValues: values });
+  const [changeModelOpen, setChangeModelOpen] = useState(false);
   const hostName = useEditorStore((s) =>
     device.hostId ? s.doc.devices.find((d) => d.id === device.hostId)?.name : undefined,
   );
@@ -343,6 +345,24 @@ export function DeviceForm({ device, display }: { device: Device; display: ViewN
       <Section title="Hardware">
         {text("vendor", "Vendor")}
         {text("model", "Model")}
+        {!device.virtual && (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="inspector-change-model"
+              onClick={() => setChangeModelOpen(true)}
+            >
+              Change model…
+            </Button>
+            <ChangeModelDialog
+              device={device}
+              open={changeModelOpen}
+              onOpenChange={setChangeModelOpen}
+            />
+          </>
+        )}
         {text("serial", "Serial", { mono: true })}
         {text("assetTag", "Asset tag", { mono: true })}
       </Section>
