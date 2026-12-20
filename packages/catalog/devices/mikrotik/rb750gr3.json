@@ -1,0 +1,96 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "mikrotik/rb750gr3",
+  "version": "1.0.0",
+  "name": "MikroTik hEX",
+  "category": "router",
+  "vendor": "MikroTik",
+  "model": "RB750Gr3",
+  "partNumber": "RB750Gr3",
+  "source": "https://mikrotik.com/product/RB750Gr3",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["mikrotik", "routeros"],
+  "ports": [
+    {
+      "id": "ether1",
+      "name": "ether1",
+      "connector": "rj45",
+      "label": "1",
+      "description": "Internet port; PoE-in: passive PoE 8-30 V",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "wan",
+      "poe": {
+        "role": "pd",
+        "standard": "passive-24v"
+      }
+    },
+    {
+      "id": "ether2",
+      "name": "ether2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether3",
+      "name": "ether3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether4",
+      "name": "ether4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether5",
+      "name": "ether5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["ether1", "ether2", "ether3", "ether4", "ether5"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/MikroTik/RB750Gr3.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: mikrotik.com product page RB750Gr3 (spec table: 5x 10/100/1000 Ethernet, PoE in passive 8-30 V, DC jack 8-30 V, 1x USB type A, microSD, 113x89x28 mm, RouterOS L4). No PoE output, no console port on the faceplate. Layout from the vendor product photo (front): power jack, buttons, then five RJ45 left to right labelled 'Internet / PoE in' (ether1), 2, 3, 4, 5 ('LAN'). The USB-A port is on the side face and the microSD slot beside the buttons; neither is modelled (not network ports; NetBox's 'usb' interface of type lte was dropped). PoE-in standard: the page says only 'Passive PoE'; passive-24v is used because the input range 8-30 V matches the 24 V adapter, as in the CRS326 reference entry. ether1 role set to wan (printed 'Internet')."
+    }
+  }
+}

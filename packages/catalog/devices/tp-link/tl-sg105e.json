@@ -1,0 +1,91 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "tp-link/tl-sg105e",
+  "version": "1.0.0",
+  "name": "TP-Link TL-SG105E",
+  "category": "switch-l2",
+  "vendor": "TP-Link",
+  "model": "TL-SG105E",
+  "partNumber": "TL-SG105E",
+  "source": "https://www.tp-link.com/us/home-networking/5-port-switch/tl-sg105e/#specifications",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": false
+  },
+  "tags": ["tp-link", "easy-smart", "switch"],
+  "ports": [
+    {
+      "id": "port-1",
+      "name": "Port 1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-2",
+      "name": "Port 2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-3",
+      "name": "Port 3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-4",
+      "name": "Port 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    },
+    {
+      "id": "port-5",
+      "name": "Port 5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["port-1", "port-2", "port-3", "port-4", "port-5"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/TP-Link/TL-SG105E.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: tp-link.com TL-SG105E specifications (5x 10/100/1000 Mbps RJ45, auto MDI/MDIX, fanless, external 5 V/0.6 A adapter, 100x98x25 mm, 802.1Q/802.1p, up to 32 VLANs, IGMP snooping, static LAG, port mirroring; Easy Smart Utility). Easy Smart: managed via utility/web, no L3 routing (no routing features listed). No PoE. Layout from the NetBox front photo: one row of 5 numbered 1-5 left to right, Power LED at the right. Rule check: Easy Smart rule fits."
+    }
+  }
+}

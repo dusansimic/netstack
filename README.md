@@ -6,7 +6,7 @@ with configurable ports, link them with cables or logical links, and save diagra
 
 ## Stack
 
-pnpm monorepo: `packages/format` (file format library), `packages/catalog` (device catalog, later),
+pnpm monorepo: `packages/format` (file format library), `packages/catalog` (device catalog),
 `apps/web` (Vite + React + TypeScript SPA, React Router, Tailwind 4, shadcn/ui, Zustand), hosted on
 Cloudflare Workers (assets only, SPA fallback). Lint/format with Biome, tests with Vitest and Playwright.
 
@@ -37,6 +37,22 @@ NETSTACK_WEB_PORT = "5300"
 
 `mise run e2e` needs `podman` (or `docker`; set `CONTAINER_ENGINE` to choose). Test runners keep two
 CPU cores free locally and use all cores when `CI` is set.
+
+## Device catalog
+
+Generic presets live in `packages/catalog/generic/`. Branded models (one JSON file per model) live in
+`packages/catalog/devices/<vendor>/<model>.json`; the web app loads them lazily in their own chunk
+(`apps/web/scripts/check-bundle.mjs` fails the build if catalog data reaches the entry bundle).
+
+To add a branded model:
+
+1. `mise run catalog:import -- <Vendor>/<File>.yaml` writes a draft from the pinned NetBox file.
+2. Check the draft against the vendor datasheet and a front photo, then add each verified item
+   (`ports`, `speeds`, `poe`, `capabilities`, `layout`) to `extensions["xyz.d4s4.netstack"].checked`.
+3. `mise run gen` regenerates the catalog index; `mise run check` validates every entry.
+
+Draft data comes from the [NetBox devicetype-library](https://github.com/netbox-community/devicetype-library)
+(CC0-1.0).
 
 ## CI/CD
 

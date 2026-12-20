@@ -1,0 +1,261 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "mikrotik/ccr2004-16g-2s-plus",
+  "version": "1.0.0",
+  "name": "MikroTik CCR2004-16G-2S+",
+  "category": "router",
+  "vendor": "MikroTik",
+  "model": "CCR2004-16G-2S+",
+  "partNumber": "CCR2004-16G-2S+",
+  "source": "https://mikrotik.com/product/ccr2004_16g_2splus",
+  "formFactor": {
+    "rackUnits": 1,
+    "width": "19in"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["mikrotik", "routeros"],
+  "ports": [
+    {
+      "id": "sfp-sfpplus1",
+      "name": "sfp-sfpplus1",
+      "connector": "sfp+",
+      "label": "SFP+ 1",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "lan"
+    },
+    {
+      "id": "sfp-sfpplus2",
+      "name": "sfp-sfpplus2",
+      "connector": "sfp+",
+      "label": "SFP+ 2",
+      "medium": "fiber",
+      "speedsMbps": [1000, 10000],
+      "role": "lan"
+    },
+    {
+      "id": "ether1",
+      "name": "ether1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether2",
+      "name": "ether2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether3",
+      "name": "ether3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether4",
+      "name": "ether4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether5",
+      "name": "ether5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether6",
+      "name": "ether6",
+      "connector": "rj45",
+      "label": "6",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether7",
+      "name": "ether7",
+      "connector": "rj45",
+      "label": "7",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether8",
+      "name": "ether8",
+      "connector": "rj45",
+      "label": "8",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether9",
+      "name": "ether9",
+      "connector": "rj45",
+      "label": "9",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether10",
+      "name": "ether10",
+      "connector": "rj45",
+      "label": "10",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether11",
+      "name": "ether11",
+      "connector": "rj45",
+      "label": "11",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether12",
+      "name": "ether12",
+      "connector": "rj45",
+      "label": "12",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether13",
+      "name": "ether13",
+      "connector": "rj45",
+      "label": "13",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether14",
+      "name": "ether14",
+      "connector": "rj45",
+      "label": "14",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether15",
+      "name": "ether15",
+      "connector": "rj45",
+      "label": "15/BOOT",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether16",
+      "name": "ether16",
+      "connector": "rj45",
+      "label": "16",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "serial0",
+      "name": "serial0",
+      "connector": "rj45-console",
+      "label": "CONSOLE",
+      "medium": "console",
+      "role": "console"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-sfp-plus",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP+",
+      "portIds": ["sfp-sfpplus1", "sfp-sfpplus2"]
+    },
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 3,
+        "row": 0
+      },
+      "rows": 2,
+      "numbering": "column-major",
+      "gapEvery": 4,
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": [
+        "ether2",
+        "ether1",
+        "ether4",
+        "ether3",
+        "ether6",
+        "ether5",
+        "ether8",
+        "ether7",
+        "ether10",
+        "ether9",
+        "ether12",
+        "ether11",
+        "ether14",
+        "ether13",
+        "ether16",
+        "ether15"
+      ]
+    },
+    {
+      "id": "g-console",
+      "face": "front",
+      "origin": {
+        "col": 12,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "Console",
+      "portIds": ["serial0"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/MikroTik/CCR2004-16G-2S-Plus.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: mikrotik.com product page ccr2004_16g_2splus and manual https://manual.mikrotik.com/hardware/ccr2004-16g-2s-plus/ . Spec: 16x 10/100/1000 Ethernet, 2x SFP+ (10G), RJ45 serial console, 1 USB port (type not stated on the page), dual AC PSU, 1U rackmount, 443x210x44 mm, RouterOS v7, no PoE. Layout from the NetBox front photo (vendor product images agree): SFP+ 1 and 2 on the left, then two blocks of 4 RJ45 columns (gapEvery 4); the TOP row carries the EVEN ports 2,4,...,16 and the BOTTOM row the ODD ports 1,3,...,15 (labelled '15/BOOT'), so odd ports are on the bottom (as on the CRS326); then CONSOLE RJ45 and RESET. The USB port is not on the front and its type is not stated, so it is not modelled (NetBox's lte-typed 'usb' interface dropped). The manual says the MGMT/BOOT port is the first Ethernet / ether15 label; the photo labels 15/BOOT."
+    }
+  }
+}

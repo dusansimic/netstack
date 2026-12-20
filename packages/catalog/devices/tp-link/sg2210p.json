@@ -1,0 +1,199 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "tp-link/sg2210p",
+  "version": "1.0.0",
+  "name": "TP-Link SG2210P",
+  "category": "switch-l2",
+  "vendor": "TP-Link",
+  "model": "SG2210P",
+  "partNumber": "SG2210P",
+  "source": "https://www.tp-link.com/us/business-networking/omada-switch-poe/sg2210p/",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true,
+    "poeBudgetW": 61
+  },
+  "tags": ["tp-link", "omada", "switch"],
+  "ports": [
+    {
+      "id": "ethernet-1",
+      "name": "Ethernet 1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "ethernet-2",
+      "name": "Ethernet 2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "ethernet-3",
+      "name": "Ethernet 3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "ethernet-4",
+      "name": "Ethernet 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "ethernet-5",
+      "name": "Ethernet 5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "ethernet-6",
+      "name": "Ethernet 6",
+      "connector": "rj45",
+      "label": "6",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "ethernet-7",
+      "name": "Ethernet 7",
+      "connector": "rj45",
+      "label": "7",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "ethernet-8",
+      "name": "Ethernet 8",
+      "connector": "rj45",
+      "label": "8",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "access",
+      "poe": {
+        "role": "pse",
+        "standard": "802.3at",
+        "budgetW": 30
+      }
+    },
+    {
+      "id": "ethernet-9",
+      "name": "Ethernet 9",
+      "connector": "sfp",
+      "label": "SFP 1",
+      "medium": "fiber",
+      "speedsMbps": [100, 1000],
+      "role": "uplink"
+    },
+    {
+      "id": "ethernet-10",
+      "name": "Ethernet 10",
+      "connector": "sfp",
+      "label": "SFP 2",
+      "medium": "fiber",
+      "speedsMbps": [100, 1000],
+      "role": "uplink"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "rear",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": [
+        "ethernet-8",
+        "ethernet-7",
+        "ethernet-6",
+        "ethernet-5",
+        "ethernet-4",
+        "ethernet-3",
+        "ethernet-2",
+        "ethernet-1"
+      ]
+    },
+    {
+      "id": "g-sfp",
+      "face": "rear",
+      "origin": {
+        "col": 9,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP",
+      "portIds": ["ethernet-10", "ethernet-9"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/TP-Link/SG2210P.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: tp-link.com SG2210P page, specifications (8x 10/100/1000 PoE+ RJ45 802.3af/at, 2x 100/1000 Mbps SFP, PoE power supply 61 W total budget with up to 30 W per port, fanless, desktop / wall mount 209x126x26 mm, 'L2 and L2+ Features': static routing with 32 IPv4/IPv6 routes, DHCP server, so layer3 is true; Omada managed). The SFP slots are 100/1000 per the page, so speeds [100,1000]. Layout from the vendor photo (SG2210P_UN_5.30 overview 02): ALL ports are on the REAR panel, the front has only LEDs. Seen from behind the RJ45 are numbered 8,7,...,1 left to right, then SFP2, SFP1 (so portIds run 8..1 and SFP2, SFP1). The old NetBox part number 'v5.20' was a revision and is dropped; the page shows hardware 5.30 photos; the NetBox file is probably a v5.20 unit, the port layout is the same on both photos viewed. Page is for the current revision: older revisions (T1500G-10PS-TL-SG2210P) are a different NetBox file and not covered."
+    }
+  }
+}

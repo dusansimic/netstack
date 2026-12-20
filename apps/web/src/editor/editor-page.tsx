@@ -3,6 +3,7 @@ import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Canvas } from "@/canvas/canvas";
+import { loadBrandedWhenIdle } from "@/catalog/branded-store";
 import { openFile, saveDocument } from "@/persistence/file-actions";
 import { useFileState } from "@/persistence/file-state";
 import { useEditorStore } from "@/store";
@@ -46,6 +47,7 @@ function EditorLayout() {
   const focusSearchBox = useCallback(() => focusSearch(searchRef.current), []);
   const navigate = useNavigate();
   useDocumentTitle();
+  useEffect(() => loadBrandedWhenIdle(), []);
   const onOpen = useCallback(() => void openFile(navigate), [navigate]);
   const onSave = useCallback(() => {
     // Commit a half-typed document name first.

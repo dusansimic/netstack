@@ -1,0 +1,115 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "tp-link/er7206",
+  "version": "1.0.0",
+  "name": "TP-Link ER7206",
+  "category": "gateway",
+  "vendor": "TP-Link",
+  "model": "ER7206",
+  "partNumber": "ER7206",
+  "source": "https://www.tp-link.com/us/business-networking/omada-sdn-router/er7206/#specifications",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["tp-link", "omada", "gateway"],
+  "ports": [
+    {
+      "id": "sfp-wan",
+      "name": "SFP WAN",
+      "connector": "sfp",
+      "label": "SFP WAN",
+      "medium": "fiber",
+      "speedsMbps": [1000],
+      "role": "wan"
+    },
+    {
+      "id": "wan-1",
+      "name": "WAN 1",
+      "connector": "rj45",
+      "label": "1",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "wan"
+    },
+    {
+      "id": "wan-lan-2",
+      "name": "WAN/LAN 2",
+      "connector": "rj45",
+      "label": "2",
+      "description": "configurable as WAN or LAN",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "any"
+    },
+    {
+      "id": "wan-lan-3",
+      "name": "WAN/LAN 3",
+      "connector": "rj45",
+      "label": "3",
+      "description": "configurable as WAN or LAN",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "any"
+    },
+    {
+      "id": "lan-4",
+      "name": "LAN 4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "lan-5",
+      "name": "LAN 5",
+      "connector": "rj45",
+      "label": "5",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-sfp",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP",
+      "portIds": ["sfp-wan"]
+    },
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 2,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["wan-1", "wan-lan-2", "wan-lan-3", "lan-4", "lan-5"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/TP-Link/ER7206.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: tp-link.com ER7206 page, specifications (1x fixed Gigabit SFP WAN, 1x fixed Gigabit RJ45 WAN, 2x changeable Gigabit RJ45 WAN/LAN, 2x fixed Gigabit RJ45 LAN = 6 ports; 226x131x35 mm steel, 'Mounting: Desktop' so desktop, not 19in as NetBox says; no PoE; Omada SDN, VPN router with routing). The NetBox draft had only 5 ports with wrong names (sfp-wan/lan1 ...); fixed from the vendor text and photo. Layout from the vendor photo: SFP WAN cage, then RJ45 1 (WAN), 2 and 3 (WAN/LAN), 4 and 5 (LAN) in one row. Network media list 10BASE-T/100BASE-TX/1000BASE-T. Whether the SFP port is also usable as LAN is not stated (page: 'fixed SFP WAN'). The router is not an Omada controller."
+    }
+  }
+}

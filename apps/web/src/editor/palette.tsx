@@ -1,4 +1,4 @@
-import { genericTemplateGroups } from "@netstack/catalog";
+import { genericTemplateGroups, vendorGroups } from "@netstack/catalog";
 import type { DeviceType } from "@netstack/format";
 import {
   Building2,
@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { categoryIcon } from "@/canvas/category-icon";
+import { useBrandedCatalog } from "@/catalog/branded-store";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 /** Drag-and-drop payload: the template's catalogId. */
@@ -35,7 +37,9 @@ export const PALETTE_GROUPS: readonly {
 ];
 
 const matches = (t: DeviceType, q: string) =>
-  [t.name, t.category, t.catalogId, ...(t.tags ?? [])].some((s) => s.toLowerCase().includes(q));
+  [t.name, t.category, t.catalogId, t.vendor, t.model, t.partNumber, ...(t.tags ?? [])].some((s) =>
+    s?.toLowerCase().includes(q),
+  );
 
 function PaletteItem({
   template,
@@ -134,6 +138,24 @@ export function Palette({
         .filter((g) => g.templates.length > 0),
     [q],
   );
+  const status = useBrandedCatalog((s) => s.status);
+  const branded = useBrandedCatalog((s) => s.templates);
+  const loadBranded = useBrandedCatalog((s) => s.load);
+  const vendors = useMemo(
+    () =>
+      vendorGroups(branded)
+        .map((g) => ({
+          ...g,
+          // A vendor name in the filter shows the whole vendor.
+          templates:
+            q && !g.label.toLowerCase().includes(q)
+              ? g.templates.filter((t) => matches(t, q))
+              : g.templates,
+        }))
+        .filter((g) => g.templates.length > 0),
+    [branded, q],
+  );
+  const showVendors = !q || vendors.length > 0 || status === "loading" || status === "error";
   return (
     <aside
       aria-label="Device palette"
@@ -170,7 +192,7 @@ export function Palette({
             </div>
           </details>
         )}
-        {groups.length === 0 && (
+        {groups.length === 0 && vendors.length === 0 && status !== "loading" && (
           <p className="p-2 text-sm text-muted-foreground">No devices match “{filter}”.</p>
         )}
         {groups.map((g) => (
@@ -185,6 +207,57 @@ export function Palette({
             </div>
           </details>
         ))}
+        {showVendors && (
+          <section
+            aria-label="Vendors"
+            data-testid="palette-vendors"
+            className="mt-2 border-t pt-2"
+          >
+            <h2 className="px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Vendors
+            </h2>
+            {status === "loading" && (
+              <p
+                className="px-2 py-1 text-sm text-muted-foreground"
+                data-testid="palette-vendors-loading"
+              >
+                Loading vendor models…
+              </p>
+            )}
+            {status === "error" && (
+              <div className="flex items-center gap-2 px-2 py-1 text-sm" role="alert">
+                <span className="text-destructive">Could not load vendor models.</span>
+                <Button
+                  variant="outline"
+                  size="xs"
+                  data-testid="palette-vendors-retry"
+                  onClick={() => void loadBranded()}
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
+            {vendors.map((g) => (
+              // Remounted when the filter starts or stops so `open` follows it.
+              <details
+                key={`${g.id}-${q ? "filtered" : "all"}`}
+                open={q !== ""}
+                data-testid={`palette-vendor-${g.id}`}
+                className="mb-1"
+              >
+                <summary className="cursor-pointer select-none rounded px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground hover:bg-accent/50">
+                  {g.label}
+                  <span className="ml-1 font-normal normal-case">({g.templates.length})</span>
+                </summary>
+                <div className="mt-0.5">
+                  {g.templates.map((t) => (
+                    <PaletteItem key={t.catalogId} template={t} onAdd={onAdd} />
+                  ))}
+                </div>
+              </details>
+            ))}
+          </section>
+        )}
       </div>
     </aside>
   );

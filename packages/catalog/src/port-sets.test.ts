@@ -20,6 +20,15 @@ describe("templatePortSets", () => {
   });
 });
 
+describe("resolvePortSets for branded devices", () => {
+  it("returns no sets, also when the branded template is not registered", () => {
+    const d = instantiateTemplate(tpl("generic/switch"));
+    d.catalogRef = { catalogId: "tp-link/tl-sg108e", version: "1.0.0" };
+    expect(getTemplate("tp-link/tl-sg108e")).toBeUndefined();
+    expect(resolvePortSets(d)).toEqual([]);
+  });
+});
+
 describe("resolvePortSets", () => {
   it("maps by group id and reports the current count", () => {
     const d = instantiateTemplate(tpl("generic/switch"), { portCounts: { rj45: 12, sfp: 2 } });

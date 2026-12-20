@@ -1,6 +1,6 @@
 import type { Device, DeviceType, GroupResize, PortGroup } from "@netstack/format";
 import { INFERRED_MAX_PORTS, inferGroupResize } from "@netstack/format";
-import { resolveCatalogId } from "./index";
+import { isBrandedCatalogId, resolveCatalogId } from "./index";
 
 export interface ResolvedPortSet {
   id: string;
@@ -89,6 +89,8 @@ function resolveFromTemplate(device: Device, template: DeviceType): ResolvedPort
  */
 export function resolvePortSets(device: Device): ResolvedPortSet[] {
   const id = device.catalogRef?.catalogId;
+  // Branded models have fixed ports; also true before the branded chunk is registered.
+  if (id && isBrandedCatalogId(id)) return [];
   const resolved = id ? resolveCatalogId(id) : undefined;
   if (resolved) return resolveFromTemplate(device, resolved.template);
   const out: ResolvedPortSet[] = [];

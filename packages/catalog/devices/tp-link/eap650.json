@@ -1,0 +1,80 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "tp-link/eap650",
+  "version": "1.0.0",
+  "name": "TP-Link EAP650",
+  "category": "access-point",
+  "vendor": "TP-Link",
+  "model": "EAP650",
+  "partNumber": "EAP650",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": false,
+    "wireless": true
+  },
+  "tags": ["tp-link", "omada", "ap"],
+  "ports": [
+    {
+      "id": "lan",
+      "name": "LAN",
+      "connector": "rj45",
+      "description": "PoE-in 802.3at; also 12 V DC adapter or 48 V passive PoE",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "uplink",
+      "poe": {
+        "role": "pd",
+        "standard": "802.3at"
+      }
+    },
+    {
+      "id": "wifi",
+      "name": "Wi-Fi",
+      "connector": "wireless",
+      "medium": "wireless",
+      "role": "access"
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["lan"]
+    },
+    {
+      "id": "g-wireless",
+      "face": "front",
+      "origin": {
+        "col": 2,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "round",
+      "label": "Wi-Fi",
+      "portIds": ["wifi"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/TP-Link/EAP650.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: tp-link.com EAP650 page, specifications (1x Gigabit Ethernet port; power: 802.3at PoE, 12 V/1.5 A DC adapter or 48 V passive PoE; AX3000 dual band Wi-Fi 6, 2.4 GHz 2x2 and 5 GHz 2x2, Bluetooth 5.2; ceiling / wall / junction box mounting, 160x160x33.6 mm; Omada controller managed). The page says only '1x Gigabit port', so the speeds [10,100,1000] are the default for a gigabit copper port, not stated per speed (doubt). The photo shows only the front disc (logo, LED); the RJ45 is on the back and not shown, so the group sits on the front grid as an abstraction (same as the generic access-point preset). Hardware revisions V1/V3 are listed on the page; one entry is used for all."
+    }
+  },
+  "source": "https://www.tp-link.com/us/business-networking/omada-wifi-ceiling-mount/eap650/"
+}

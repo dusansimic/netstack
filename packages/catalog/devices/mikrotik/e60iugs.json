@@ -1,0 +1,125 @@
+{
+  "$schema": "https://netstack.d4s4.xyz/schema/v1/device-type.schema.json",
+  "catalogId": "mikrotik/e60iugs",
+  "version": "1.0.0",
+  "name": "MikroTik hEX S (2025)",
+  "category": "router",
+  "vendor": "MikroTik",
+  "model": "E60iUGS",
+  "partNumber": "E60iUGS",
+  "source": "https://mikrotik.com/product/hex_s_2025",
+  "formFactor": {
+    "width": "desktop"
+  },
+  "capabilities": {
+    "managed": true,
+    "layer3": true
+  },
+  "tags": ["mikrotik", "routeros"],
+  "ports": [
+    {
+      "id": "sfp1",
+      "name": "sfp1",
+      "connector": "sfp",
+      "label": "SFP",
+      "description": "Internet port (SFP cage, 2.5G modules supported)",
+      "medium": "fiber",
+      "speedsMbps": [1000, 2500],
+      "role": "wan"
+    },
+    {
+      "id": "ether1",
+      "name": "ether1",
+      "connector": "rj45",
+      "label": "1",
+      "description": "Internet port; PoE-in: passive or 802.3af/at, 18-57 V",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "wan",
+      "poe": {
+        "role": "pd",
+        "standard": "802.3at"
+      }
+    },
+    {
+      "id": "ether2",
+      "name": "ether2",
+      "connector": "rj45",
+      "label": "2",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether3",
+      "name": "ether3",
+      "connector": "rj45",
+      "label": "3",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether4",
+      "name": "ether4",
+      "connector": "rj45",
+      "label": "4",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan"
+    },
+    {
+      "id": "ether5",
+      "name": "ether5",
+      "connector": "rj45",
+      "label": "5",
+      "description": "PoE-out: passive PoE up to 57 V, current limit 0.5 A",
+      "medium": "copper",
+      "speedsMbps": [10, 100, 1000],
+      "role": "lan",
+      "poe": {
+        "role": "pse",
+        "standard": "x-passive-57v"
+      }
+    }
+  ],
+  "portGroups": [
+    {
+      "id": "g-sfp",
+      "face": "front",
+      "origin": {
+        "col": 0,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "sfp",
+      "label": "SFP",
+      "portIds": ["sfp1"]
+    },
+    {
+      "id": "g-rj45",
+      "face": "front",
+      "origin": {
+        "col": 2,
+        "row": 0
+      },
+      "rows": 1,
+      "numbering": "column-major",
+      "shape": "rj45",
+      "label": "RJ45",
+      "portIds": ["ether1", "ether2", "ether3", "ether4", "ether5"]
+    }
+  ],
+  "extensions": {
+    "xyz.d4s4.netstack": {
+      "netbox": {
+        "path": "device-types/MikroTik/E60iUGS.yaml",
+        "commit": "8a2b08149904935f52c5a1f66d79eeb1bcab9c58"
+      },
+      "checked": ["ports", "speeds", "poe", "capabilities", "layout"],
+      "notes": "Source: mikrotik.com product page hex_s_2025 and manual https://manual.mikrotik.com/hardware/hex-s-2025/ . Product code E60iUGS is 'hEX S (2025)' (confirmed by the page URL and title). Spec: 5x 10/100/1000 Ethernet, 1x SFP cage that supports 2.5G modules, 1x USB 3.0 type A, RouterOS v7, desktop / wall mount (not rack). The vendor photo shows left to right: power jack, SFP (2.5G), ether1 (PoE in, 'Passive/af/at'), 2, 3, 4, ether5 (PoE out); the printed 'INTERNET' label spans the SFP and ether1, 'LAN' spans 2-5. PoE in: ether1 accepts passive or 802.3af/at 18-57 V (modelled 802.3at). PoE out: ether5, passive PoE up to 57 V with a 0.5 A current limit; the vendor gives NO total wattage budget, so capabilities.poeBudgetW is NOT set and the 'poe' item is NOT checked (the branded test for PSE ports will fail for this entry until a vendor budget is found). NetBox says the SFP is sfp+ at 1/10G; the manual says 'SFP module cage supports 2.5 G modules', so connector sfp with speeds 1000 and 2500. USB-A not modelled. PoE checked: the vendor publishes a 0.5 A current limit on ether5 but no watt budget, so poeBudgetW is not set (poeBudgetUnpublished).",
+      "poeBudgetUnpublished": true
+    }
+  }
+}
